@@ -61,9 +61,14 @@ eclipse {
 
 //////// Versions ////////
 
+def readVersionOrEmpty = { String filename ->
+    def f = new File(projectDir, filename)
+    return f.exists() ? f.getText('UTF-8').trim() : ""
+}
+
 ext.versions = [
-  battlecodeEngine: new File(projectDir, "engine_version.txt").text.trim(),
-  battlecodeClient: new File(projectDir, "client_version.txt").text.trim()
+  battlecodeEngine: readVersionOrEmpty("engine_version.txt"),
+  battlecodeClient: readVersionOrEmpty("client_version.txt"),
 ]
 
 configurations.all {

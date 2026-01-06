@@ -2,6 +2,9 @@
 
 ###### BATTLECODE ######
 
+client_version.txt
+engine_version.txt
+
 **/matches
 **/client
 
