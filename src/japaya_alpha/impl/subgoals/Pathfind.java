@@ -1,0 +1,27 @@
+package japaya_alpha.impl.subgoals;
+
+import battlecode.common.*;
+
+import japaya_alpha.goals.*;
+import japaya_alpha.impl.*;
+import japaya_alpha.impl.actions.*;
+import japaya_alpha.util.*;
+
+public final class Pathfind extends Goal {
+    private MapLocation target;
+    private BugNav nav = new BugNav();
+
+    public Pathfind(MapLocation loc) {
+        target = loc;
+        new SetIndicatorDot(loc, 255, 0, 0).runNoThrow();
+    }
+
+    public boolean isDone() { return Globals.RC.getLocation().equals(target); }
+
+    public void runImpl() throws GameActionException {
+        if (!Globals.RC.isMovementReady()) {
+            Stateless.endTurn.run();
+        }
+        nav.moveTo(target);
+    }
+}

@@ -1,0 +1,19 @@
+package japaya_alpha.impl.actions;
+
+import battlecode.common.*;
+
+import japaya_alpha.goals.*;
+import japaya_alpha.impl.*;
+
+public final class Move extends Action {
+    private final Direction goalDir;
+
+    public Move(Direction dir) {
+        goalDir = dir;
+    }
+
+    public boolean canRun() { return Globals.RC.canMove(goalDir); }
+    protected void runImpl() throws GameActionException { 
+        Globals.RC.move(goalDir);
+    }
+}
