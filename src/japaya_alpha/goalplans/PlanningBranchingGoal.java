@@ -39,7 +39,7 @@ public abstract class PlanningBranchingGoal extends PlanningGoal {
         int favoredIndex = getFavoredIndex();
         GoalPlan primaryPlan = subgoals[favoredIndex].goalPlan;
 
-        double confidence = Globals.getConfidence();
+        double confidence = Globals.confidence;
         double multiplier = 1.0 - confidence;
 
         Cost currentCostBudget = applyMultiplier(maxCostBudget, multiplier);

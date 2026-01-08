@@ -24,6 +24,8 @@ public final class Globals {
 
     // Useful action-maintained objects
 
+    public static double confidence = 0.5; // A double that represents how confident we are that our known gamestate accurately reflects the complete gamestate
+
     public static int totalKings; // NOTE: Includes dead kings
 
     public static int deadKings; // This may be an underestimate if not noticed yet
@@ -76,10 +78,5 @@ public final class Globals {
 
     public static void initBabyRat() {
 
-    }
-
-    //Placeholder getConfidence method
-    public static double getConfidence(){
-        return 0.5;
     }
 }
