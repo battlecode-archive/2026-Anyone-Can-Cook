@@ -18,7 +18,7 @@ public final class PlayBabyRat extends ComplexGoal {
     }
 
     // Simple end turn stub implementation
-    protected void runImpl() {
+    protected void runImpl() throws GameActionException {
         if (getSubgoal().isDone()) {
             setSubgoal(new FetchCheese());
         }

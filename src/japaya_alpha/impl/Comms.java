@@ -1,7 +1,7 @@
 package japaya_alpha.impl;
 
 import battlecode.common.*;
-
+import japaya_alpha.impl.actions.WriteSharedArray;
 import japaya_alpha.util.*;
 
 /*
@@ -14,7 +14,7 @@ sufficient.
 We add 1 so that any 0 indices are known to be empty
 
 Conversions:
-    (x, y) => i { ((x >>> 1) << 5) & (y >>> 1) }
+    (x, y) => i { ((x >>> 1) << 5) | (y >>> 1) }
 
     i => (x, y) { (i >> 4, (i & 0b11111) << 1}
 
@@ -31,7 +31,7 @@ public class Comms {
 
     private static class Translator {
         static int encodeLoc(MapLocation loc) {
-            return ((loc.x >>> 1) << 5) & (loc.y >>> 1) + 1;
+            return (((loc.x >> 1) << 5) | (loc.y >> 1)) + 1;
         }
 
         static MapLocation decodeLoc(int i) {
@@ -58,7 +58,7 @@ public class Comms {
 
     // NOTE: getTotalNumKings() MUST be called before this method
     public static int getKingIndex() {
-        return Globals.totalKings + Indices.KING_LOC_RANGE_BEGIN - 1;
+        return Globals.totalKings + Indices.KING_LOC_RANGE_BEGIN;
     }
 
     public static int getNumDeadKings() throws GameActionException {
@@ -72,7 +72,7 @@ public class Comms {
         FastSpatialStorage kings = new FastSpatialStorage(aliveKings);
 
         for (int commsIndex = Indices.KING_LOC_RANGE_BEGIN; kings.getSize() < aliveKings; commsIndex++) {
-            MapLocation loc = Translator.decodeLoc(Globals.RC.readSharedArray(commsIndex++));
+            MapLocation loc = Translator.decodeLoc(Globals.RC.readSharedArray(commsIndex));
             if (loc != null) {
                 kings.add(loc);
             }
@@ -82,9 +82,9 @@ public class Comms {
 
     // Write king data
 
-    // NOTE: getTotalNumKings() MUST be called before this method
+    // NOTE: getKingIndex() MUST be called before this method
     public static void addNewKing() throws GameActionException {
-        Globals.RC.writeSharedArray(Indices.TOTAL_NUM_KINGS, Globals.totalKings + 1);
+        new WriteSharedArray(Indices.TOTAL_NUM_KINGS, Globals.totalKings + 1).run();
         updateKingLocation();
     }
 
@@ -93,7 +93,7 @@ public class Comms {
         if (Globals.RAT_KING_INDEX > Indices.KING_LOC_RANGE_END) {
             return; // Overflow protection TODO: Should we take the place of a dead king?
         }
-        Globals.RC.writeSharedArray(Globals.RAT_KING_INDEX, Translator.encodeLoc(Globals.RC.getLocation()));
+        new WriteSharedArray(Globals.RAT_KING_INDEX, Translator.encodeLoc(Globals.RC.getLocation())).run();
     }
 
     // NOTE: getNumDeadKings() MUST be called before this method
@@ -103,7 +103,7 @@ public class Comms {
         if (kingIndex > Indices.KING_LOC_RANGE_END) {
             return; // Overflow protection TODO: Should we take the place of a dead king?
         }
-        Globals.RC.writeSharedArray(kingIndex, COMM_MAX);
-        Globals.RC.writeSharedArray(Indices.NUM_DEAD_KINGS, ++Globals.deadKings);
+        new WriteSharedArray(kingIndex, COMM_MAX).run();
+        new WriteSharedArray(Indices.NUM_DEAD_KINGS, ++Globals.deadKings).run();
     }
 }

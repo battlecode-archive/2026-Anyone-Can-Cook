@@ -17,6 +17,7 @@ public final class EndTurn extends Action {
         Globals.deadKings = Comms.getNumDeadKings();
         Globals.resetKingLocations();
         Globals.resetNearbyMapInfos();
+        Globals.resetNearbyCheese();
         return true;
     }
 }

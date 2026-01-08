@@ -1,5 +1,6 @@
 package japaya_alpha.impl;
 
+import battlecode.common.GameActionException;
 import japaya_alpha.goals.*;
 
 import japaya_alpha.impl.subgoals.*;
@@ -20,7 +21,7 @@ public final class Play extends BranchingGoal {
         };
     }
 
-    public void runImpl() {
+    public void runImpl() throws GameActionException {
         // This year, Rats can turn into Kings, so we handle that
         if (getSubgoal().isDone()) {
             getTypeGoal();

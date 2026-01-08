@@ -15,11 +15,6 @@ public abstract class Goal extends Runnable {
     // returns the current subgoal
     public abstract Goal getSubgoal();
 
-    public final String getGoalName() {
-        String fullClassName = getClass().toString();
-        return fullClassName.substring(fullClassName.lastIndexOf('.') + 1);
-    }
-
     // Checks whether the goal is done
     public abstract boolean isDone();
 
@@ -28,7 +23,7 @@ public abstract class Goal extends Runnable {
 
     // Runs the goal, then returns whether it is done or not
     public final boolean run() throws GameActionException {
-        Globals.debugStringBuilder.append(":").append(getGoalName());
+        Globals.debugStringBuilder.append(":").append(getClassName());
         Globals.RC.setIndicatorString(Globals.debugStringBuilder.toString());
         runImpl();
         if (isDone()) {
@@ -36,5 +31,11 @@ public abstract class Goal extends Runnable {
             return true;
         }
         return false;
+    }
+
+    // For running goals in a disconnected subtree
+    public final boolean runOutsideTree() throws GameActionException {
+        runImpl();
+        return isDone();
     }
 }

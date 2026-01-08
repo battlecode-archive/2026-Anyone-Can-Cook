@@ -29,5 +29,8 @@ public final class PlayRatKing extends LeafGoal {
         if (builder.run()) {
             hasSpawnedBaby = true;
         }
+
+        // End our turn if we failed, so we don't get stuck
+        Globals.endTurn.run();
     }
 }

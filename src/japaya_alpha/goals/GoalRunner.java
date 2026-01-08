@@ -28,8 +28,10 @@ public final class GoalRunner {
             }
 
             // Repeatedly run the root goal until it is completed
+            int iteration = 0;
             while (!root.isDone()) {
                 Globals.debugStringBuilder.setLength(0);
+                Globals.debugStringBuilder.append(++iteration);
                 // Iterate throuh subgoals until we hit one that is done
                 for (Goal goal = root; goal != null; goal = goal.getSubgoal()) {
                     if (goal.run()) {

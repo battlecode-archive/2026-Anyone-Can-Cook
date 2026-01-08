@@ -26,6 +26,7 @@ public final class Turn extends Action {
 
         Globals.updateCheeseMineLocations();
         Globals.resetNearbyMapInfos();
+        Globals.resetNearbyCheese();
         return true;
     }
 }

@@ -18,6 +18,7 @@ public final class PickUpCheese extends Action {
 
     protected boolean runImpl() throws GameActionException {
         Globals.RC.pickUpCheese(cheeseLoc);
+        Globals.resetNearbyCheese();
         return true;
     }
 }

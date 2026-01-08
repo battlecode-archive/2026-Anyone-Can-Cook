@@ -8,12 +8,21 @@ import japaya_alpha.impl.*;
 // 
 // Subclasses must implement runImpl()
 public abstract class NonLeafGoal extends Goal {
+    // Returns whether the subgoal was set or not
+    protected final boolean setSubgoalIfDifferentType(Goal goal) {
+        if (!getSubgoal().getClassName().equals(goal.getClassName())) {
+            setSubgoal(goal);
+            return true;
+        }
+        return false;
+    }
+
     protected final void setSubgoal(Goal goal) {
         Goal current = getSubgoal();
         if (current != null && !current.isDone() && current != goal) {
             System.out
                     .println(new StringBuilder("Preempted goal").append(Globals.debugStringBuilder.toString())
-                            .append(":(").append(current.getGoalName()).append(" -> ").append(goal.getGoalName())
+                            .append(":(").append(current.getClassName()).append(" -> ").append(goal.getClassName())
                             .append(")"));
         }
         setSubgoalImpl(goal);

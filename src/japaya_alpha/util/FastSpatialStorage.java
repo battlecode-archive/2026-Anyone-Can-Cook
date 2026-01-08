@@ -24,14 +24,7 @@ public class FastSpatialStorage {
         return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
     }
 
-    public MapLocation getClosest(MapLocation l) {
-        // TODO: Can this be optimized if we only care about closest?
-        return getNthNearest(l, 1);
-    }
-
-    public MapLocation getNthNearest(MapLocation l, int n) {
-        if (set.size < n)
-            return null;
+    private StringBuilder getSortedString(MapLocation l) {
         this.updateIterable();
 
         // Radix base 8 sort
@@ -107,9 +100,34 @@ public class FastSpatialStorage {
         sorted = new StringBuilder();
         sorted.append(zero).append(one).append(two).append(three).append(four).append(five).append(six).append(seven);
 
+        return sorted;
+    }
+
+    public MapLocation getClosest(MapLocation l) {
+        // TODO: Can this be optimized if we only care about closest?
+        return getNthNearest(l, 1);
+    }
+
+    public MapLocation getNthNearest(MapLocation l, int n) {
+        if (set.size < n)
+            return null;
+        StringBuilder sorted = getSortedString(l);
         // Get the nth MapLocation
         --n; // n=1 is supposed to be the 1st closest point
         return new MapLocation(sorted.charAt(n * 4 + 1), sorted.charAt(n * 4 + 2));
+    }
+
+    public MapLocation[] getNClosest(MapLocation l, int n) {
+        if (set.size < n) {
+            return null;
+        }
+        MapLocation[] closest = new MapLocation[n];
+
+        StringBuilder sorted = getSortedString(l);
+        for (int i = n; --i >= 0;) {
+            closest[i] = new MapLocation(sorted.charAt(i * 4 + 1), sorted.charAt(i * 4 + 2));
+        }
+        return closest;
     }
 
     public FastIterableLocSet getAllInRange(MapLocation l, int radius) {

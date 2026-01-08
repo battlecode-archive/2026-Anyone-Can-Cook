@@ -3,9 +3,9 @@ package japaya_alpha.impl.macros;
 import battlecode.common.*;
 import japaya_alpha.goalplans.Macro;
 
-public class GrabBabyRatMacro extends Macro{
+public class GrabBabyRatMacro extends Macro {
 
-    public GrabBabyRatMacro(){
+    public GrabBabyRatMacro() {
         super("movement", "action");
     }
 
@@ -26,5 +26,5 @@ public class GrabBabyRatMacro extends Macro{
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'updateRisk'");
     }
-    
+
 }

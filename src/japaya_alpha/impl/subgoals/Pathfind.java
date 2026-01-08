@@ -5,15 +5,13 @@ import battlecode.common.*;
 import japaya_alpha.goals.*;
 import japaya_alpha.impl.*;
 import japaya_alpha.impl.actions.*;
-import japaya_alpha.util.*;
 
 public final class Pathfind extends LeafGoal {
     private final MapLocation target;
-    private final BugNav nav = new BugNav();
 
     public Pathfind(MapLocation loc) {
         target = loc;
-        new SetIndicatorDot(loc, 255, 0, 0).runNoThrow();
+        new SetIndicatorDot(target, 255, 0, 0).runNoThrow();
     }
 
     public boolean isDone() {
@@ -27,6 +25,6 @@ public final class Pathfind extends LeafGoal {
             Globals.endTurn.run();
             new SetIndicatorDot(target, 255, 0, 0).runNoThrow();
         }
-        nav.moveTo(target);
+        Globals.BUG_NAV.moveTo(target);
     }
 }

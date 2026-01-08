@@ -5,7 +5,7 @@ import japaya_alpha.goalplans.PlanningMacroGoal;
 import japaya_alpha.impl.Globals;
 import japaya_alpha.impl.macros.GrabBabyRatMacro;
 
-public class GrabBabyRatGoal extends PlanningMacroGoal{
+public class GrabBabyRatGoal extends PlanningMacroGoal {
 
     public GrabBabyRatGoal() {
         super(new GrabBabyRatMacro());
@@ -13,7 +13,7 @@ public class GrabBabyRatGoal extends PlanningMacroGoal{
 
     @Override
     protected boolean isDoneImpl() {
-        return Globals.RC.getCarrying!=null;
+        return Globals.RC.getCarrying() != null;
     }
-    
+
 }

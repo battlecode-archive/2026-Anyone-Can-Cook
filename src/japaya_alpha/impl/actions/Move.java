@@ -22,6 +22,7 @@ public final class Move extends Action {
         Globals.location = Globals.RC.getLocation();
         Globals.updateCheeseMineLocations();
         Globals.resetNearbyMapInfos();
+        Globals.resetNearbyCheese();
         if (Globals.RC.getType() == UnitType.RAT_KING) {
             Comms.updateKingLocation();
         }

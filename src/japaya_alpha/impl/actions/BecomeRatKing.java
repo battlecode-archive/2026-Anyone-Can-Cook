@@ -12,6 +12,7 @@ public final class BecomeRatKing extends Action {
 
     protected boolean runImpl() throws GameActionException {
         Globals.RC.becomeRatKing();
+        Globals.initRatKing();
         return true;
     }
 }
