@@ -48,24 +48,20 @@ public class FastSpatialStorage {
             int distance = chebyshevDistance(l, set.locs[i]);
             String toSort = "^" + (char) set.locs[i].x + (char) set.locs[i].y + (char) distance;
             int lsd = distance % 8;
-            // Normally, this would be a switch statement, but they're illegal in AIC
-            if (lsd == 0) {
-                zero.append(toSort);
-            } else if (lsd == 1) {
-                one.append(toSort);
-            } else if (lsd == 2) {
-                two.append(toSort);
-            } else if (lsd == 3) {
-                three.append(toSort);
-            } else if (lsd == 4) {
-                four.append(toSort);
-            } else if (lsd == 5) {
-                five.append(toSort);
-            } else if (lsd == 6) {
-                six.append(toSort);
-            } else if (lsd == 7) {
-                seven.append(toSort);
+            switch (lsd) {
+                case 0 -> zero.append(toSort);
+                case 1 -> one.append(toSort);
+                case 2 -> two.append(toSort);
+                case 3 -> three.append(toSort);
+                case 4 -> four.append(toSort);
+                case 5 -> five.append(toSort);
+                case 6 -> six.append(toSort);
+                case 7 -> seven.append(toSort);
+                default -> {
+                    // Optional handling
+                }
             }
+
         }
 
         // merge each digit's string and clear them all
@@ -85,22 +81,18 @@ public class FastSpatialStorage {
             int msd = (int) sorted.charAt(i * 4 + 3) / 8;
             String toSort = "^" + sorted.charAt(i * 4 + 1) + "" + sorted.charAt(i * 4 + 2) + ""
                     + sorted.charAt(i * 4 + 3);
-            if (msd == 0) {
-                zero.append(toSort);
-            } else if (msd == 1) {
-                one.append(toSort);
-            } else if (msd == 2) {
-                two.append(toSort);
-            } else if (msd == 3) {
-                three.append(toSort);
-            } else if (msd == 4) {
-                four.append(toSort);
-            } else if (msd == 5) {
-                five.append(toSort);
-            } else if (msd == 6) {
-                six.append(toSort);
-            } else if (msd == 7) {
-                seven.append(toSort);
+            switch (msd) {
+                case 0 -> zero.append(toSort);
+                case 1 -> one.append(toSort);
+                case 2 -> two.append(toSort);
+                case 3 -> three.append(toSort);
+                case 4 -> four.append(toSort);
+                case 5 -> five.append(toSort);
+                case 6 -> six.append(toSort);
+                case 7 -> seven.append(toSort);
+                default -> {
+                    // Optional: handle unexpected msd values
+                }
             }
         }
 
