@@ -15,7 +15,7 @@ public class FastSpatialStorage {
     }
 
     public FastSpatialStorage(int len) {
-        set = new FastIterableLocSet();
+        set = new FastIterableLocSet(len);
     }
 
     private int chebyshevDistance(MapLocation a, MapLocation b) {

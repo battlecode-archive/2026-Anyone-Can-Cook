@@ -71,8 +71,7 @@ public class Comms {
         int aliveKings = Globals.totalKings - Globals.deadKings;
         FastSpatialStorage kings = new FastSpatialStorage(aliveKings);
 
-        int kingsIndex = 0;
-        for (int commsIndex = Indices.KING_LOC_RANGE_BEGIN; kingsIndex < aliveKings; commsIndex++) {
+        for (int commsIndex = Indices.KING_LOC_RANGE_BEGIN; kings.getSize() < aliveKings; commsIndex++) {
             MapLocation loc = Translator.decodeLoc(Globals.RC.readSharedArray(commsIndex++));
             if (loc != null) {
                 kings.add(loc);
