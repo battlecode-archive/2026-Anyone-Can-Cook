@@ -7,8 +7,9 @@ import japaya_alpha.impl.*;
 
 // Placeholder code for the baby rat
 public final class PlayBabyRat extends ComplexGoal {
+
     // We are only done if our type changes
-    public boolean isDone() {
+    public boolean isDoneImpl() {
         return Globals.RC.getType() != UnitType.BABY_RAT;
     }
 

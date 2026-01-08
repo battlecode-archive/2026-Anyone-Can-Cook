@@ -7,16 +7,18 @@ import japaya_alpha.impl.*;
 import japaya_alpha.impl.actions.*;
 import japaya_alpha.util.*;
 
-public final class Pathfind extends Goal {
-    private MapLocation target;
-    private BugNav nav = new BugNav();
+public final class Pathfind extends LeafGoal {
+    private final MapLocation target;
+    private final BugNav nav = new BugNav();
 
     public Pathfind(MapLocation loc) {
         target = loc;
         new SetIndicatorDot(loc, 255, 0, 0).runNoThrow();
     }
 
-    public boolean isDone() { return Globals.RC.getLocation().equals(target); }
+    public boolean isDoneImpl() {
+        return Globals.RC.getLocation().equals(target);
+    }
 
     public void runImpl() throws GameActionException {
         if (!Globals.RC.isMovementReady()) {

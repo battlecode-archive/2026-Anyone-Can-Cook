@@ -2,16 +2,20 @@ package japaya_alpha.impl.subgoals;
 
 import battlecode.common.*;
 
-import japaya_alpha.goals.ComplexGoal;
+import japaya_alpha.goals.*;
 import japaya_alpha.impl.*;
 import japaya_alpha.impl.actions.*;
 
 // Placeholder code for the rat king
-public final class PlayRatKing extends ComplexGoal {
+public final class PlayRatKing extends LeafGoal {
 
-    public boolean isDone() { return false; }
+    // Once a rat king, always a rat king
+    protected boolean isDoneImpl() {
+        return false;
+    }
 
     boolean hasSpawnedBaby = false;
+
     protected void runImpl() throws GameActionException {
         // If we already spawned a baby, end our turn
         if (hasSpawnedBaby) {
@@ -24,6 +28,6 @@ public final class PlayRatKing extends ComplexGoal {
         BuildRat builder = new BuildRat(buildLoc);
         if (builder.run()) {
             hasSpawnedBaby = true;
-        } 
+        }
     }
 }

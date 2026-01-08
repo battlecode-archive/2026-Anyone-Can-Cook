@@ -11,24 +11,25 @@ import battlecode.common.*;
 // See GoalRunner for the running of these goals
 public abstract class Goal extends Runnable {
 
-    // Can specify 0 or more potential subgoals for the goal
-    protected final Goal[] subgoals;
-    protected Goal(Goal... subgoals) {
-        this.subgoals = subgoals;
-    }
-
     // Returns the currently chosen subgoal
     protected abstract Goal getSubgoalImpl();
-    protected Goal getSubgoal() { if (isDone()) { return null; } return getSubgoalImpl(); }
 
-    // Goals are responsible for checking the global GameState to see if they are done
-    protected abstract boolean isDoneImpl();
-    public boolean isDone() { return subgoals == null || isDoneImpl(); }
+    // Checks if the goal is done, and if not, returns the subgoal
+    public final Goal getSubgoal() {
+        if (isDone()) {
+            return null;
+        }
+        return getSubgoalImpl();
+    }
+
+    // Checks whether the goal is done
+    public abstract boolean isDone();
 
     // Runs the implementation and returns whether the goal is done
     protected abstract void runImpl() throws GameActionException;
+
+    // Runs the goal, then returns whether it is done or not
     public final boolean run() throws GameActionException {
-        if (isDone()) { return true; }
         runImpl();
         return isDone();
     }

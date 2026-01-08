@@ -1,21 +1,14 @@
 package japaya_alpha.goals;
 
-// Generic branching goal type
-public abstract class BranchingGoal extends Goal {
+// This type of goal chooses a subgoal to execute.
+// It will only execute when it exits from its runImpl()
+// method with a finished subgoal.
+// 
+// Subclasses must implement runImpl()
+public abstract class BranchingGoal extends ComplexGoal {
 
-    protected final Goal getSubgoalImpl() {
-
-    }
-
+    // Checks whether the current subgoal is null or done
     protected final boolean isDoneImpl() {
-
-    }
-
-    protected final void runImpl() throws GameActionException {
-
-    }
-
-    protected abstract int chooseSubgoal() {
-
+        return subgoal == null || subgoal.isDone();
     }
 }
