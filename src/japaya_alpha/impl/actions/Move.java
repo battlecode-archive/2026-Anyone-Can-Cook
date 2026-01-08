@@ -18,6 +18,10 @@ public final class Move extends Action {
 
     protected boolean runImpl() throws GameActionException {
         Globals.RC.move(goalDir);
+
+        if (Globals.RC.getType() == UnitType.RAT_KING) {
+            Comms.updateKingLocation();
+        }
         return true;
     }
 }

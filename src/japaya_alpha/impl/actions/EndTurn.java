@@ -16,9 +16,6 @@ public final class EndTurn extends Action {
         Globals.totalKings = Comms.getTotalNumKings();
         Globals.deadKings = Comms.getNumDeadKings();
         Globals.resetKingLocations();
-        if (Globals.RC.getType() == UnitType.RAT_KING) {
-            Comms.updateKingLocation();
-        }
         return true;
     }
 }
