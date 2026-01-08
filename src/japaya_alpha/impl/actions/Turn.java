@@ -13,7 +13,7 @@ public final class Turn extends Action {
     }
 
     public boolean canRun() {
-        return Globals.RC.canTurn();
+        return Globals.RC.canTurn(turnDir);
     }
 
     protected boolean runImpl() throws GameActionException {
