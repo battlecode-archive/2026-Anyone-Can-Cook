@@ -19,9 +19,10 @@ public abstract class Macro {
      * @param tagArray Tags representing resources or constraints held by this
      *                 macro.
      */
-    public Macro(Cost cost, Cost risk, String... tagArray) {
-        this.cost = cost;
-        this.risk = risk;
+    public Macro(String... tagArray) {
+        //We'll assume that we only want to take into account time and cheese costs
+        this.cost = new Cost(2);
+        this.risk = new Cost(2);
 
         StringBuilder sb = new StringBuilder(",");
         for (String tag : tagArray) {

@@ -2,10 +2,12 @@ package japaya_alpha.goalplans;
 /**
  * Bytecode-optimized Cost class.
  * Stores multiple cost metrics in a fixed-size array.
- * Metric indices are user-defined (e.g., 0: Time, 1: Resources, 2: Complexity).
+ * Metric indices are user-defined (e.g., 0: Cheese, 1: Time).
  */
 public class Cost {
-    /** The raw values for each cost metric. */
+    /** The raw values for each cost metric. 
+     * For now, assume that values[0] is cheese and values[1] is rounds
+    */
     public final int[] values;
 
     /**
