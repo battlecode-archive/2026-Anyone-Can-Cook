@@ -12,7 +12,6 @@ public abstract class Action extends Runnable {
 
     // Tries to execute the action and returns whether it was successful or not
     public final boolean run() throws GameActionException {
-        System.out.println("Running (action): " + this.getClass().toString());
         return canRun() && runImpl();
     }
 
