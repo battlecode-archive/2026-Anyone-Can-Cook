@@ -2,6 +2,8 @@ package japaya_alpha.impl;
 
 import battlecode.common.*;
 
+import japaya_alpha.util.*;
+
 /*
 
 The global shared array this year has 64 values from 0-1023, so 10 bits per value
@@ -65,15 +67,15 @@ public class Comms {
 
     // NOTE: getTotalNumKings() and getNumDeadKings() MUST be called before this
     // method
-    public static MapLocation[] getKings() throws GameActionException {
+    public static FastSpatialStorage getKings() throws GameActionException {
         int aliveKings = Globals.totalKings - Globals.deadKings;
-        MapLocation[] kings = new MapLocation[aliveKings];
+        FastSpatialStorage kings = new FastSpatialStorage(aliveKings);
 
         int kingsIndex = 0;
         for (int commsIndex = Indices.KING_LOC_RANGE_BEGIN; kingsIndex < aliveKings; commsIndex++) {
             MapLocation loc = Translator.decodeLoc(Globals.RC.readSharedArray(commsIndex++));
             if (loc != null) {
-                kings[kingsIndex++] = loc;
+                kings.add(loc);
             }
         }
         return kings;

@@ -3,6 +3,7 @@ package japaya_alpha.impl;
 import battlecode.common.*;
 
 import japaya_alpha.impl.actions.*;
+import japaya_alpha.util.FastSpatialStorage;
 
 // This class must be initialized with all members before anything else is run. 
 // All members should be up to date at all times, or exceptions should be noted
@@ -27,13 +28,13 @@ public final class Globals {
 
     public static int deadKings; // This may be an underestimate if not noticed yet
 
-    private static MapLocation[] kingLocations; // Lazy loaded on request
+    private static FastSpatialStorage kingLocations; // Lazy loaded on request
 
     public static void resetKingLocations() {
         kingLocations = null;
     }
 
-    public static MapLocation[] getKingLocations() throws GameActionException {
+    public static FastSpatialStorage getKingLocations() throws GameActionException {
         if (kingLocations == null) {
             kingLocations = Comms.getKings();
         }
