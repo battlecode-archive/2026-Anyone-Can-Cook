@@ -27,7 +27,7 @@ public abstract class Goal extends Runnable {
         Globals.RC.setIndicatorString(Globals.debugStringBuilder.toString());
         runImpl();
         if (isDone()) {
-            System.out.println("Completed goal" + Globals.debugStringBuilder);
+            System.out.println("Completed goal:" + Globals.debugStringBuilder);
             return true;
         }
         return false;
