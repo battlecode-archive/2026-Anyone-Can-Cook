@@ -77,4 +77,9 @@ public final class Globals {
     public static void initBabyRat() {
 
     }
+
+    //Placeholder getConfidence method
+    public static double getConfidence(){
+        return 0.5;
+    }
 }
