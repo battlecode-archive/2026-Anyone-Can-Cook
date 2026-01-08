@@ -16,8 +16,12 @@ public final class SetIndicatorDot extends Action {
         blue = b;
     }
 
-    public boolean canRun() { return Globals.RC.onTheMap(dotLoc); }
-    protected void runImpl() throws GameActionException {
+    public boolean canRun() {
+        return Globals.RC.onTheMap(dotLoc);
+    }
+
+    protected boolean runImpl() throws GameActionException {
         Globals.RC.setIndicatorDot(dotLoc, red, green, blue);
+        return true;
     }
 }

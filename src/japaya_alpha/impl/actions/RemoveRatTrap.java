@@ -13,9 +13,12 @@ public final class RemoveRatTrap extends Action {
         cheeseLoc = loc;
     }
 
-    public boolean canRun() { return Globals.RC.canRemoveRatTrap(cheeseLoc); }
-    protected void runImpl() throws GameActionException { 
+    public boolean canRun() {
+        return Globals.RC.canRemoveRatTrap(cheeseLoc);
+    }
+
+    protected boolean runImpl() throws GameActionException {
         Globals.RC.removeRatTrap(cheeseLoc);
+        return true;
     }
 }
-

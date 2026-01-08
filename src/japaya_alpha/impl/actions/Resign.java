@@ -4,6 +4,12 @@ import japaya_alpha.goals.*;
 import japaya_alpha.impl.*;
 
 public final class Resign extends Action {
-    public boolean canRun() { return true; }
-    protected void runImpl() { Globals.RC.resign(); }
+    public boolean canRun() {
+        return true;
+    }
+
+    protected boolean runImpl() {
+        Globals.RC.resign();
+        return true;
+    }
 }

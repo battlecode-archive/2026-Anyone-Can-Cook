@@ -14,8 +14,12 @@ public final class Attack extends Action {
         cheeseAmt = cheese;
     }
 
-    public boolean canRun() { return Globals.RC.canAttack(goalLoc, cheeseAmt); }
-    protected void runImpl() throws GameActionException { 
+    public boolean canRun() {
+        return Globals.RC.canAttack(goalLoc, cheeseAmt);
+    }
+
+    protected boolean runImpl() throws GameActionException {
         Globals.RC.attack(goalLoc, cheeseAmt);
+        return true;
     }
 }

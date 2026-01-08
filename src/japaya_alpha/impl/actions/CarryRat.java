@@ -12,8 +12,12 @@ public final class CarryRat extends Action {
         ratLoc = loc;
     }
 
-    public boolean canRun() { return Globals.RC.canCarryRat(ratLoc); }
-    protected void runImpl() throws GameActionException { 
+    public boolean canRun() {
+        return Globals.RC.canCarryRat(ratLoc);
+    }
+
+    protected boolean runImpl() throws GameActionException {
         Globals.RC.carryRat(ratLoc);
+        return true;
     }
 }

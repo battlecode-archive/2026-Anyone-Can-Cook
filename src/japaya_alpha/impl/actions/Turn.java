@@ -12,9 +12,12 @@ public final class Turn extends Action {
         turnDir = dir;
     }
 
-    public boolean canRun() { return Globals.RC.canTurn(); }
-    protected void runImpl() throws GameActionException { 
+    public boolean canRun() {
+        return Globals.RC.canTurn();
+    }
+
+    protected boolean runImpl() throws GameActionException {
         Globals.RC.turn(turnDir);
+        return true;
     }
 }
-

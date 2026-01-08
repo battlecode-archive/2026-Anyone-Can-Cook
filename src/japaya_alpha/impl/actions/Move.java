@@ -12,8 +12,12 @@ public final class Move extends Action {
         goalDir = dir;
     }
 
-    public boolean canRun() { return Globals.RC.canMove(goalDir); }
-    protected void runImpl() throws GameActionException { 
+    public boolean canRun() {
+        return Globals.RC.canMove(goalDir);
+    }
+
+    protected boolean runImpl() throws GameActionException {
         Globals.RC.move(goalDir);
+        return true;
     }
 }

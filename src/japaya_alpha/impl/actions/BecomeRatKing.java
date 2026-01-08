@@ -6,8 +6,12 @@ import japaya_alpha.goals.*;
 import japaya_alpha.impl.*;
 
 public final class BecomeRatKing extends Action {
-    public boolean canRun() { return Globals.RC.canBecomeRatKing(); }
-    protected void runImpl() throws GameActionException { 
+    public boolean canRun() {
+        return Globals.RC.canBecomeRatKing();
+    }
+
+    protected boolean runImpl() throws GameActionException {
         Globals.RC.becomeRatKing();
+        return true;
     }
 }

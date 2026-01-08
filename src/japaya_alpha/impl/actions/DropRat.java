@@ -12,9 +12,12 @@ public final class DropRat extends Action {
         dropDir = dir;
     }
 
-    public boolean canRun() { return Globals.RC.canDropRat(dropDir); }
-    protected void runImpl() throws GameActionException { 
+    public boolean canRun() {
+        return Globals.RC.canDropRat(dropDir);
+    }
+
+    protected boolean runImpl() throws GameActionException {
         Globals.RC.dropRat(dropDir);
+        return true;
     }
 }
-

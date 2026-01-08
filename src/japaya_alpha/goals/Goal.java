@@ -30,6 +30,7 @@ public abstract class Goal extends Runnable {
 
     // Runs the goal, then returns whether it is done or not
     public final boolean run() throws GameActionException {
+        System.out.println("Running (goal): " + this.getClass().toString());
         runImpl();
         return isDone();
     }

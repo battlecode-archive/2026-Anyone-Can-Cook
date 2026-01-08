@@ -12,8 +12,12 @@ public final class PlaceDirt extends Action {
         cheeseLoc = loc;
     }
 
-    public boolean canRun() { return Globals.RC.canPlaceDirt(cheeseLoc); }
-    protected void runImpl() throws GameActionException { 
+    public boolean canRun() {
+        return Globals.RC.canPlaceDirt(cheeseLoc);
+    }
+
+    protected boolean runImpl() throws GameActionException {
         Globals.RC.placeDirt(cheeseLoc);
+        return true;
     }
 }

@@ -12,9 +12,12 @@ public final class RemoveDirt extends Action {
         cheeseLoc = loc;
     }
 
-    public boolean canRun() { return Globals.RC.canRemoveDirt(cheeseLoc); }
-    protected void runImpl() throws GameActionException { 
+    public boolean canRun() {
+        return Globals.RC.canRemoveDirt(cheeseLoc);
+    }
+
+    protected boolean runImpl() throws GameActionException {
         Globals.RC.removeDirt(cheeseLoc);
+        return true;
     }
 }
-

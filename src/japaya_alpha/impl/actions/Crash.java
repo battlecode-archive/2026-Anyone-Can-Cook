@@ -13,10 +13,13 @@ public final class Crash extends Action {
         debugString = debug;
     }
 
-    public boolean canRun() { return true; }
-    public void runImpl() throws GameActionException {
+    public boolean canRun() {
+        return true;
+    }
+
+    public boolean runImpl() throws GameActionException {
         System.out.println("Crash: " + debugString);
         Globals.RC.resign();
-
+        return true;
     }
 }

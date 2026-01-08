@@ -12,8 +12,12 @@ public final class BuildRat extends Action {
         goalLoc = loc;
     }
 
-    public boolean canRun() { return Globals.RC.canBuildRat(goalLoc); }
-    protected void runImpl() throws GameActionException { 
+    public boolean canRun() {
+        return Globals.RC.canBuildRat(goalLoc);
+    }
+
+    protected boolean runImpl() throws GameActionException {
         Globals.RC.buildRat(goalLoc);
+        return true;
     }
 }

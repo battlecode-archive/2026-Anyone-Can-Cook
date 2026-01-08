@@ -12,8 +12,12 @@ public final class PlaceRatTrap extends Action {
         cheeseLoc = loc;
     }
 
-    public boolean canRun() { return Globals.RC.canPlaceRatTrap(cheeseLoc); }
-    protected void runImpl() throws GameActionException { 
+    public boolean canRun() {
+        return Globals.RC.canPlaceRatTrap(cheeseLoc);
+    }
+
+    protected boolean runImpl() throws GameActionException {
         Globals.RC.placeRatTrap(cheeseLoc);
+        return true;
     }
 }

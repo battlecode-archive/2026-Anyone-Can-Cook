@@ -12,8 +12,12 @@ public final class PickUpCheese extends Action {
         cheeseLoc = loc;
     }
 
-    public boolean canRun() { return Globals.RC.canPickUpCheese(cheeseLoc); }
-    protected void runImpl() throws GameActionException { 
+    public boolean canRun() {
+        return Globals.RC.canPickUpCheese(cheeseLoc);
+    }
+
+    protected boolean runImpl() throws GameActionException {
         Globals.RC.pickUpCheese(cheeseLoc);
+        return true;
     }
 }

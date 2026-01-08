@@ -14,8 +14,12 @@ public final class TransferCheese extends Action {
         cheeseAmt = cheese;
     }
 
-    public boolean canRun() { return Globals.RC.canTransferCheese(goalLoc, cheeseAmt); }
-    protected void runImpl() throws GameActionException { 
+    public boolean canRun() {
+        return Globals.RC.canTransferCheese(goalLoc, cheeseAmt);
+    }
+
+    protected boolean runImpl() throws GameActionException {
         Globals.RC.transferCheese(goalLoc, cheeseAmt);
+        return true;
     }
 }
