@@ -39,7 +39,7 @@ public final class GetCheese extends ComplexGoal {
             case 0 -> null;
             case 1 -> {
                 MapLocation closest = Globals.cheeseMineLocations.getClosest(Globals.location);
-                if (closest.equals(lastMine)) {
+                if (!closest.equals(lastMine)) {
                     yield closest;
                 }
                 yield null;
