@@ -5,14 +5,10 @@ package japaya_alpha.goals;
 // Subclasses must implement isDoneImpl() and runImpl()
 public abstract class LeafGoal extends Goal {
 
-    public final boolean isDone() {
-        return isDoneImpl();
-    }
-
-    protected abstract boolean isDoneImpl();
+    public abstract boolean isDone();
 
     // Simply returns the chosen subgoal
-    protected final Goal getSubgoalImpl() {
+    public final Goal getSubgoal() {
         return null;
     }
 }

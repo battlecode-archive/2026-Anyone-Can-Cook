@@ -10,7 +10,7 @@ import japaya_alpha.impl.actions.*;
 public final class PlayRatKing extends LeafGoal {
 
     // Once a rat king, always a rat king
-    protected boolean isDoneImpl() {
+    public boolean isDone() {
         return false;
     }
 
@@ -19,7 +19,7 @@ public final class PlayRatKing extends LeafGoal {
     protected void runImpl() throws GameActionException {
         // If we already spawned a baby, end our turn
         if (hasSpawnedBaby) {
-            Stateless.endTurn.run();
+            Globals.endTurn.run();
             return;
         }
 

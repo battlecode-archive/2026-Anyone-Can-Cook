@@ -17,7 +17,15 @@ public final class Turn extends Action {
     }
 
     protected boolean runImpl() throws GameActionException {
+        // Its a no-op if we are already facing the direction, save recalculating
+        // globals
+        if (Globals.RC.getDirection() == turnDir) {
+            return true;
+        }
         Globals.RC.turn(turnDir);
+
+        Globals.updateCheeseMineLocations();
+        Globals.resetNearbyMapInfos();
         return true;
     }
 }

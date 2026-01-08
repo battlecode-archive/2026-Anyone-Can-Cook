@@ -47,7 +47,7 @@ public class Comms {
         static final int TOTAL_NUM_KINGS = 0;
         static final int NUM_DEAD_KINGS = 1;
         static final int KING_LOC_RANGE_BEGIN = 2;
-        static final int KING_LOC_RANGE_END = 17; // Inclusive
+        static final int KING_LOC_RANGE_END = 17; // Inclusive TODO: GameConstants has max kings
     }
 
     // Read king data

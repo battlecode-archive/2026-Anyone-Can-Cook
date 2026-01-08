@@ -3,17 +3,13 @@ package japaya_alpha.goals;
 import battlecode.common.*;
 
 // This adapter turns any runnable class into a goal
-public class Goalify<T extends Runnable> extends Goal {
+public class Goalify<T extends Runnable> extends LeafGoal {
 
     // Store the internal action state
     private final T internal;
 
     public Goalify(T runnable) {
         internal = runnable;
-    }
-
-    protected final Goal getSubgoalImpl() {
-        return null;
     }
 
     // Store whether we successfully did the action or not

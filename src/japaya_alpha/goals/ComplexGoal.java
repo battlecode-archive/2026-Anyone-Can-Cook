@@ -6,13 +6,13 @@ package japaya_alpha.goals;
 // it complex
 // 
 // Subclasses must implement runImpl() and isDoneImpl()
-public abstract class ComplexGoal extends Goal {
+public abstract class ComplexGoal extends NonLeafGoal {
 
     // The chosen subgoal at the moment
     protected Goal subgoal;
 
     // Simply returns the chosen subgoal
-    protected final Goal getSubgoalImpl() {
+    public final Goal getSubgoal() {
         return subgoal;
     }
 
@@ -23,7 +23,7 @@ public abstract class ComplexGoal extends Goal {
     protected abstract boolean isDoneImpl();
 
     // Allos subclasses to set the goal
-    protected final void setSubgoal(Goal goal) {
+    protected final void setSubgoalImpl(Goal goal) {
         subgoal = goal;
     }
 }

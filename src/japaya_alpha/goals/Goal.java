@@ -1,6 +1,7 @@
 package japaya_alpha.goals;
 
 import battlecode.common.*;
+import japaya_alpha.impl.Globals;
 
 // This is the base goal class that every goal inherits from
 //
@@ -11,15 +12,12 @@ import battlecode.common.*;
 // See GoalRunner for the running of these goals
 public abstract class Goal extends Runnable {
 
-    // Returns the currently chosen subgoal
-    protected abstract Goal getSubgoalImpl();
+    // returns the current subgoal
+    public abstract Goal getSubgoal();
 
-    // Checks if the goal is done, and if not, returns the subgoal
-    public final Goal getSubgoal() {
-        if (isDone()) {
-            return null;
-        }
-        return getSubgoalImpl();
+    public final String getGoalName() {
+        String fullClassName = getClass().toString();
+        return fullClassName.substring(fullClassName.lastIndexOf('.') + 1);
     }
 
     // Checks whether the goal is done
@@ -30,7 +28,13 @@ public abstract class Goal extends Runnable {
 
     // Runs the goal, then returns whether it is done or not
     public final boolean run() throws GameActionException {
+        Globals.debugStringBuilder.append(":").append(getGoalName());
+        Globals.RC.setIndicatorString(Globals.debugStringBuilder.toString());
         runImpl();
-        return isDone();
+        if (isDone()) {
+            System.out.println("Completed goal" + Globals.debugStringBuilder);
+            return true;
+        }
+        return false;
     }
 }

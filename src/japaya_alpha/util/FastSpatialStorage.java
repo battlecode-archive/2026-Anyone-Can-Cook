@@ -2,6 +2,8 @@ package japaya_alpha.util;
 
 import battlecode.common.*;
 
+// TODO: Make this cache results so repeated calls don't waste computation
+
 //This is just FastIterableLocSet and FastLocIntMap but with these 3 functions
 //  1. getNthNearest(MapLocation l, int n)
 //  2. getAllInRange(MapLocation l, int radius)
@@ -20,6 +22,11 @@ public class FastSpatialStorage {
 
     private int chebyshevDistance(MapLocation a, MapLocation b) {
         return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+    }
+
+    public MapLocation getClosest(MapLocation l) {
+        // TODO: Can this be optimized if we only care about closest?
+        return getNthNearest(l, 1);
     }
 
     public MapLocation getNthNearest(MapLocation l, int n) {
@@ -118,6 +125,18 @@ public class FastSpatialStorage {
 
     public int getSize() {
         return set.size;
+    }
+
+    public int getMaxSize() {
+        return set.maxlen;
+    }
+
+    public boolean isEmpty() {
+        return set.size == 0;
+    }
+
+    public boolean isFull() {
+        return set.size == set.maxlen;
     }
 
     public void add(MapLocation loc) {

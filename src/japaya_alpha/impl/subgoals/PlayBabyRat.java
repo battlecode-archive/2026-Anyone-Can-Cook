@@ -8,6 +8,10 @@ import japaya_alpha.impl.*;
 // Placeholder code for the baby rat
 public final class PlayBabyRat extends ComplexGoal {
 
+    public PlayBabyRat() {
+        setSubgoal(new FetchCheese());
+    }
+
     // We are only done if our type changes
     public boolean isDoneImpl() {
         return Globals.RC.getType() != UnitType.BABY_RAT;
@@ -15,9 +19,8 @@ public final class PlayBabyRat extends ComplexGoal {
 
     // Simple end turn stub implementation
     protected void runImpl() {
-        Goal subgoal = getSubgoal();
-        if (subgoal == null || subgoal.isDone()) {
-            setSubgoal(new Explore());
+        if (getSubgoal().isDone()) {
+            setSubgoal(new FetchCheese());
         }
     }
 }

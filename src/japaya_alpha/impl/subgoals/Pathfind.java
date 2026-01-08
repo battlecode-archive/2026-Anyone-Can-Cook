@@ -16,13 +16,16 @@ public final class Pathfind extends LeafGoal {
         new SetIndicatorDot(loc, 255, 0, 0).runNoThrow();
     }
 
-    public boolean isDoneImpl() {
-        return Globals.RC.getLocation().equals(target);
+    public boolean isDone() {
+        // TODO: Make this more robust, the target could be in the middle of a wall
+        // clump
+        return Globals.RC.getLocation().isAdjacentTo(target);
     }
 
     public void runImpl() throws GameActionException {
         if (!Globals.RC.isMovementReady()) {
-            Stateless.endTurn.run();
+            Globals.endTurn.run();
+            new SetIndicatorDot(target, 255, 0, 0).runNoThrow();
         }
         nav.moveTo(target);
     }

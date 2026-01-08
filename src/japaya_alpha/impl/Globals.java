@@ -10,10 +10,12 @@ import japaya_alpha.util.FastSpatialStorage;
 public final class Globals {
 
     // Stateless Goals / Actions
-    public static Disintegrate disintegrate = new Disintegrate();
-    public static EndTurn endTurn = new EndTurn();
+    public static final Disintegrate disintegrate = new Disintegrate();
+    public static final EndTurn endTurn = new EndTurn();
 
     // Useful global constant objects
+    public static final StringBuilder debugStringBuilder = new StringBuilder();
+
     public static RobotController RC;
     public static int ID;
 
@@ -21,14 +23,48 @@ public final class Globals {
 
     public static int MAP_WIDTH;
     public static int MAP_HEIGHT;
+    public static int MAP_AREA;
+
+    public static int MAX_CHEESE_MINES;
 
     // Useful action-maintained objects
 
-    public static double confidence = 0.5; // A double that represents how confident we are that our known gamestate accurately reflects the complete gamestate
+    public static double confidence = 0.5; // A double that represents how confident we are that our known gamestate
+                                           // accurately reflects the complete gamestate
+
+    public static MapLocation location;
 
     public static int totalKings; // NOTE: Includes dead kings
 
     public static int deadKings; // This may be an underestimate if not noticed yet
+
+    public static FastSpatialStorage cheeseMineLocations;
+
+    public static void updateCheeseMineLocations() {
+        MapInfo[] infos = getNearbyMapInfos();
+        for (int i = infos.length; --i >= 0;) {
+            MapInfo info = infos[i];
+            MapLocation loc = info.getMapLocation();
+            if (info.hasCheeseMine()) {
+                Globals.cheeseMineLocations.add(loc);
+            }
+        }
+    }
+
+    // Lazy-loaded objects
+
+    private static MapInfo[] nearbyInfos;
+
+    public static void resetNearbyMapInfos() {
+        nearbyInfos = null;
+    }
+
+    public static MapInfo[] getNearbyMapInfos() {
+        if (nearbyInfos == null) {
+            nearbyInfos = Globals.RC.senseNearbyMapInfos();
+        }
+        return nearbyInfos;
+    }
 
     private static FastSpatialStorage kingLocations; // Lazy loaded on request
 
@@ -52,9 +88,16 @@ public final class Globals {
 
         MAP_WIDTH = RC.getMapWidth();
         MAP_HEIGHT = RC.getMapHeight();
+        MAP_AREA = MAP_WIDTH * MAP_HEIGHT;
+
+        MAX_CHEESE_MINES = MAP_AREA / GameConstants.MIN_CHEESE_MINE_SPACING_SQUARED;
+
+        location = RC.getLocation();
 
         totalKings = Comms.getTotalNumKings();
         deadKings = Comms.getNumDeadKings();
+
+        cheeseMineLocations = new FastSpatialStorage(MAX_CHEESE_MINES);
 
         switch (RC.getType()) {
             case RAT_KING:

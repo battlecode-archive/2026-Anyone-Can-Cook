@@ -1,7 +1,7 @@
 package japaya_alpha.goals;
 
 // This type of goal executes subgoals in order
-public final class SequentialGoal extends Goal {
+public abstract class SequentialGoal extends Goal {
 
     // Can specify 0 or more potential subgoals for the goal
     private final Goal[] subgoals;
@@ -13,8 +13,10 @@ public final class SequentialGoal extends Goal {
         this.subgoals = subgoals;
     }
 
-    protected final Goal getSubgoalImpl() {
-        // Calls isDone() before this, so index is updated
+    public final Goal getSubgoal() {
+        if (isDone()) {
+            return null;
+        }
         return subgoals[index];
     }
 
