@@ -19,7 +19,6 @@ public final class Move extends Action {
     protected boolean runImpl() throws GameActionException {
         Globals.RC.move(goalDir);
 
-        Globals.location = Globals.RC.getLocation();
         Globals.updateCheeseMineLocations();
         Globals.resetNearbyMapInfos();
         Globals.resetNearbyCheese();

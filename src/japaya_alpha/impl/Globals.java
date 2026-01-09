@@ -15,15 +15,8 @@ public final class Globals {
     public static final StringBuilder debugStringBuilder = new StringBuilder();
 
     public static RobotController RC;
-    public static int ID;
 
     public static java.util.Random RANDOM;
-
-    public static int MAP_WIDTH;
-    public static int MAP_HEIGHT;
-    public static int MAP_AREA;
-
-    public static int MAX_CHEESE_MINES;
 
     public static BugNav BUG_NAV;
 
@@ -31,8 +24,6 @@ public final class Globals {
 
     public static double confidence = 0.5; // A double that represents how confident we are that our known gamestate
                                            // accurately reflects the complete gamestate
-
-    public static MapLocation location;
 
     public static FastSpatialStorage cheeseMineLocations;
 
@@ -98,22 +89,14 @@ public final class Globals {
 
     public static void init(RobotController rc) throws GameActionException {
         RC = rc;
-        ID = RC.getID();
 
         RANDOM = new java.util.Random();
-        RANDOM.setSeed(ID);
-
-        MAP_WIDTH = RC.getMapWidth();
-        MAP_HEIGHT = RC.getMapHeight();
-        MAP_AREA = MAP_WIDTH * MAP_HEIGHT;
-
-        MAX_CHEESE_MINES = MAP_AREA / GameConstants.MIN_CHEESE_MINE_SPACING_SQUARED;
+        RANDOM.setSeed(RC.getID());
 
         BUG_NAV = new BugNav();
 
-        location = RC.getLocation();
-
-        cheeseMineLocations = new FastSpatialStorage(MAX_CHEESE_MINES);
+        cheeseMineLocations = new FastSpatialStorage(
+                RC.getMapWidth() * RC.getMapHeight() / GameConstants.MIN_CHEESE_MINE_SPACING_SQUARED);
 
         switch (RC.getType()) {
             case RAT_KING:

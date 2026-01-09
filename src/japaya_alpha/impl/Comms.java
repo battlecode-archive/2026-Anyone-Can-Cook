@@ -149,7 +149,7 @@ public class Comms {
     }
 
     public static void updateKingLocation() throws GameActionException {
-        write(KING_LOC_INDEX, Translator.encodeLoc(Globals.location));
+        write(KING_LOC_INDEX, Translator.encodeLoc(Globals.RC.getLocation()));
     }
 
     public static FastSpatialStorage getKingLocations() throws GameActionException {

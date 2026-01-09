@@ -21,10 +21,11 @@ public final class CollectNearbyCheese extends LeafGoal {
         }
 
         // Try to pick up the closest cheese
-        MapLocation closestCheese = nearbyCheese.getClosest(Globals.location);
+        MapLocation closestCheese = nearbyCheese.getClosest(Globals.RC.getLocation());
 
         // If we are too far, move closer
-        if (!Globals.location.isWithinDistanceSquared(closestCheese, GameConstants.CHEESE_PICK_UP_RADIUS_SQUARED)) {
+        if (!Globals.RC.getLocation().isWithinDistanceSquared(closestCheese,
+                GameConstants.CHEESE_PICK_UP_RADIUS_SQUARED)) {
             Globals.BUG_NAV.moveTo(closestCheese);
         }
 

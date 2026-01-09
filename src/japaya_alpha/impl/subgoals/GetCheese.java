@@ -41,14 +41,14 @@ public final class GetCheese extends ComplexGoal {
         MapLocation chosenMine = switch (Globals.cheeseMineLocations.getSize()) {
             case 0 -> null;
             case 1 -> {
-                MapLocation closest = Globals.cheeseMineLocations.getClosest(Globals.location);
+                MapLocation closest = Globals.cheeseMineLocations.getClosest(Globals.RC.getLocation());
                 if (!closest.equals(lastMine)) {
                     yield closest;
                 }
                 yield null;
             }
             default -> {
-                MapLocation[] twoClosest = Globals.cheeseMineLocations.getNClosest(Globals.location, 2);
+                MapLocation[] twoClosest = Globals.cheeseMineLocations.getNClosest(Globals.RC.getLocation(), 2);
                 if (twoClosest[0].equals(lastMine)) {
                     yield twoClosest[1];
                 }

@@ -11,7 +11,7 @@ import japaya_alpha.impl.actions.*;
 public final class BugNav {
 
     public BugNav() {
-        states = new int[Globals.MAP_WIDTH][Globals.MAP_HEIGHT];
+        states = new int[Globals.RC.getMapWidth()][Globals.RC.getMapHeight()];
     }
 
     int bugPathIndex = 0;

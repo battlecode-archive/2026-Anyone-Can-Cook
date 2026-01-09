@@ -12,8 +12,8 @@ public final class Explore extends BranchingGoal {
     }
 
     private static MapLocation pickExploreTarget() {
-        int x = Globals.RANDOM.nextInt(Globals.MAP_WIDTH);
-        int y = Globals.RANDOM.nextInt(Globals.MAP_HEIGHT);
+        int x = Globals.RANDOM.nextInt(Globals.RC.getMapWidth());
+        int y = Globals.RANDOM.nextInt(Globals.RC.getMapHeight());
         return new MapLocation(x, y);
     }
 

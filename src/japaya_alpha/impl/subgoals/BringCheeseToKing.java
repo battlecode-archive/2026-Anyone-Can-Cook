@@ -20,7 +20,7 @@ public final class BringCheeseToKing extends ComplexGoal {
         // Pathfind to the closest king
         // TODO: This may cause issues, greedily picking closest king with obstacles in
         // the way will make us oscillate
-        MapLocation closest = Globals.getKingLocations().getClosest(Globals.location);
+        MapLocation closest = Globals.getKingLocations().getClosest(Globals.RC.getLocation());
         if (!closest.equals(kingLoc)) {
             kingLoc = closest;
             setSubgoal(new Pathfind(kingLoc));
