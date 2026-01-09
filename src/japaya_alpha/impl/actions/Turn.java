@@ -25,6 +25,8 @@ public final class Turn extends Action {
         Globals.RC.turn(turnDir);
         Globals.resetNearbyMapInfos();
         Globals.resetNearbyCheese();
+        Globals.resetEnemyRatKings();
+        Globals.resetNearbyRobots();
 
         Globals.updateCheeseMineLocations();
         return true;
