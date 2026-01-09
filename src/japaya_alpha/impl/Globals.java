@@ -16,6 +16,8 @@ public final class Globals {
 
     public static RobotController RC;
 
+    public static MapLocation MAP_CENTER;
+
     public static java.util.Random RANDOM;
 
     public static BugNav BUG_NAV;
@@ -89,6 +91,8 @@ public final class Globals {
 
     public static void init(RobotController rc) throws GameActionException {
         RC = rc;
+
+        MAP_CENTER = new MapLocation(RC.getMapWidth() >> 1, RC.getMapHeight() >> 1);
 
         RANDOM = new java.util.Random();
         RANDOM.setSeed(RC.getID());

@@ -14,23 +14,22 @@ public final class PlayRatKing extends LeafGoal {
         return false;
     }
 
-    boolean hasSpawnedBaby = false;
-
     protected void runImpl() throws GameActionException {
-        // If we already spawned a baby, end our turn
-        if (hasSpawnedBaby) {
-            Globals.endTurn.run();
+        // TODO: Refine the spawning location logic
+
+        // Rotate towards the map center
+        Direction dir = Globals.RC.getLocation().directionTo(Globals.MAP_CENTER);
+        new Turn(dir).run();
+
+        // If our cheese amount is more than 5x the build cost, build a rat
+        System.out.println(
+                "Global Cheese: " + Globals.RC.getGlobalCheese() + " | Guessed Cost: " + BuildRat.guessBuildCost());
+        if (Globals.RC.getGlobalCheese() > 10 * BuildRat.guessBuildCost()
+                && new BuildRat(Globals.RC.adjacentLocation(dir).add(dir)).run()) {
             return;
+        } else {
+            // End our turn if we failed, so we don't get stuck
+            Globals.endTurn.run();
         }
-
-        // Otherwise, try to spawn a baby
-        MapLocation buildLoc = Globals.RC.adjacentLocation(Direction.SOUTH).add(Direction.SOUTH);
-        BuildRat builder = new BuildRat(buildLoc);
-        if (builder.run()) {
-            hasSpawnedBaby = true;
-        }
-
-        // End our turn if we failed, so we don't get stuck
-        Globals.endTurn.run();
     }
 }

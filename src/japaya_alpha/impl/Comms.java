@@ -62,6 +62,8 @@ public class Comms {
          * slot 0, MSB gets king slot 5.
          */
         static final int RAT_KING_STATES = KING_LOC_RANGE_END;
+
+        static final int NUM_RATS_ESTIMATE = RAT_KING_STATES + 1;
     }
 
     // Caches comms values to save reads / writes
@@ -72,14 +74,14 @@ public class Comms {
 
     public static int previousState;
 
-    public static void write(int index, int val) throws GameActionException {
+    private static void write(int index, int val) throws GameActionException {
         if (Globals.RC.getType().equals(UnitType.BABY_RAT)) {
             new Crash("Baby rats cannot write to shared array (and therefore comms cache)").run();
         }
         cache.put(index, val);
     }
 
-    public static int read(int index) throws GameActionException {
+    private static int read(int index) throws GameActionException {
         int val = cache.get(index);
         if (val == -1) {
             val = Globals.RC.readSharedArray(index);
@@ -161,5 +163,13 @@ public class Comms {
             }
         }
         return kings;
+    }
+
+    public static int getNumRats() throws GameActionException {
+        return read(Indices.NUM_RATS_ESTIMATE);
+    }
+
+    public static void setNumRats(int num) throws GameActionException {
+        write(Indices.NUM_RATS_ESTIMATE, num);
     }
 }
