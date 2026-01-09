@@ -6,18 +6,19 @@ import japaya_alpha.goals.*;
 import japaya_alpha.impl.*;
 
 public final class RemoveCatTrap extends Action {
-    private final MapLocation cheeseLoc;
+    private final MapLocation trapLoc;
 
     public RemoveCatTrap(MapLocation loc) {
-        cheeseLoc = loc;
+        trapLoc = loc;
     }
 
     public boolean canRun() {
-        return Globals.RC.canRemoveCatTrap(cheeseLoc);
+        return Globals.RC.canRemoveCatTrap(trapLoc);
     }
 
     protected boolean runImpl() throws GameActionException {
-        Globals.RC.removeCatTrap(cheeseLoc);
+        Globals.RC.removeCatTrap(trapLoc);
+        Globals.updateMapInfo(trapLoc);
         return true;
     }
 }

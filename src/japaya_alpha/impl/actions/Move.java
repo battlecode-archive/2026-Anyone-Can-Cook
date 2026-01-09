@@ -18,10 +18,10 @@ public final class Move extends Action {
 
     protected boolean runImpl() throws GameActionException {
         Globals.RC.move(goalDir);
-
-        Globals.updateCheeseMineLocations();
         Globals.resetNearbyMapInfos();
         Globals.resetNearbyCheese();
+
+        Globals.updateCheeseMineLocations();
         if (Globals.RC.getType() == UnitType.RAT_KING) {
             Comms.updateKingLocation();
         }
