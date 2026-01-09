@@ -1,109 +1,165 @@
 package japaya_alpha.impl;
 
 import battlecode.common.*;
-import japaya_alpha.impl.actions.WriteSharedArray;
+import japaya_alpha.impl.actions.Crash;
 import japaya_alpha.util.*;
 
 /*
 
 The global shared array this year has 64 values from 0-1023, so 10 bits per value
 
-The map size is 30x30 - 60x60, for 10 bit coordinates means 2x2 resolution, definitely
-sufficient.
-
-We add 1 so that any 0 indices are known to be empty
-
-Conversions:
-    (x, y) => i { ((x >>> 1) << 5) | (y >>> 1) }
-
-    i => (x, y) { (i >> 4, (i & 0b11111) << 1}
-
-Index | Description
-------|---------------------------------------
-    0 | The number of rat kings we have created
-    1 | The number of confirmed dead rat kings
- 2-17 | The coordinates of the kings 
-
 */
 public class Comms {
 
-    static final int COMM_MAX = 1023;
-
+    /*
+     * The map size is 30x30 - 60x60, for 10 bit coordinates means 2x2 resolution,
+     * definitely
+     * sufficient.
+     * 
+     * We add 1 so that any 0 indices are known to be empty
+     * 
+     * Conversions:
+     * (x, y) => i { ((x >>> 1) << 5) | (y >>> 1) }
+     * 
+     * i => (x, y) { (i >> 4, (i & 0b11111) << 1}
+     */
     private static class Translator {
         static int encodeLoc(MapLocation loc) {
             return (((loc.x >> 1) << 5) | (loc.y >> 1)) + 1;
         }
 
         static MapLocation decodeLoc(int i) {
-            if (i == 0 || i == COMM_MAX) {
+            if (i == 0) {
                 return null;
-            } // COMM_MAX represents an invalid location
+            }
             --i;
             return new MapLocation(i >> 4, (i & 0b11111) << 1);
         }
     }
 
     private static class Indices {
-        static final int TOTAL_NUM_KINGS = 0;
-        static final int NUM_DEAD_KINGS = 1;
-        static final int KING_LOC_RANGE_BEGIN = 2;
-        static final int KING_LOC_RANGE_END = 17; // Inclusive TODO: GameConstants has max kings
+        // Rat king locations will be stored in this range
+        static final int KING_LOC_RANGE_BEGIN = 0;
+        static final int KING_LOC_RANGE_END = KING_LOC_RANGE_BEGIN + GameConstants.MAX_NUMBER_OF_RAT_KINGS;
+
+        /*
+         * Each king gets 2 bits:
+         * - I'm alive
+         * - Heartbeat
+         *
+         * When a king spawns in, it ticks one of the alive bits. This corresponds to an
+         * index to store its location in the array. This way, each king gets a "lock"
+         * on their index.
+         *
+         * Every round, the king is responsible for flipping its heartbeat bit. This is
+         * how other kings know that it is alive. If another king notices a heartbeat
+         * doesn't get flipped, it clears those bits.
+         *
+         * NOTE: Bytecode overflows may cause issues with this system, maybe in the
+         * future we add counters for saying "If 3 turns go by, then assume dead"
+         *
+         * Top 5 bits are for heartbeat, bottom 5 bits are for claiming. LSB gets king
+         * slot 0, MSB gets king slot 5.
+         */
+        static final int RAT_KING_STATES = KING_LOC_RANGE_END;
     }
 
-    // Read king data
+    // Caches comms values to save reads / writes
+    public static FastIntMap cache = new FastIntMap();
 
-    public static int getTotalNumKings() throws GameActionException {
-        return Globals.RC.readSharedArray(Indices.TOTAL_NUM_KINGS);
+    public static int KING_LOC_INDEX;
+    public static int KING_HEARTBEAT_MASK;
+
+    public static int previousState;
+
+    public static void write(int index, int val) throws GameActionException {
+        if (Globals.RC.getType().equals(UnitType.BABY_RAT)) {
+            new Crash("Baby rats cannot write to shared array (and therefore comms cache)").run();
+        }
+        cache.put(index, val);
     }
 
-    // NOTE: getTotalNumKings() MUST be called before this method
-    public static int getKingIndex() {
-        return Globals.totalKings + Indices.KING_LOC_RANGE_BEGIN;
+    public static int read(int index) throws GameActionException {
+        int val = cache.get(index);
+        if (val == -1) {
+            val = Globals.RC.readSharedArray(index);
+            cache.put(index, val);
+        }
+        return val;
     }
 
-    public static int getNumDeadKings() throws GameActionException {
-        return Globals.RC.readSharedArray(Indices.NUM_DEAD_KINGS);
+    public static void flushCache() throws GameActionException {
+        if (Globals.RC.getType() == UnitType.RAT_KING) {
+            String pair;
+            previousState = read(Indices.RAT_KING_STATES);
+            while ((pair = cache.pop()) != null) {
+                int sep = pair.indexOf(",");
+                int index = Integer.parseInt(pair.substring(0, sep));
+                int value = Integer.parseInt(pair.substring(sep + 1));
+                Globals.RC.writeSharedArray(index, value);
+            }
+        } else {
+            cache.reset();
+        }
     }
 
-    // NOTE: getTotalNumKings() and getNumDeadKings() MUST be called before this
-    // method
-    public static FastSpatialStorage getKings() throws GameActionException {
-        int aliveKings = Globals.totalKings - Globals.deadKings;
-        FastSpatialStorage kings = new FastSpatialStorage(aliveKings);
+    public static void registerKing() throws GameActionException {
+        int states = read(Indices.RAT_KING_STATES);
 
-        for (int commsIndex = Indices.KING_LOC_RANGE_BEGIN; kings.getSize() < aliveKings; commsIndex++) {
-            MapLocation loc = Translator.decodeLoc(Globals.RC.readSharedArray(commsIndex));
+        // Claim an empty index
+        int mask = 0b10000;
+        for (KING_LOC_INDEX = Indices.KING_LOC_RANGE_END; --KING_LOC_INDEX >= Indices.KING_LOC_RANGE_BEGIN; mask >>= 1) {
+            if ((mask & states) == 0) {
+                break;
+            }
+        }
+
+        if (KING_LOC_INDEX < 0) {
+            // FIXME: This could happen if we overflow on bytecode,
+            // there are workarounds I will add in later
+            new Crash("King ended up with invalid index").run();
+        }
+
+        // Set a heartbeat index
+        KING_HEARTBEAT_MASK = (mask << 5);
+
+        states |= mask; // Set the index to be claimed
+        states ^= KING_HEARTBEAT_MASK; // Flip our heartbeat index
+        write(Indices.RAT_KING_STATES, states);
+
+        // Write our location to our index
+        updateKingLocation();
+    }
+
+    public static void heartbeat() throws GameActionException {
+        // Get the differences in the heartbeats, accounting for this turn as well
+        int newState = read(Indices.RAT_KING_STATES) ^ KING_HEARTBEAT_MASK;
+        int differences = newState ^ previousState;
+
+        // Where there are none, reset the corresponding index (that king is dead)
+        int mask = 0b1000000000;
+        for (int index = Indices.KING_LOC_RANGE_END; --index >= Indices.KING_LOC_RANGE_BEGIN; mask >>= 1) {
+            if ((mask & differences) == 0 && read(index) != 0) {
+                write(index, 0);
+            }
+        }
+
+        // Write the new state to the array
+        write(Indices.RAT_KING_STATES, newState);
+    }
+
+    public static void updateKingLocation() throws GameActionException {
+        write(KING_LOC_INDEX, Translator.encodeLoc(Globals.location));
+    }
+
+    public static FastSpatialStorage getKingLocations() throws GameActionException {
+        FastSpatialStorage kings = new FastSpatialStorage(5);
+        for (int index = Indices.KING_LOC_RANGE_END; --index >= Indices.KING_LOC_RANGE_BEGIN;) {
+            MapLocation loc = Translator.decodeLoc(read(index));
             if (loc != null) {
                 kings.add(loc);
             }
         }
         return kings;
-    }
-
-    // Write king data
-
-    // NOTE: getKingIndex() MUST be called before this method
-    public static void addNewKing() throws GameActionException {
-        new WriteSharedArray(Indices.TOTAL_NUM_KINGS, Globals.totalKings + 1).run();
-        updateKingLocation();
-    }
-
-    // NOTE: getKingIndex() MUST be called before this method
-    public static void updateKingLocation() throws GameActionException {
-        if (Globals.RAT_KING_INDEX > Indices.KING_LOC_RANGE_END) {
-            return; // Overflow protection TODO: Should we take the place of a dead king?
-        }
-        new WriteSharedArray(Globals.RAT_KING_INDEX, Translator.encodeLoc(Globals.RC.getLocation())).run();
-    }
-
-    // NOTE: getNumDeadKings() MUST be called before this method
-    // TODO: When is this method called? Must be called by another king, how do we
-    // notice? Maybe have kings "ping" the array every turn?
-    public static void updateDeadKing(int kingIndex) throws GameActionException {
-        if (kingIndex > Indices.KING_LOC_RANGE_END) {
-            return; // Overflow protection TODO: Should we take the place of a dead king?
-        }
-        new WriteSharedArray(kingIndex, COMM_MAX).run();
-        new WriteSharedArray(Indices.NUM_DEAD_KINGS, ++Globals.deadKings).run();
     }
 }

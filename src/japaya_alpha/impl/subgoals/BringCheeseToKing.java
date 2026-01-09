@@ -26,6 +26,8 @@ public final class BringCheeseToKing extends ComplexGoal {
             setSubgoal(new Pathfind(kingLoc));
         }
 
+        // TODO: Pick up cheese on the way back to the king
+
         // Try to transfer cheese to king
         new TransferCheese(closest, Globals.RC.getRawCheese()).run();
     }

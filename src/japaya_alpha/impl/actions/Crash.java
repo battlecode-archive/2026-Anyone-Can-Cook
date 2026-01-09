@@ -18,7 +18,7 @@ public final class Crash extends Action {
     }
 
     public boolean runImpl() throws GameActionException {
-        System.out.println("Crash: " + debugString);
+        new Exception("CRASH - " + debugString).printStackTrace();
         Globals.RC.resign();
         return true;
     }

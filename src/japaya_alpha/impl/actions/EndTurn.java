@@ -11,10 +11,14 @@ public final class EndTurn extends Action {
     }
 
     protected boolean runImpl() throws GameActionException {
-        Clock.yield();
+        if (Globals.RC.getType() == UnitType.RAT_KING) {
+            Comms.flushCache();
+            Clock.yield();
+            Comms.heartbeat();
+        } else {
+            Clock.yield();
+        }
 
-        Globals.totalKings = Comms.getTotalNumKings();
-        Globals.deadKings = Comms.getNumDeadKings();
         Globals.resetKingLocations();
         Globals.resetNearbyMapInfos();
         Globals.resetNearbyCheese();

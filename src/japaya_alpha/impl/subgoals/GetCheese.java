@@ -22,6 +22,9 @@ public final class GetCheese extends ComplexGoal {
     protected void runImpl() throws GameActionException {
         // Constructor has us exploring by default
 
+        // TODO: There is a bug somewhere between GetCheese, Pathfinding, and BugNav
+        // that causes the bot to get stuck at some dirt on DefaultMedium
+
         // If we see some cheese, grab it
         if (!Globals.getNearbyCheese().isEmpty()) {
             setSubgoalIfDifferentType(new CollectNearbyCheese());

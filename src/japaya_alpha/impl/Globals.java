@@ -34,10 +34,6 @@ public final class Globals {
 
     public static MapLocation location;
 
-    public static int totalKings; // NOTE: Includes dead kings
-
-    public static int deadKings; // This may be an underestimate if not noticed yet
-
     public static FastSpatialStorage cheeseMineLocations;
 
     public static void updateCheeseMineLocations() {
@@ -51,6 +47,20 @@ public final class Globals {
     }
 
     // Lazy-loaded objects
+
+    private static FastSpatialStorage kingLocations;
+
+    public static FastSpatialStorage getKingLocations() throws GameActionException {
+        if (kingLocations == null) {
+            kingLocations = Comms.getKingLocations();
+        }
+        return kingLocations;
+    }
+
+    public static void resetKingLocations() {
+        // TODO: Maybe add a reset method to the FastSpatialStorage?
+        kingLocations = null;
+    }
 
     private static MapInfo[] nearbyInfos;
 
@@ -86,19 +96,6 @@ public final class Globals {
         nearbyCheese = null;
     }
 
-    private static FastSpatialStorage kingLocations; // Lazy loaded on request
-
-    public static void resetKingLocations() {
-        kingLocations = null;
-    }
-
-    public static FastSpatialStorage getKingLocations() throws GameActionException {
-        if (kingLocations == null) {
-            kingLocations = Comms.getKings();
-        }
-        return kingLocations;
-    }
-
     public static void init(RobotController rc) throws GameActionException {
         RC = rc;
         ID = RC.getID();
@@ -116,9 +113,6 @@ public final class Globals {
 
         location = RC.getLocation();
 
-        totalKings = Comms.getTotalNumKings();
-        deadKings = Comms.getNumDeadKings();
-
         cheeseMineLocations = new FastSpatialStorage(MAX_CHEESE_MINES);
 
         switch (RC.getType()) {
@@ -133,12 +127,8 @@ public final class Globals {
 
     // Rat king only globals
 
-    public static int RAT_KING_INDEX;
-
     public static void initRatKing() throws GameActionException {
-        RAT_KING_INDEX = Comms.getKingIndex();
-
-        Comms.addNewKing();
+        Comms.registerKing();
     }
 
     // Baby rat only globals
