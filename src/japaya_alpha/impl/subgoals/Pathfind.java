@@ -11,7 +11,6 @@ public final class Pathfind extends LeafGoal {
 
     public Pathfind(MapLocation loc) {
         target = loc;
-        new SetIndicatorDot(target, 255, 0, 0).runNoThrow();
     }
 
     public boolean isDone() {
@@ -21,9 +20,9 @@ public final class Pathfind extends LeafGoal {
     }
 
     public void runImpl() throws GameActionException {
+        new SetIndicatorDot(target, 255, 0, 0).runNoThrow();
         if (!Globals.RC.isMovementReady()) {
             Globals.endTurn.run();
-            new SetIndicatorDot(target, 255, 0, 0).runNoThrow();
         }
         Globals.BUG_NAV.moveTo(target);
     }

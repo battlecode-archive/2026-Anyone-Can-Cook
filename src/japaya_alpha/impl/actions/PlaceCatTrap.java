@@ -6,18 +6,19 @@ import japaya_alpha.goals.*;
 import japaya_alpha.impl.*;
 
 public final class PlaceCatTrap extends Action {
-    private final MapLocation cheeseLoc;
+    private final MapLocation trapLoc;
 
     public PlaceCatTrap(MapLocation loc) {
-        cheeseLoc = loc;
+        trapLoc = loc;
     }
 
     public boolean canRun() {
-        return Globals.RC.canPlaceCatTrap(cheeseLoc);
+        return Globals.RC.canPlaceCatTrap(trapLoc);
     }
 
     protected boolean runImpl() throws GameActionException {
-        Globals.RC.placeCatTrap(cheeseLoc);
+        Globals.RC.placeCatTrap(trapLoc);
+        Globals.updateMapInfo(trapLoc);
         return true;
     }
 }

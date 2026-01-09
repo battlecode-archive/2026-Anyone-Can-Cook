@@ -13,6 +13,10 @@ public final class BecomeRatKing extends Action {
     protected boolean runImpl() throws GameActionException {
         Globals.RC.becomeRatKing();
         Globals.initRatKing();
+        // Vision radius increases when we become a rat king
+        Globals.resetNearbyMapInfos();
+
+        Globals.updateCheeseMineLocations();
         return true;
     }
 }

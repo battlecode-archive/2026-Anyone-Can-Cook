@@ -22,8 +22,6 @@ public final class PlayRatKing extends LeafGoal {
         new Turn(dir).run();
 
         // If our cheese amount is more than 5x the build cost, build a rat
-        System.out.println(
-                "Global Cheese: " + Globals.RC.getGlobalCheese() + " | Guessed Cost: " + BuildRat.guessBuildCost());
         if (Globals.RC.getGlobalCheese() > 10 * BuildRat.guessBuildCost()
                 && new BuildRat(Globals.RC.adjacentLocation(dir).add(dir)).run()) {
             return;

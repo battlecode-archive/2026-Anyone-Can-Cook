@@ -23,12 +23,12 @@ public final class Turn extends Action {
             return true;
         }
         Globals.RC.turn(turnDir);
-
-        Globals.updateCheeseMineLocations();
         Globals.resetNearbyMapInfos();
         Globals.resetNearbyCheese();
         Globals.resetEnemyRatKings();
         Globals.resetNearbyRobots();
+
+        Globals.updateCheeseMineLocations();
         return true;
     }
 }

@@ -6,18 +6,19 @@ import japaya_alpha.goals.*;
 import japaya_alpha.impl.*;
 
 public final class RemoveDirt extends Action {
-    private final MapLocation cheeseLoc;
+    private final MapLocation dirtLoc;
 
     public RemoveDirt(MapLocation loc) {
-        cheeseLoc = loc;
+        dirtLoc = loc;
     }
 
     public boolean canRun() {
-        return Globals.RC.canRemoveDirt(cheeseLoc);
+        return Globals.RC.canRemoveDirt(dirtLoc);
     }
 
     protected boolean runImpl() throws GameActionException {
-        Globals.RC.removeDirt(cheeseLoc);
+        Globals.RC.removeDirt(dirtLoc);
+        Globals.updateMapInfo(dirtLoc);
         return true;
     }
 }
