@@ -27,6 +27,8 @@ public final class Turn extends Action {
         Globals.updateCheeseMineLocations();
         Globals.resetNearbyMapInfos();
         Globals.resetNearbyCheese();
+        Globals.resetEnemyRatKings();
+        Globals.resetNearbyRobots();
         return true;
     }
 }

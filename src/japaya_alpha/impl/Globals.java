@@ -78,7 +78,7 @@ public final class Globals {
         if (nearbyRobots == null) {
             nearbyRobots = Globals.RC.senseNearbyRobots();
         }
-        return getNearbyRobots();
+        return nearbyRobots;
     }
 
     private static FastSpatialStorage nearbyCheese;
@@ -106,10 +106,12 @@ public final class Globals {
      * Tracking enemy rat kings is tricky
      * We want to know the closest enemy rat king, so we use a fast spatial storage
      * However, we also want to track their ids so we can have object permanence
-     * Finally, we need a flag to tell us whether the current data is outdated (we want to use old rat king data so we can't set it to null)
+     * Finally, we need a flag to tell us whether the current data is outdated (we
+     * want to use old rat king data so we can't set it to null)
      */
     private static FastSpatialStorage enemyRatKings;
-    private static FastLocIntMap enemyRatKingsIds = new FastLocIntMap(); //must be non-null for getNearbyEnemyRatKings to work
+    private static FastLocIntMap enemyRatKingsIds = new FastLocIntMap(); // must be non-null for getNearbyEnemyRatKings
+                                                                         // to work
     private static boolean enemyRatKingsOutdated;
 
     public static void resetEnemyRatKings() {
@@ -117,23 +119,30 @@ public final class Globals {
     }
 
     public static FastSpatialStorage getNearbyEnemyRatKings() {
-        if(enemyRatKingsOutdated){
+        if (enemyRatKingsOutdated) {
             RobotInfo[] robots = getNearbyRobots();
             // robotlen doesn't actually tell us the number of enemy rat kings there are
             FastSpatialStorage enemyRatKingTemp = new FastSpatialStorage(GameConstants.MAX_NUMBER_OF_RAT_KINGS);
             FastLocIntMap enemyRatKingIdsTemp = new FastLocIntMap();
 
             // add info from the rat kings in vision
-            for(int i = robots.length; --i >=0;){
+            for (int i = robots.length; --i >= 0;) {
                 RobotInfo robot = robots[i];
-                if(robot.getType()==UnitType.RAT_KING && robot.getTeam()==Robot.rc.getTeam().opponent()){
+                if (robot.getType() == UnitType.RAT_KING && robot.getTeam() == Globals.RC.getTeam().opponent()) {
                     int id = robot.getID();
                     MapLocation loc = robot.getLocation();
-                    //remove id from the old enemyRatKingsIds (we will use it to add the unknown/unsensed rat kings at the end)
+                    /*
+                    try {
+                        Globals.RC.setIndicatorDot(loc, 0, 0, 255);
+                    } catch (Exception e) {
+                    }
+                    */
+                    // remove id from the old enemyRatKingsIds (we will use it to add the
+                    // unknown/unsensed rat kings at the end)
                     enemyRatKingsIds.remove(loc);
-                    //add id to new id map
+                    // add id to new id map
                     enemyRatKingIdsTemp.add(loc.x, loc.y, id);
-                    //add loc to fastspatialstorage
+                    // add loc to fastspatialstorage
                     enemyRatKingTemp.add(loc);
                 }
             }
@@ -141,8 +150,14 @@ public final class Globals {
             // add info from historical data
             MapLocation[] historicalEnemyKingRats = enemyRatKingsIds.getKeys();
             int[] historicalEnemyKingRatIds = enemyRatKingsIds.getInts();
-            for(int i = historicalEnemyKingRatIds.length; --i>=0;){
+            for (int i = historicalEnemyKingRatIds.length; --i >= 0;) {
                 MapLocation loc = historicalEnemyKingRats[i];
+                /*
+                try {
+                    Globals.RC.setIndicatorDot(loc, 0, 255, 0);
+                } catch (Exception e) {
+                }
+                */
                 enemyRatKingIdsTemp.add(loc.x, loc.y, historicalEnemyKingRatIds[i]);
                 enemyRatKingTemp.add(loc);
             }
