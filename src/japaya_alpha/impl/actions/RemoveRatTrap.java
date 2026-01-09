@@ -7,18 +7,19 @@ import japaya_alpha.goals.*;
 import japaya_alpha.impl.*;
 
 public final class RemoveRatTrap extends Action {
-    private final MapLocation cheeseLoc;
+    private final MapLocation trapLoc;
 
     public RemoveRatTrap(MapLocation loc) {
-        cheeseLoc = loc;
+        trapLoc = loc;
     }
 
     public boolean canRun() {
-        return Globals.RC.canRemoveRatTrap(cheeseLoc);
+        return Globals.RC.canRemoveRatTrap(trapLoc);
     }
 
     protected boolean runImpl() throws GameActionException {
-        Globals.RC.removeRatTrap(cheeseLoc);
+        Globals.RC.removeRatTrap(trapLoc);
+        Globals.updateMapInfo(trapLoc);
         return true;
     }
 }

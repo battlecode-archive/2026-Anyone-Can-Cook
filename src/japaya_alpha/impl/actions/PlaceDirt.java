@@ -6,18 +6,19 @@ import japaya_alpha.goals.*;
 import japaya_alpha.impl.*;
 
 public final class PlaceDirt extends Action {
-    private final MapLocation cheeseLoc;
+    private final MapLocation dirtLoc;
 
     public PlaceDirt(MapLocation loc) {
-        cheeseLoc = loc;
+        dirtLoc = loc;
     }
 
     public boolean canRun() {
-        return Globals.RC.canPlaceDirt(cheeseLoc);
+        return Globals.RC.canPlaceDirt(dirtLoc);
     }
 
     protected boolean runImpl() throws GameActionException {
-        Globals.RC.placeDirt(cheeseLoc);
+        Globals.RC.placeDirt(dirtLoc);
+        Globals.updateMapInfo(dirtLoc);
         return true;
     }
 }

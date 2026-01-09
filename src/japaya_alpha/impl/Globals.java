@@ -22,6 +22,8 @@ public final class Globals {
 
     public static BugNav BUG_NAV;
 
+    public static int MAX_NUM_CHEESE_MINES;
+
     // Useful action-maintained objects
 
     public static double confidence = 0.5; // A double that represents how confident we are that our known gamestate
@@ -59,6 +61,15 @@ public final class Globals {
 
     public static void resetNearbyMapInfos() {
         nearbyInfos = null;
+    }
+
+    public static void updateMapInfo(MapLocation loc) throws GameActionException {
+        for (int i = nearbyInfos.length; --i >= 0;) {
+            if (nearbyInfos[i].getMapLocation().equals(loc)) {
+                nearbyInfos[i] = Globals.RC.senseMapInfo(loc);
+                break;
+            }
+        }
     }
 
     public static MapInfo[] getNearbyMapInfos() {
@@ -180,8 +191,9 @@ public final class Globals {
 
         BUG_NAV = new BugNav();
 
-        cheeseMineLocations = new FastSpatialStorage(
-                RC.getMapWidth() * RC.getMapHeight() / GameConstants.MIN_CHEESE_MINE_SPACING_SQUARED);
+        MAX_NUM_CHEESE_MINES = RC.getMapWidth() * RC.getMapHeight() / GameConstants.MIN_CHEESE_MINE_SPACING_SQUARED;
+        cheeseMineLocations = new FastSpatialStorage(MAX_NUM_CHEESE_MINES);
+        updateCheeseMineLocations();
 
         switch (RC.getType()) {
             case RAT_KING:
