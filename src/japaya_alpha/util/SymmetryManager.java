@@ -24,7 +24,7 @@ public class SymmetryManager {
     static long w, r;
 
     static long[] mapWalls = new long[60];
-    static long[] mapRuins = new long[60];
+    static long[] mapMines = new long[60];
     static long[] mapVision = new long[60];
 
     static void discardH() {
@@ -62,19 +62,19 @@ public class SymmetryManager {
             L = m.getMapLocation();
             mapVision[L.x] |= (1L << L.y);
             w = m.isWall() ? 1L : 0L;
-            r = m.hasRuin() ? 1L : 0L;
+            r = m.hasCheeseMine() ? 1L : 0L;
             mapWalls[L.x] |= (w << L.y);
-            mapRuins[L.x] |= (r << L.y);
+            mapMines[L.x] |= (r << L.y);
             symX = MyRobot.W - L.x - 1;
             symY = MyRobot.H - L.y - 1;
             if (((mapVision[symX] & (1L << L.y)) != 0)
-                    && (((mapWalls[symX] >>> L.y) & 1) != w || ((mapRuins[symX] >>> L.y) & 1) != r))
+                    && (((mapWalls[symX] >>> L.y) & 1) != w || ((mapMines[symX] >>> L.y) & 1) != r))
                 discardH();
             if (((mapVision[L.x] & (1L << symY)) != 0)
-                    && (((mapWalls[L.x] >>> symY) & 1) != w || ((mapRuins[L.x] >>> symY) & 1) != r))
+                    && (((mapWalls[L.x] >>> symY) & 1) != w || ((mapMines[L.x] >>> symY) & 1) != r))
                 discardV();
             if (((mapVision[symX] & (1L << symY)) != 0)
-                    && (((mapWalls[symX] >>> symY) & 1) != w || ((mapRuins[symX] >>> symY) & 1) != r))
+                    && (((mapWalls[symX] >>> symY) & 1) != w || ((mapMines[symX] >>> symY) & 1) != r))
                 discardR();
         }
     }
