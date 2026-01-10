@@ -87,7 +87,7 @@ public final class Globals {
 
     public static void updateRobotInfo(int ID) throws GameActionException {
         for (int i = nearbyRobots.length; --i >= 0;) {
-            if (nearbyRobots[i].getID() == ID) {
+            if (nearbyRobots[i] != null && nearbyRobots[i].getID() == ID) {
                 nearbyRobots[i] = Globals.RC.senseRobot(ID);
                 return;
             }
@@ -96,7 +96,7 @@ public final class Globals {
 
     public static void updateRobotInfo(MapLocation loc) throws GameActionException {
         for (int i = nearbyRobots.length; --i >= 0;) {
-            if (nearbyRobots[i].getLocation().equals(loc)) {
+            if (nearbyRobots[i] != null && nearbyRobots[i].getLocation().equals(loc)) {
                 nearbyRobots[i] = Globals.RC.senseRobotAtLocation(loc);
                 return;
             }
@@ -150,7 +150,7 @@ public final class Globals {
             RobotInfo[] nearbyRobots = getNearbyRobots();
             for (int i = nearbyRobots.length; --i >= 0;) {
                 RobotInfo info = nearbyRobots[i];
-                if (info.getType().equals(UnitType.RAT_KING)
+                if (info != null && info.getType().equals(UnitType.RAT_KING)
                         && RC.getTeam().opponent().equals(info.getTeam())) {
                     int id = info.getID();
                     MapLocation loc = info.getLocation();
