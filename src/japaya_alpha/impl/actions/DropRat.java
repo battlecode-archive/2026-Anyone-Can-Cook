@@ -17,7 +17,13 @@ public final class DropRat extends Action {
     }
 
     protected boolean runImpl() throws GameActionException {
+        int carrying = Globals.RC.getCarrying().getID();
         Globals.RC.dropRat(dropDir);
+        // This is one of two times a different robot can move during our turn (throwing
+        // is other).
+        //
+        // Therefore, we need to update by ID instead of location
+        Globals.updateRobotInfo(carrying);
         return true;
     }
 }

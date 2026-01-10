@@ -20,6 +20,7 @@ public final class Attack extends Action {
 
     protected boolean runImpl() throws GameActionException {
         Globals.RC.attack(goalLoc, cheeseAmt);
+        Globals.updateRobotInfo(goalLoc);
         return true;
     }
 }

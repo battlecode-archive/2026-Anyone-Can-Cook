@@ -67,7 +67,7 @@ public class Comms {
     }
 
     // Caches comms values to save reads / writes
-    public static FastIntMap cache = new FastIntMap();
+    public static FastIntIntMap cache = new FastIntIntMap();
 
     public static int KING_LOC_INDEX;
     public static int KING_HEARTBEAT_MASK;
@@ -95,7 +95,7 @@ public class Comms {
             String pair;
             previousState = read(Indices.RAT_KING_STATES);
             while ((pair = cache.pop()) != null) {
-                int sep = pair.indexOf(",");
+                int sep = pair.indexOf("|");
                 int index = Integer.parseInt(pair.substring(0, sep));
                 int value = Integer.parseInt(pair.substring(sep + 1));
                 Globals.RC.writeSharedArray(index, value);

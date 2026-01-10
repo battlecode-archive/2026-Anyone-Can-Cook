@@ -27,6 +27,7 @@ public final class BuildRat extends Action {
         int cost = startBalance - Globals.RC.getGlobalCheese();
         Comms.setNumRats((cost - GameConstants.BUILD_ROBOT_BASE_COST) / GameConstants.BUILD_ROBOT_COST_INCREASE
                 * GameConstants.NUM_ROBOTS_FOR_COST_INCREASE);
+        Globals.resetNearbyMapInfos();
         return true;
     }
 }

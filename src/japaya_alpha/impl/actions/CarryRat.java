@@ -18,6 +18,7 @@ public final class CarryRat extends Action {
 
     protected boolean runImpl() throws GameActionException {
         Globals.RC.carryRat(ratLoc);
+        Globals.updateRobotInfo(ratLoc);
         return true;
     }
 }

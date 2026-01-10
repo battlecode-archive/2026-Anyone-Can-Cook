@@ -21,7 +21,9 @@ public final class EndTurn extends Action {
 
         Globals.resetKingLocations();
         Globals.resetNearbyMapInfos();
+        Globals.resetNearbyRobots();
         Globals.resetNearbyCheese();
+        Globals.resetEnemyRatKings();
         return true;
     }
 }

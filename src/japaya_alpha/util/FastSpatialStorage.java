@@ -173,6 +173,10 @@ public class FastSpatialStorage {
         set.remove(x, y);
     }
 
+    public void clear() {
+        set.clear();
+    }
+
     public void updateIterable() {
         set.updateIterable();
     }

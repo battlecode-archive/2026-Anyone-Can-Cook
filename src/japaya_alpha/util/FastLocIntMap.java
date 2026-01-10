@@ -67,7 +67,7 @@ public class FastLocIntMap {
 
     public void clear() {
         size = 0;
-        keys = new StringBuilder();
+        keys.setLength(0);
         earliestRemoved = 0;
     }
 
