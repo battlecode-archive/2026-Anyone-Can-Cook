@@ -2,8 +2,6 @@ package japaya_alpha.util;
 
 import japaya_alpha.impl.Globals;
 
-import java.time.Clock;
-
 import battlecode.common.*;
 
 // Symmetry manager class stolen from XSquare
