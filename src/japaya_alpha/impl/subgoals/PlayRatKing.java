@@ -21,8 +21,8 @@ public final class PlayRatKing extends LeafGoal {
         Direction dir = Globals.RC.getLocation().directionTo(Globals.MAP_CENTER);
         new Turn(dir).run();
 
-        // If our cheese amount is more than 5x the build cost, build a rat
-        if (Globals.RC.getGlobalCheese() > 10 * BuildRat.guessBuildCost()
+        // If our cheese amount is more than 10x the build cost, build a rat
+        if (Globals.RC.getGlobalCheese() > 10 * Globals.RC.getCurrentRatCost()
                 && new BuildRat(Globals.RC.adjacentLocation(dir).add(dir)).run()) {
             return;
         } else {

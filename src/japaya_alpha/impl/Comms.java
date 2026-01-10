@@ -62,8 +62,6 @@ public class Comms {
          * slot 0, MSB gets king slot 5.
          */
         static final int RAT_KING_STATES = KING_LOC_RANGE_END;
-
-        static final int NUM_RATS_ESTIMATE = RAT_KING_STATES + 1;
     }
 
     // Caches comms values to save reads / writes
@@ -165,11 +163,4 @@ public class Comms {
         return kings;
     }
 
-    public static int getNumRats() throws GameActionException {
-        return read(Indices.NUM_RATS_ESTIMATE);
-    }
-
-    public static void setNumRats(int num) throws GameActionException {
-        write(Indices.NUM_RATS_ESTIMATE, num);
-    }
 }
