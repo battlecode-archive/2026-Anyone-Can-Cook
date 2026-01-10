@@ -11,8 +11,7 @@ public final class Debugger {
 
     private static final boolean ENABLED = true;
 
-    private static final StringBuilder STRING_BUILDER = new StringBuilder();
-    private static int iteration = 0;
+    public static Level logLevel = Level.INFO;
 
     public enum Level {
         ERROR,
@@ -21,7 +20,8 @@ public final class Debugger {
         FINE,
     }
 
-    public static Level logLevel = Level.FINE;
+    private static final StringBuilder STRING_BUILDER = new StringBuilder();
+    private static int iteration = 0;
 
     public static void resetDebugString() {
         if (!ENABLED) {
