@@ -37,12 +37,8 @@ public final class GoalRunner {
                     }
                 }
             }
-        } catch (GameActionException e) {
-            System.out.println("GameActionException");
-            e.printStackTrace();
         } catch (Exception e) {
-            System.out.println("Exception");
-            e.printStackTrace();
+            Debugger.exception(e);
         } finally {
             new Crash("Exited the goal runner").runNoThrow();
         }

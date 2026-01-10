@@ -1,23 +1,45 @@
 package japaya_alpha.util;
 
-import japaya_alpha.impl.Globals;
+import japaya_alpha.impl.*;
 
 public final class Debugger {
 
-    // Define filters for the loggeed outputs
+    // Supreme setting. If false, nothing here will matter
+    private static final boolean ENABLED = true;
+
+    // Define filters for the loggeed outputs (robot id, message contents, etc)
     public static boolean shouldLog(String msg) {
         return true;
     }
 
-    private static final boolean ENABLED = true;
-
-    public static Level logLevel = Level.INFO;
-
     public enum Level {
         ERROR,
+        WARN,
         INFO,
         DEBUG,
         FINE,
+    }
+
+    public static Level logLevel = Level.INFO;
+
+    public static void error(String msg) {
+        log(Level.ERROR, msg);
+    }
+
+    public static void warn(String msg) {
+        log(Level.WARN, msg);
+    }
+
+    public static void info(String msg) {
+        log(Level.INFO, msg);
+    }
+
+    public static void debug(String msg) {
+        log(Level.DEBUG, msg);
+    }
+
+    public static void fine(String msg) {
+        log(Level.FINE, msg);
     }
 
     private static final StringBuilder STRING_BUILDER = new StringBuilder();
@@ -40,10 +62,25 @@ public final class Debugger {
         Globals.RC.setIndicatorString(Debugger.STRING_BUILDER.toString());
     }
 
-    public static void log(Level level, String msg) {
+    public static String getDebugString() {
+        return STRING_BUILDER.length() == 0 ? "null" : STRING_BUILDER.toString();
+    }
+
+    private static void log(Level level, String msg) {
         if (!ENABLED || level.compareTo(logLevel) > 0 || !shouldLog(msg)) {
             return;
         }
-        System.out.println(level.name() + " - " + STRING_BUILDER + msg);
+        System.out.println(String.format("%5s", level.name()) + " | " + getDebugString() + " - " + msg);
+    }
+
+    public static void exception(Exception e) {
+        if (e == null) {
+            return;
+        }
+        Debugger.log(Debugger.Level.ERROR, "EXCEPTION: " + e.getMessage());
+        e.printStackTrace();
+        if (ENABLED) {
+            Globals.resign.run();
+        }
     }
 }

@@ -4,13 +4,20 @@ import battlecode.common.*;
 
 import japaya_alpha.goals.*;
 import japaya_alpha.impl.*;
+import japaya_alpha.util.Debugger;
 
 public final class EndTurn extends Action {
+
+    public static int expectedRound;
+
     public boolean canRun() {
         return true;
     }
 
     protected boolean runImpl() throws GameActionException {
+        if (expectedRound != Globals.RC.getRoundNum()) {
+            Debugger.error("Bytecode Overflow");
+        }
         if (Globals.RC.getType() == UnitType.RAT_KING) {
             Comms.flushCache();
             Clock.yield();
@@ -18,6 +25,7 @@ public final class EndTurn extends Action {
         } else {
             Clock.yield();
         }
+        expectedRound = Globals.RC.getRoundNum();
 
         Globals.resetKingLocations();
         Globals.resetNearbyMapInfos();

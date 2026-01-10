@@ -15,12 +15,15 @@ public final class PlayRatKing extends LeafGoal {
     }
 
     protected void runImpl() throws GameActionException {
-        // TODO: Refine the spawning location logic
+
+        // Pick up cheese if we can (RAT KINGS SHOULD ALWAYS DO THIS, NO REASON NOT TO)
+        PickUpCheese.pickUpAllInRange();
 
         // Rotate towards the map center
         Direction dir = Globals.RC.getLocation().directionTo(Globals.MAP_CENTER);
         new Turn(dir).run();
 
+        // TODO: Refine the spawning location logic
         // If our cheese amount is more than 10x the build cost, build a rat
         if (Globals.RC.getGlobalCheese() > 10 * Globals.RC.getCurrentRatCost()
                 && new BuildRat(Globals.RC.adjacentLocation(dir).add(dir)).run()) {

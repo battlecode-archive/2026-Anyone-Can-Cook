@@ -1,6 +1,7 @@
 package japaya_alpha.goals;
 
 import battlecode.common.*;
+import japaya_alpha.util.Debugger;
 
 // Base class for runnable things
 public abstract class Runnable {
@@ -17,12 +18,8 @@ public abstract class Runnable {
     public final boolean runNoThrow() {
         try {
             return run();
-        } catch (GameActionException e) {
-            System.out.println("GameActionException");
-            e.printStackTrace();
         } catch (Exception e) {
-            System.out.println("Exception");
-            e.printStackTrace();
+            Debugger.exception(e);
         }
         return false;
     }

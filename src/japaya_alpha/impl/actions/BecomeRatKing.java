@@ -4,6 +4,7 @@ import battlecode.common.*;
 
 import japaya_alpha.goals.*;
 import japaya_alpha.impl.*;
+import japaya_alpha.util.Debugger;
 
 public final class BecomeRatKing extends Action {
     public boolean canRun() {
@@ -12,6 +13,7 @@ public final class BecomeRatKing extends Action {
 
     protected boolean runImpl() throws GameActionException {
         Globals.RC.becomeRatKing();
+        Debugger.info("Became a rat king");
         Globals.initRatKing();
         // Vision radius increases when we become a rat king
         Globals.resetNearbyMapInfos();

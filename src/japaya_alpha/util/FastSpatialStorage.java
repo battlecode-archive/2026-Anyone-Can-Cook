@@ -1,6 +1,7 @@
 package japaya_alpha.util;
 
 import battlecode.common.*;
+import japaya_alpha.util.Debugger.Level;
 
 // TODO: Make this cache results so repeated calls don't waste computation
 
@@ -9,15 +10,18 @@ import battlecode.common.*;
 //  2. getAllInRange(MapLocation l, int radius)
 //  3. getSize()
 // Unlike the other Fast functions, I (abank) wrote it myself instead of stealing it from 4 Musketeers
-public class FastSpatialStorage {
-    private FastIterableLocSet set;
+public class FastSpatialStorage extends FastIterableLocSet {
+
+    private StringBuilder cachedSorted = new StringBuilder();
+    private MapLocation cachedLoc = null;
+    private int cachedVersion = -1;
 
     public FastSpatialStorage() {
-        this(100);
+        super();
     }
 
     public FastSpatialStorage(int len) {
-        set = new FastIterableLocSet(len);
+        super(len);
     }
 
     private int chebyshevDistance(MapLocation a, MapLocation b) {
@@ -25,7 +29,12 @@ public class FastSpatialStorage {
     }
 
     private StringBuilder getSortedString(MapLocation l) {
-        this.updateIterable();
+        // We check l for null before calling this
+        if (l.equals(cachedLoc) && cachedVersion == version) {
+            return cachedSorted;
+        }
+
+        MapLocation[] locs = getIterable();
 
         // Radix base 8 sort
         // This function looks really long and scary, but it's really not
@@ -44,9 +53,9 @@ public class FastSpatialStorage {
         // radix
 
         // lsd iteration
-        for (int i = 0; i < set.size; ++i) {
-            int distance = chebyshevDistance(l, set.locs[i]);
-            String toSort = "^" + (char) set.locs[i].x + (char) set.locs[i].y + (char) distance;
+        for (int i = 0; i < size; ++i) {
+            int distance = chebyshevDistance(l, locs[i]);
+            String toSort = "^" + (char) locs[i].x + (char) locs[i].y + (char) distance;
             int lsd = distance % 8;
             switch (lsd) {
                 case 0 -> zero.append(toSort);
@@ -77,7 +86,7 @@ public class FastSpatialStorage {
         seven = new StringBuilder();
 
         // msd iteration
-        for (int i = 0; i < set.size; ++i) {
+        for (int i = 0; i < size; ++i) {
             int msd = (int) sorted.charAt(i * 4 + 3) / 8;
             String toSort = "^" + sorted.charAt(i * 4 + 1) + "" + sorted.charAt(i * 4 + 2) + ""
                     + sorted.charAt(i * 4 + 3);
@@ -97,20 +106,35 @@ public class FastSpatialStorage {
         }
 
         // Final sorted array
-        sorted = new StringBuilder();
-        sorted.append(zero).append(one).append(two).append(three).append(four).append(five).append(six).append(seven);
+        cachedSorted.setLength(0);
+        cachedSorted.append(zero).append(one).append(two).append(three).append(four).append(five)
+                .append(six).append(seven); // haha 6 7
+        cachedVersion = version;
+        cachedLoc = l;
 
         return sorted;
     }
 
     public MapLocation getClosest(MapLocation l) {
-        // TODO: Can this be optimized if we only care about closest?
         return getNthNearest(l, 1);
     }
 
+    private boolean validParams(MapLocation l, int n) {
+        if (size < n) {
+            Debugger.warn("Received index too large (" + n + " > " + size + "), returning null");
+            return false;
+        }
+        if (l == null) {
+            Debugger.warn("Received null location");
+            return true;
+        }
+        return true;
+    }
+
     public MapLocation getNthNearest(MapLocation l, int n) {
-        if (set.size < n)
+        if (!validParams(l, n)) {
             return null;
+        }
         StringBuilder sorted = getSortedString(l);
         // Get the nth MapLocation
         --n; // n=1 is supposed to be the 1st closest point
@@ -118,9 +142,11 @@ public class FastSpatialStorage {
     }
 
     public MapLocation[] getNClosest(MapLocation l, int n) {
-        if (set.size < n) {
+        if (!validParams(l, n)) {
             return null;
         }
+        // TODO: We could instead update the underlying iterable set object and just
+        // return that, giving us the whole thing for free and we don't need to allocate
         MapLocation[] closest = new MapLocation[n];
 
         StringBuilder sorted = getSortedString(l);
@@ -132,52 +158,13 @@ public class FastSpatialStorage {
 
     public FastIterableLocSet getAllInRange(MapLocation l, int radius) {
         FastIterableLocSet locsWithinRadius = new FastIterableLocSet();
-        this.updateIterable();
-        for (int i = 0; i < set.size; ++i) {
-            if (l.distanceSquaredTo(set.locs[i]) <= radius) {
-                locsWithinRadius.add(set.locs[i]);
+        MapLocation[] locs = getIterable();
+        for (int i = 0; i < size; ++i) {
+            if (l.distanceSquaredTo(locs[i]) <= radius) {
+                locsWithinRadius.add(locs[i]);
             }
         }
         return locsWithinRadius;
     }
 
-    public int getSize() {
-        return set.size;
-    }
-
-    public int getMaxSize() {
-        return set.maxlen;
-    }
-
-    public boolean isEmpty() {
-        return set.size == 0;
-    }
-
-    public boolean isFull() {
-        return set.size == set.maxlen;
-    }
-
-    public void add(MapLocation loc) {
-        set.add(loc);
-    }
-
-    public void add(int x, int y) {
-        set.add(x, y);
-    }
-
-    public void remove(MapLocation loc) {
-        set.remove(loc);
-    }
-
-    public void remove(int x, int y) {
-        set.remove(x, y);
-    }
-
-    public void clear() {
-        set.clear();
-    }
-
-    public void updateIterable() {
-        set.updateIterable();
-    }
 }

@@ -21,7 +21,7 @@ public abstract class NonLeafGoal extends Goal {
         Goal current = getSubgoal();
         String newGoalString = (goal == null) ? "null" : goal.getClassName();
         if (current != null && !current.isDone() && current != goal) {
-            Debugger.log(Debugger.Level.DEBUG, "Preempted goal " + current.getClassName() + " -> " + newGoalString);
+            Debugger.debug("Preempted goal " + current.getClassName() + " -> " + newGoalString);
         }
         setSubgoalImpl(goal);
     }

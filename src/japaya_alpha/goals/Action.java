@@ -11,7 +11,7 @@ public abstract class Action extends Runnable {
     protected abstract boolean runImpl() throws GameActionException;
 
     // Tries to execute the action and returns whether it was successful or not
-    public final boolean run() throws GameActionException {
+    public boolean run() throws GameActionException {
         return canRun() && runImpl();
     }
 

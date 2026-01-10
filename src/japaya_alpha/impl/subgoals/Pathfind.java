@@ -20,7 +20,8 @@ public final class Pathfind extends LeafGoal {
     }
 
     public void runImpl() throws GameActionException {
-        new SetIndicatorDot(target, 255, 0, 0).runNoThrow();
+        // FIXME: We will bytecode overflow if we are movement ready, but bugnav tries
+        // to move us to a place a robot is standing
         if (!Globals.RC.isMovementReady()) {
             Globals.endTurn.run();
         }

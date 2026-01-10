@@ -26,7 +26,7 @@ public abstract class Goal extends Runnable {
         Debugger.appendDebugString(getClassName());
         runImpl();
         if (isDone()) {
-            Debugger.log(Debugger.Level.DEBUG, "Completed goal");
+            Debugger.debug("Completed goal");
             return true;
         }
         return false;

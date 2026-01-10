@@ -1,11 +1,10 @@
 package japaya_alpha.impl.actions;
 
-import battlecode.common.*;
-
-import japaya_alpha.impl.*;
+import japaya_alpha.util.*;
 import japaya_alpha.goals.*;
+import japaya_alpha.impl.*;
 
-public final class Crash extends Action {
+public final class Crash extends SafeAction {
 
     private final String debugString;
 
@@ -17,9 +16,9 @@ public final class Crash extends Action {
         return true;
     }
 
-    public boolean runImpl() throws GameActionException {
-        new Exception("CRASH - " + debugString).printStackTrace();
-        Globals.RC.resign();
+    public boolean runImpl() {
+        Debugger.exception(new Exception("CRASH - " + debugString));
+        Globals.disintegrate.run();
         return true;
     }
 }

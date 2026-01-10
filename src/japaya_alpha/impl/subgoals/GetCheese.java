@@ -38,7 +38,7 @@ public final class GetCheese extends ComplexGoal {
         }
 
         // We are at the last mine, and don't see cheese, pick a new mine
-        MapLocation chosenMine = switch (Globals.cheeseMineLocations.getSize()) {
+        MapLocation chosenMine = switch (Globals.cheeseMineLocations.size) {
             case 0 -> null;
             case 1 -> {
                 MapLocation closest = Globals.cheeseMineLocations.getClosest(Globals.RC.getLocation());

@@ -12,6 +12,7 @@ public final class Globals {
     // Useful global constant objects
     public static final Disintegrate disintegrate = new Disintegrate();
     public static final EndTurn endTurn = new EndTurn();
+    public static final Resign resign = new Resign();
 
     public static RobotController RC;
 
@@ -182,6 +183,7 @@ public final class Globals {
 
     public static void init(RobotController rc) throws GameActionException {
         RC = rc;
+        EndTurn.expectedRound = RC.getRoundNum();
 
         MAP_CENTER = new MapLocation(RC.getMapWidth() >> 1, RC.getMapHeight() >> 1);
 

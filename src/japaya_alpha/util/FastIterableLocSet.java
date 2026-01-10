@@ -2,13 +2,17 @@ package japaya_alpha.util;
 
 import battlecode.common.*;
 
-// Stolen from 4 Musketeers
+// Inspired by 4 Musketeers
 public class FastIterableLocSet {
-    public StringBuilder keys;
     public int maxlen;
-    public MapLocation[] locs;
     public int size;
+
+    private StringBuilder keys;
+    private MapLocation[] locs;
     private int earliestRemoved;
+
+    // THIS ALLOWS US TO CHECK FOR UPDATES, SEE IF CACHED DATA IS OUT OF DATE
+    public int version = 0;
 
     public FastIterableLocSet() {
         this(100);
@@ -29,6 +33,7 @@ public class FastIterableLocSet {
         if (keys.indexOf(key) == -1) {
             keys.append(key);
             size++;
+            ++version;
         }
     }
 
@@ -37,6 +42,7 @@ public class FastIterableLocSet {
         if (keys.indexOf(key) == -1) {
             keys.append(key);
             size++;
+            ++version;
         }
     }
 
@@ -47,8 +53,10 @@ public class FastIterableLocSet {
             keys.delete(index, index + 3);
             size--;
 
-            if (earliestRemoved > index)
+            if (earliestRemoved > index) {
                 earliestRemoved = index;
+            }
+            ++version;
         }
     }
 
@@ -59,8 +67,10 @@ public class FastIterableLocSet {
             keys.delete(index, index + 3);
             size--;
 
-            if (earliestRemoved > index)
+            if (earliestRemoved > index) {
                 earliestRemoved = index;
+            }
+            ++version;
         }
     }
 
@@ -76,17 +86,29 @@ public class FastIterableLocSet {
         size = 0;
         keys.setLength(0);
         earliestRemoved = 0;
+        ++version;
     }
 
-    public void updateIterable() {
+    // NOTE: Callers MUST check against the size member, in the class, not the
+    // length member of the returned array
+    public MapLocation[] getIterable() {
         for (int i = earliestRemoved / 3; i < size; i++) {
             locs[i] = new MapLocation(keys.charAt(i * 3 + 1), keys.charAt(i * 3 + 2));
         }
         earliestRemoved = size * 3;
+        return locs;
     }
 
     public void replace(String newSet) {
         keys.replace(0, keys.length(), newSet);
         size = newSet.length() / 3;
+    }
+
+    public boolean isEmpty() {
+        return size == 0;
+    }
+
+    public boolean isFull() {
+        return size == maxlen;
     }
 }
