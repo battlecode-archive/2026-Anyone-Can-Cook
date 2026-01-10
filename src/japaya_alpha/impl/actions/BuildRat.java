@@ -19,6 +19,7 @@ public final class BuildRat extends Action {
     protected boolean runImpl() throws GameActionException {
         Globals.RC.buildRat(goalLoc);
         Globals.resetNearbyMapInfos();
+        Globals.resetNearbyRobots();
         return true;
     }
 }

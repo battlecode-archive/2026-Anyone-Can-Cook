@@ -11,7 +11,6 @@ public final class ThrowRat extends Action {
     }
 
     protected boolean runImpl() throws GameActionException {
-        int carrying = Globals.RC.getCarrying().getID();
         Globals.RC.throwRat();
 
         // This is one of two times a different robot can move during our turn (dropping
@@ -21,12 +20,10 @@ public final class ThrowRat extends Action {
         // update the thrown robot by ID. If we have a robot adjacent to us, it is the
         // thrown robot, and we need to also update the robot 2 away (it took damage
         // from throw)
-        Globals.updateRobotInfo(carrying);
-        Direction dir = Globals.RC.getDirection();
-        MapLocation loc = Globals.RC.adjacentLocation(dir);
-        if (Globals.RC.canSenseRobotAtLocation(loc)) {
-            Globals.updateRobotInfo(loc.add(dir));
-        }
+        //
+        // Since we are adding a new robot, it is cheaper to just reset. Leaving this
+        // note in case we switch to a different underlying data structure
+        Globals.resetNearbyRobots();
         return true;
     }
 }
