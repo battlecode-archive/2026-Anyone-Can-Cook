@@ -43,14 +43,17 @@ public final class Debugger {
     }
 
     private static final StringBuilder STRING_BUILDER = new StringBuilder();
-    private static int iteration = 0;
 
     public static void resetDebugString() {
+        resetDebugString("");
+    }
+
+    public static void resetDebugString(String newString) {
         if (!ENABLED) {
             return;
         }
         STRING_BUILDER.setLength(0);
-        STRING_BUILDER.append(++iteration);
+        STRING_BUILDER.append(newString);
         Globals.RC.setIndicatorString(Debugger.STRING_BUILDER.toString());
     }
 

@@ -1,6 +1,6 @@
 package japaya_alpha.goals;
 
-import battlecode.common.*;
+import japaya_alpha.impl.Globals;
 import japaya_alpha.impl.actions.*;
 import japaya_alpha.util.*;
 
@@ -17,6 +17,10 @@ import japaya_alpha.util.*;
 // and change course on every state change.
 public final class GoalRunner {
 
+    private static int iteration = 0;
+    private static int lastAction = 0;
+    private static final int INACTION_THRESHOLD = 1;
+
     // Run starts with the root goal, and executes each subgoal.
     // Goals can set their subgoals when they are run. If a goal
     // is marked either done, or null, it will not be executed.
@@ -29,12 +33,19 @@ public final class GoalRunner {
 
             // Repeatedly run the root goal until it is completed
             while (!root.isDone()) {
-                Debugger.resetDebugString();
+                Debugger.resetDebugString(Integer.toString(++iteration));
                 // Iterate throuh subgoals until we hit one that is done
                 for (Goal goal = root; goal != null; goal = goal.getSubgoal()) {
                     if (goal.run()) {
+                        recordAction(); // Completing a goal is considered an action here
                         break;
                     }
+                }
+
+                if (lastAction + INACTION_THRESHOLD <= iteration) {
+                    Debugger.error(
+                            "Went " + INACTION_THRESHOLD + " goal iteration(s) without action, ending turn");
+                    Globals.endTurn.run();
                 }
             }
         } catch (Exception e) {
@@ -42,5 +53,9 @@ public final class GoalRunner {
         } finally {
             new Crash("Exited the goal runner").runNoThrow();
         }
+    }
+
+    public static void recordAction() {
+        lastAction = iteration;
     }
 }

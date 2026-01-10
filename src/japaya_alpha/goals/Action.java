@@ -12,7 +12,11 @@ public abstract class Action extends Runnable {
 
     // Tries to execute the action and returns whether it was successful or not
     public boolean run() throws GameActionException {
-        return canRun() && runImpl();
+        if (canRun() && runImpl()) {
+            GoalRunner.recordAction();
+            return true;
+        }
+        return false;
     }
 
     public final boolean runUnchecked() throws GameActionException {

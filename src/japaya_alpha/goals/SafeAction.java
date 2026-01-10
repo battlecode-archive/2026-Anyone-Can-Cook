@@ -8,6 +8,10 @@ public abstract class SafeAction extends Action implements SafeRunnable {
     // Tries to execute the action and returns whether it was successful or not
     @Override
     public final boolean run() {
-        return canRun() && runImpl();
+        if (canRun() && runImpl()) {
+            GoalRunner.recordAction();
+            return true;
+        }
+        return false;
     }
 }
