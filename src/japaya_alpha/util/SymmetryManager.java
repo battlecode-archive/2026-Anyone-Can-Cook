@@ -65,8 +65,8 @@ public class SymmetryManager {
             r = m.hasCheeseMine() ? 1L : 0L;
             mapWalls[L.x] |= (w << L.y);
             mapMines[L.x] |= (r << L.y);
-            symX = MyRobot.W - L.x - 1;
-            symY = MyRobot.H - L.y - 1;
+            symX = Globals.RC.getMapWidth() - L.x - 1;
+            symY = Globals.RC.getMapHeight() - L.y - 1;
             if (((mapVision[symX] & (1L << L.y)) != 0)
                     && (((mapWalls[symX] >>> L.y) & 1) != w || ((mapMines[symX] >>> L.y) & 1) != r))
                 discardH();
@@ -81,18 +81,18 @@ public class SymmetryManager {
 
     static MapLocation getSymmetric(MapLocation loc) {
         return switch (getSym()) {
-            case H -> new MapLocation(MyRobot.W - loc.x - 1, loc.y);
-            case V -> new MapLocation(loc.x, MyRobot.H - loc.y - 1);
-            case R -> new MapLocation(MyRobot.W - loc.x - 1, MyRobot.H - loc.y - 1);
+            case H -> new MapLocation(Globals.RC.getMapWidth() - loc.x - 1, loc.y);
+            case V -> new MapLocation(loc.x, Globals.RC.getMapHeight() - loc.y - 1);
+            case R -> new MapLocation(Globals.RC.getMapWidth() - loc.x - 1, Globals.RC.getMapHeight() - loc.y - 1);
             default -> null;
         };
     }
 
     static void setBase(MapLocation loc) {
         base = loc;
-        bR = new MapLocation(MyRobot.W - base.x - 1, MyRobot.H - base.y - 1);
-        bV = new MapLocation(base.x, MyRobot.H - base.y - 1);
-        bH = new MapLocation(MyRobot.W - base.x - 1, base.y);
+        bR = new MapLocation(Globals.RC.getMapWidth() - base.x - 1, Globals.RC.getMapHeight() - base.y - 1);
+        bV = new MapLocation(base.x, Globals.RC.getMapHeight() - base.y - 1);
+        bH = new MapLocation(Globals.RC.getMapWidth() - base.x - 1, base.y);
     }
 
     static MapLocation getTarget() {
@@ -206,7 +206,7 @@ public class SymmetryManager {
         // Note that distances are commutative (rToV = vToR)
         int rToV = chebyshevDistance(bR, bV);
         int rToH = chebyshevDistance(bR, bH);
-        int hToV = chebyshevDistance(bh, bV);
+        int hToV = chebyshevDistance(bH, bV);
 
         // Assume each symmetry has 1/3 odds
         // double expectedRHV = selfToR / 3.0 + (selfToR + rToH) / 3.0 + (selfToR + rToH
@@ -240,6 +240,6 @@ public class SymmetryManager {
             lowestExpectedPath = expectedVHR;
             bestTarget = bV;
         }
-        return bestTarget
+        return bestTarget;
     }
 }
