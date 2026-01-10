@@ -16,6 +16,8 @@ public final class Globals {
 
     public static RobotController RC;
 
+    public static FastMath FASTMATH;
+
     public static MapLocation MAP_CENTER;
 
     public static java.util.Random RANDOM;
@@ -134,16 +136,10 @@ public final class Globals {
         nearbyCheese = null;
     }
 
-    /**
-     * Tracking enemy rat kings is tricky
-     * We want to know the closest enemy rat king, so we use a fast spatial storage
-     * However, we also want to track their ids so we can have object permanence
-     * Finally, we need a flag to tell us whether the current data is outdated (we
-     * want to use old rat king data so we can't set it to null)
-     */
     private static FastSpatialStorage enemyRatKings = new FastSpatialStorage(GameConstants.NUMBER_INITIAL_RAT_KINGS);
     private static FastIntLocMap enemyRatKingLocs = new FastIntLocMap();
     private static FastIntIntMap enemyRatKingUpdates = new FastIntIntMap();
+    private static FastIntIntMap enemyRatKingHp = new FastIntIntMap();
 
     private static void updateEnemyRatKings() {
         if (enemyRatKings.isEmpty()) {
@@ -154,6 +150,7 @@ public final class Globals {
                         && RC.getTeam().opponent().equals(info.getTeam())) {
                     int id = info.getID();
                     MapLocation loc = info.getLocation();
+                    enemyRatKingHp.put(id, info.getHealth());
                     enemyRatKingUpdates.put(id, RC.getRoundNum());
                     enemyRatKingLocs.put(id, loc);
                     enemyRatKings.add(loc);
@@ -171,6 +168,11 @@ public final class Globals {
         return enemyRatKings;
     }
 
+    public static int getEnemyKingHp(int id){
+        updateEnemyRatKings();
+        return enemyRatKingHp.get(id);
+    }
+
     public static int getEnemyKingLastUpdate(int id) {
         updateEnemyRatKings();
         return enemyRatKingUpdates.get(id);
@@ -184,6 +186,9 @@ public final class Globals {
     public static void init(RobotController rc) throws GameActionException {
         RC = rc;
         EndTurn.expectedRound = RC.getRoundNum();
+
+        FASTMATH = new FastMath();
+        FASTMATH.initRand();
 
         MAP_CENTER = new MapLocation(RC.getMapWidth() >> 1, RC.getMapHeight() >> 1);
 

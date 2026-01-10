@@ -12,8 +12,13 @@ public class GrabBabyRatGoal extends PlanningMacroGoal {
     }
 
     @Override
-    protected boolean isDoneImpl() {
+    public boolean isDoneImpl() {
         return Globals.RC.getCarrying() != null;
+    }
+
+    @Override
+    public String toString() {
+        return "GrabBabyRatGoal";
     }
 
 }

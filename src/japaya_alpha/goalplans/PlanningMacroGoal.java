@@ -6,7 +6,7 @@ package japaya_alpha.goalplans;
  */
 public abstract class PlanningMacroGoal extends PlanningGoal {
     //I know technically we could hold the 1 macro in goalPlan, but this makes things more clear
-    private final Macro macro;
+    protected final Macro macro;
 
     /**
      * Initializes an macro goal.
@@ -40,10 +40,10 @@ public abstract class PlanningMacroGoal extends PlanningGoal {
     public void evaluate() {
         macro.updateCost();
         macro.updateRisk();
-        GoalPlan plan = new GoalPlan();
-        if (!isDone()) {
+        GoalPlan plan = new GoalPlan(1);
+        if (!isDoneImpl()) {
             plan.addMacro(macro);
         }
-        goalPlan = plan;
+        this.goalPlan = plan;
     }
 }

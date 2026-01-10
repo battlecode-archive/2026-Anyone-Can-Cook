@@ -1,5 +1,7 @@
 package japaya_alpha.goalplans;
 
+import battlecode.common.*;
+
 /**
  * A goal that executes its subgoals in a strict total-order sequence.
  * The total cost and risk are the sum of the subgoals.
@@ -7,10 +9,10 @@ package japaya_alpha.goalplans;
 public abstract class PlanningSequentialGoal extends PlanningGoal {
 
     @Override
-    public boolean isDone() {
+    public boolean isDoneImpl() {
 
         for (int i = 0; i < subgoals.length; i++) {
-            if (!subgoals[i].isDone()) {
+            if (!subgoals[i].isDoneImpl()) {
                 return false;
             }
         }
@@ -34,7 +36,11 @@ public abstract class PlanningSequentialGoal extends PlanningGoal {
     public void evaluate() {
         GoalPlan plan = null;
         for (int i = 0; i < subgoals.length; i++) {
-            if (!subgoals[i].isDone()) {
+            int bytecodeBefore = Clock.getBytecodeNum();
+            subgoals[i].evaluate();
+            //System.out.println("[Sequential] Bytecode spent evaluating "+subgoals[i].toString()+": "+(Clock.getBytecodeNum()-bytecodeBefore));
+            //System.out.println("[Sequential] "+subgoals[i].toString()+" plan: "+subgoals[i].goalPlan.toString());
+            if (!subgoals[i].isDoneImpl()) {
                 GoalPlan subgoalPlan = subgoals[i].goalPlan;
                 if (plan == null) {
                     plan = subgoalPlan;

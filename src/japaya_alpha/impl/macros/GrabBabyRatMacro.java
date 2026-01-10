@@ -27,4 +27,12 @@ public class GrabBabyRatMacro extends Macro {
         throw new UnsupportedOperationException("Unimplemented method 'updateRisk'");
     }
 
+    @Override
+    public String toString() {
+        return "Macro{" + "GrabBabyRatMacro" +
+                "cost=" + cost.values[0] + cost.values[1] +
+                ", risk=" + risk.values[0] + risk.values[1] +
+                ", tags=" + tags +
+                '}';
+    }
 }

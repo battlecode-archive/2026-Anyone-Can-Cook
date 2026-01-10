@@ -7,9 +7,9 @@ import battlecode.common.*;
  * Uses a delimited tag string for efficient parallel compatibility checks.
  */
 public abstract class Macro {
-    private final Cost cost;
-    private final Cost risk;
-    private final String tags; // Delimited tags: ,tag1,tag2,
+    protected final Cost cost;
+    protected final Cost risk;
+    public final String tags; // Delimited tags: ,tag1,tag2,
 
     /**
      * Initializes a new macro.
@@ -84,8 +84,8 @@ public abstract class Macro {
     @Override
     public String toString() {
         return "Macro{" +
-                ", cost=" + cost +
-                ", risk=" + risk +
+                "cost=" + cost.values[0] + cost.values[1] +
+                ", risk=" + risk.values[0] + risk.values[1] +
                 ", tags=" + tags +
                 '}';
     }

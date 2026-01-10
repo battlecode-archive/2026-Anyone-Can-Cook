@@ -13,7 +13,7 @@ public abstract class PlanningGoal {
     protected PlanningGoal[] subgoals;
 
     // We only want to run `evaluate` when the game state updates. We store the resulting goalPlan
-    protected GoalPlan goalPlan=null;
+    public GoalPlan goalPlan=null;
 
     /**
      * Calculates the estimated cost of achieving this goal.
@@ -72,7 +72,6 @@ public abstract class PlanningGoal {
      * @return whether the goal is done or not
      */
     protected abstract boolean isDoneImpl();
-    public boolean isDone() { return subgoals == null || isDoneImpl(); }
 
     /**
      * Recursively updates weights throughout the hierarchy.
@@ -89,4 +88,9 @@ public abstract class PlanningGoal {
      * Instead of returning a goal plan, we set the goalPlan variable
      */
     public abstract void evaluate();
+
+    @Override
+    public String toString(){
+        return "toString not implemented for goal type";
+    }
 }

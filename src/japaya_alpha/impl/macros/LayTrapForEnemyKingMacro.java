@@ -27,4 +27,13 @@ public class LayTrapForEnemyKingMacro extends Macro {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'updateRisk'");
     }
+
+    @Override
+    public String toString() {
+        return "Macro{" + "LayTrapsForEnemyKingMacro" +
+                "cost=" + cost.values[0] + cost.values[1] +
+                ", risk=" + risk.values[0] + risk.values[1] +
+                ", tags=" + tags +
+                '}';
+    }
 }

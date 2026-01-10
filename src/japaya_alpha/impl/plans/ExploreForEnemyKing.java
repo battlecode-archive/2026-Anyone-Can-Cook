@@ -1,26 +1,23 @@
 package japaya_alpha.impl.plans;
 
-import japaya_alpha.goalplans.PlanningGoal;
+import japaya_alpha.goalplans.PlanningMacroGoal;
+import japaya_alpha.impl.Globals;
+import japaya_alpha.impl.macros.ExploreMacro;
 
-public class ExploreForEnemyKing extends PlanningGoal{
-    //not sure if I'll make this a macrogoal or a sequential goal
+public class ExploreForEnemyKing extends PlanningMacroGoal{
+
+    public ExploreForEnemyKing() {
+        super(new ExploreMacro());
+    }
 
     @Override
     protected boolean isDoneImpl() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'isDoneImpl'");
+        return !Globals.getEnemyRatKings().isEmpty();
     }
 
     @Override
-    public void updateWeights(double parentWeight) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'updateWeights'");
+    public String toString(){
+        return "ExploreForEnemyKing";
     }
 
-    @Override
-    public void evaluate() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'evaluate'");
-    }
-    
 }

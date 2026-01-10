@@ -39,7 +39,7 @@ public class SymmetryManager {
         discardedSyms |= R;
     }
 
-    static int getSym() {
+    public static int getSym() {
         return switch (discardedSyms) {
             case HC -> H;
             case VC -> V;
@@ -48,7 +48,7 @@ public class SymmetryManager {
         };
     }
 
-    static void checkSym() {
+    public static void checkSym() {
         if (base == null)
             return;
         if (Clock.getBytecodesLeft() < 400)
@@ -88,7 +88,7 @@ public class SymmetryManager {
         };
     }
 
-    static void setBase(MapLocation loc) {
+    public static void setBase(MapLocation loc) {
         base = loc;
         bR = new MapLocation(Globals.RC.getMapWidth() - base.x - 1, Globals.RC.getMapHeight() - base.y - 1);
         bV = new MapLocation(base.x, Globals.RC.getMapHeight() - base.y - 1);
@@ -134,13 +134,16 @@ public class SymmetryManager {
      * WARNING: our distance calculation doesn't take into account walls. Walls can
      * ruin the rush, so take it into account elsewhere.
      */
-    private static int chebyshevDistance(MapLocation a, MapLocation b) {
-        return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
-    }
 
-    static MapLocation getBestExpectedTarget() {
-        if (base == null)
+    public static MapLocation bestTarget = null;
+    public static double lowestExpectedPath = -1.0;
+
+    public static MapLocation getBestExpectedTarget() {
+        if (base == null) {
+            bestTarget = null;
+            lowestExpectedPath = Double.MAX_VALUE;
             return null;
+        }
 
         MapLocation myLoc = Globals.RC.getLocation();
         if (myLoc.distanceSquaredTo(bR) < 10)
@@ -157,56 +160,78 @@ public class SymmetryManager {
         // No symmetries in play (uh oh)
         // Can occur in bc26 because king rats move
         if (!rotationalInPlay && !verticalInPlay && !horizontalInPlay) {
+            bestTarget = null;
+            lowestExpectedPath = Double.MAX_VALUE;
             return null;
         }
 
         // 1 symmetry in play (just pick the target)
+        // The expected distance formula simplifies to just picking the closer target
+        int selfToR = Globals.FASTMATH.chebyshevDistance(myLoc, bR);
+        int selfToH = Globals.FASTMATH.chebyshevDistance(myLoc, bH);
+        int selfToV = Globals.FASTMATH.chebyshevDistance(myLoc, bV);
+
         if (rotationalInPlay && !verticalInPlay && !horizontalInPlay) {
+            bestTarget = bR;
+            lowestExpectedPath = selfToR;
             return bR;
         }
         if (verticalInPlay && !horizontalInPlay && !rotationalInPlay) {
+            bestTarget = bV;
+            lowestExpectedPath = selfToV;
             return bV;
         }
         if (horizontalInPlay && !rotationalInPlay && !verticalInPlay) {
+            bestTarget = bH;
+            lowestExpectedPath = selfToH;
             return bH;
         }
 
         // 2 symmetries in play
-        // The expected distance formula simplifies to just picking the closer target
-        int selfToR = chebyshevDistance(myLoc, bR);
-        int selfToH = chebyshevDistance(myLoc, bH);
-        int selfToV = chebyshevDistance(myLoc, bV);
+        // Note that distances are commutative (rToV = vToR)
+        int rToV = Globals.FASTMATH.chebyshevDistance(bR, bV);
+        int rToH = Globals.FASTMATH.chebyshevDistance(bR, bH);
+        int hToV = Globals.FASTMATH.chebyshevDistance(bH, bV);
+
         if (rotationalInPlay && verticalInPlay && !horizontalInPlay) {
             // rotational first vs vertical first
             if (selfToR > selfToV) {
+                bestTarget = bR;
+                lowestExpectedPath = selfToR * .5 + (selfToR + rToV) * .5;
                 return bR;
             } else {
+                bestTarget = bV;
+                lowestExpectedPath = selfToV * .5 + (selfToV + rToV) * .5;
                 return bV;
             }
         }
         if (rotationalInPlay && horizontalInPlay && !verticalInPlay) {
             // rotational first vs horizontal first
             if (selfToR > selfToH) {
+                bestTarget = bR;
+                lowestExpectedPath = selfToR * .5 + (selfToR + rToH) * .5;
                 return bR;
             } else {
+                bestTarget = bH;
+                lowestExpectedPath = selfToH * .5 + (selfToH + rToH) * .5;
                 return bH;
             }
         }
         if (verticalInPlay && horizontalInPlay && !rotationalInPlay) {
             // vertical first vs horizontal first
             if (selfToV > selfToH) {
-                return bR;
+                bestTarget = bV;
+                lowestExpectedPath = selfToV * .5 + (selfToV + hToV) * .5;
+                return bV;
             } else {
+                bestTarget = bH;
+                lowestExpectedPath = selfToH * .5 + (selfToV + hToV) * .5;
                 return bH;
             }
         }
 
         // All 3 symmetries in play
         // Need to compute the full paths
-        // Note that distances are commutative (rToV = vToR)
-        int rToV = chebyshevDistance(bR, bV);
-        int rToH = chebyshevDistance(bR, bH);
-        int hToV = chebyshevDistance(bH, bV);
 
         // Assume each symmetry has 1/3 odds
         // double expectedRHV = selfToR / 3.0 + (selfToR + rToH) / 3.0 + (selfToR + rToH
@@ -219,8 +244,8 @@ public class SymmetryManager {
         double expectedVRH = selfToV + rToV * 2.0 / 3.0 + rToH / 3.0;
         double expectedVHR = selfToV + hToV * 2.0 / 3.0 + rToH / 3.0;
 
-        double lowestExpectedPath = expectedRHV;
-        MapLocation bestTarget = bR;
+        lowestExpectedPath = expectedRHV;
+        bestTarget = bR;
         if (expectedRVH < lowestExpectedPath) {
             lowestExpectedPath = expectedRVH;
         }
