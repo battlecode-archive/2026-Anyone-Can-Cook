@@ -4,7 +4,7 @@ import battlecode.common.*;
 
 import japaya_alpha.goals.*;
 import japaya_alpha.impl.*;
-import japaya_alpha.impl.actions.TransferCheese;
+import japaya_alpha.impl.actions.*;
 
 public final class BringCheeseToKing extends ComplexGoal {
 
@@ -17,10 +17,18 @@ public final class BringCheeseToKing extends ComplexGoal {
     }
 
     protected void runImpl() throws GameActionException {
-        // Pathfind to the closest king
         // TODO: This may cause issues, greedily picking closest king with obstacles in
         // the way will make us oscillate
         MapLocation closest = Globals.getKingLocations().getClosest(Globals.RC.getLocation());
+
+        // If the closest king is far enough away, just become a king instead
+        //
+        // TODO: Be smarter than this
+        if (!Globals.RC.getLocation().isWithinDistanceSquared(closest, 45) && new BecomeRatKing().run()) {
+            return;
+        }
+
+        // Pathfind to the closest king
         if (!closest.equals(kingLoc)) {
             kingLoc = closest;
             setSubgoal(new Pathfind(kingLoc));

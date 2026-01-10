@@ -19,11 +19,10 @@ public abstract class NonLeafGoal extends Goal {
 
     protected final void setSubgoal(Goal goal) {
         Goal current = getSubgoal();
+        String newGoalString = (goal == null) ? "null" : goal.getClassName();
         if (current != null && !current.isDone() && current != goal) {
-            System.out
-                    .println(new StringBuilder("Preempted goal").append(Globals.debugStringBuilder.toString())
-                            .append(":(").append(current.getClassName()).append(" -> ").append(goal.getClassName())
-                            .append(")"));
+            System.out.println(new StringBuilder("Preempted goal:").append(Globals.debugStringBuilder.toString())
+                    .append(":(").append(current.getClassName()).append(" -> ").append(newGoalString).append(")"));
         }
         setSubgoalImpl(goal);
     }

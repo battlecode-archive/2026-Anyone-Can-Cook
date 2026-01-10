@@ -5,10 +5,14 @@ import battlecode.common.*;
 import japaya_alpha.goals.*;
 import japaya_alpha.impl.*;
 
-public final class Explore extends BranchingGoal {
+public final class Explore extends ComplexGoal {
 
     Explore() {
         setSubgoal(new Pathfind(pickExploreTarget()));
+    }
+
+    protected boolean isDoneImpl() {
+        return false;
     }
 
     private static MapLocation pickExploreTarget() {
