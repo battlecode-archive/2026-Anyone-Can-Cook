@@ -1,6 +1,6 @@
 package japaya_alpha.goals;
 
-import japaya_alpha.impl.*;
+import japaya_alpha.util.Debugger;
 
 // This type of goal chooses a subgoal to execute.
 // It will only execute when it exits from its runImpl()
@@ -21,8 +21,7 @@ public abstract class NonLeafGoal extends Goal {
         Goal current = getSubgoal();
         String newGoalString = (goal == null) ? "null" : goal.getClassName();
         if (current != null && !current.isDone() && current != goal) {
-            System.out.println(new StringBuilder("Preempted goal:").append(Globals.debugStringBuilder.toString())
-                    .append(":(").append(current.getClassName()).append(" -> ").append(newGoalString).append(")"));
+            Debugger.log(Debugger.Level.DEBUG, "Preempted goal " + current.getClassName() + " -> " + newGoalString);
         }
         setSubgoalImpl(goal);
     }

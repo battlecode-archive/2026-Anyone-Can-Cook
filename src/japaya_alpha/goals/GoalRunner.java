@@ -1,8 +1,8 @@
 package japaya_alpha.goals;
 
 import battlecode.common.*;
-import japaya_alpha.impl.Globals;
 import japaya_alpha.impl.actions.*;
+import japaya_alpha.util.*;
 
 // This is the goal driver. It is responsible for managing the running
 // of the goals. To use, all that should be necessary is to call:
@@ -28,10 +28,8 @@ public final class GoalRunner {
             }
 
             // Repeatedly run the root goal until it is completed
-            int iteration = 0;
             while (!root.isDone()) {
-                Globals.debugStringBuilder.setLength(0);
-                Globals.debugStringBuilder.append(++iteration);
+                Debugger.resetDebugString();
                 // Iterate throuh subgoals until we hit one that is done
                 for (Goal goal = root; goal != null; goal = goal.getSubgoal()) {
                     if (goal.run()) {

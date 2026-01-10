@@ -12,7 +12,6 @@ public final class Globals {
     // Useful global constant objects
     public static final Disintegrate disintegrate = new Disintegrate();
     public static final EndTurn endTurn = new EndTurn();
-    public static final StringBuilder debugStringBuilder = new StringBuilder();
 
     public static RobotController RC;
 
