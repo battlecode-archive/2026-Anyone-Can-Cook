@@ -20,10 +20,14 @@ public class RushKing extends LeafGoal{
 
     @Override
     protected void runImpl() throws GameActionException {
+        //int bytecodeBefore = Clock.getBytecodeNum();
         planningRoot.evaluate();
+        //int bytecodeBetween = Clock.getBytecodeNum();
+        //Debugger.appendDebugString("Total evaluate bytecode: "+(bytecodeBetween-bytecodeBefore));
         //System.out.println("[ROOT] goalplan: "+planningRoot.goalPlan);
         Debugger.appendDebugString(planningRoot.goalPlan.toString());
         planningRoot.runImpl();
+        //Debugger.appendDebugString("Total runImpl bytecode: "+(Clock.getBytecodeNum()-bytecodeBetween));
     }
     
 }

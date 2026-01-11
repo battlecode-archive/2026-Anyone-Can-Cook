@@ -2,11 +2,12 @@ package japaya_alpha.impl.macros;
 
 import battlecode.common.*;
 import japaya_alpha.goalplans.Macro;
+import japaya_alpha.impl.Globals;
 import japaya_alpha.util.SymmetryManager;
 
-public class RepositionAndThrowBabyRatMacro extends Macro{
+public class RepositionAndThrowBabyRatMacro extends Macro {
 
-    public RepositionAndThrowBabyRatMacro(){
+    public RepositionAndThrowBabyRatMacro() {
         super("movement", "action");
     }
 
@@ -27,13 +28,12 @@ public class RepositionAndThrowBabyRatMacro extends Macro{
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'updateRisk'");
     }
-    
+
     @Override
     public String toString() {
-        return "Macro{" + "RepositionAndThrowBabyRatMacro" + 
-                "cost=" + cost.values[0] + cost.values[1] +
-                ", risk=" + risk.values[0] + risk.values[1] +
-                ", tags=" + tags +
+        return "{" + "Rep+Throw " +
+                " cost" + cost.values[0] + ", " + cost.values[1] +
+                ", risk" + risk.values[0] + "," + risk.values[1] +
                 '}';
     }
 }
