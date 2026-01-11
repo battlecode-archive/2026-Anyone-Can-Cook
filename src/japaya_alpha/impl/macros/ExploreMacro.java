@@ -19,8 +19,8 @@ public class ExploreMacro extends Macro {
 
     @Override
     public void runImpl() throws GameActionException {
-        if(Globals.RC.canSenseLocation(loc)){
-            //Maybe change to a while loop? Could get bytecode fucked-by rng
+        if (Globals.RC.canSenseLocation(loc)) {
+            // Maybe change to a while loop? Could get bytecode fucked-by rng
             setNewLoc();
         }
         Globals.BUG_NAV.moveTo(loc);
@@ -33,19 +33,21 @@ public class ExploreMacro extends Macro {
 
     @Override
     public void updateRisk() {
-        // Risk is pretty high since we don't actually know if we're going to find the thing we want
+        // Risk is pretty high since we don't actually know if we're going to find the
+        // thing we want
         // TODO: calculate the number of new tiles we'll see
 
-        // For now, we'll always treat explore as having the same risk as going through the entire length of the map
-        this.risk.values[0] = Globals.FASTMATH.chebyshevDistance(new MapLocation(0,0), new MapLocation(Globals.RC.getMapHeight(),Globals.RC.getMapWidth()));
+        // For now, we'll always treat explore as having the same risk as going through
+        // the entire length of the map a few times
+        this.risk.values[0] = 3*Globals.FASTMATH.chebyshevDistance(new MapLocation(0, 0),
+                new MapLocation(Globals.RC.getMapHeight(), Globals.RC.getMapWidth()));
     }
 
     @Override
     public String toString() {
-        return "Macro{" + "ExploreMacro: " + loc +
-                "cost=" + cost.values[0] + cost.values[1] +
-                ", risk=" + risk.values[0] + risk.values[1] +
-                ", tags=" + tags +
+        return "{" + "Explore " + loc +
+                " cost" + cost.values[0] + ", " + cost.values[1] +
+                ", risk" + risk.values[0] + "," + risk.values[1] +
                 '}';
     }
 }
