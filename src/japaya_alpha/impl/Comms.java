@@ -1,5 +1,7 @@
 package japaya_alpha.impl;
 
+import java.util.PriorityQueue;
+
 import battlecode.common.*;
 import japaya_alpha.impl.actions.Crash;
 import japaya_alpha.util.*;
@@ -10,6 +12,48 @@ The global shared array this year has 64 values from 0-1023, so 10 bits per valu
 
 */
 public class Comms {
+
+    // We have 4 bits for squeak types
+    private static final int SQUEAK_TYPE_BITLENGTH = 4;
+
+    public static class SqueakID {
+        private static final int EMPTY_SQUEAK = 0;
+        private static final int CAT_LOCATION = 1;
+        private static final int ENEMY_KING_LOCATION = 2;
+    }
+
+    private static final int SQUEEK_VALUE_BITLENGTH = 16;
+
+    private class Squeak {
+        int value;
+        int priority;
+        int expirationRound;
+
+        Squeak(int value, int priority, int expiration) {
+            this.value = value;
+            this.priority = priority;
+            this.expirationRound = Globals.RC.getRoundNum() + expiration;
+        }
+    }
+
+    private static final int SQUEEK_QUEUE_INITIAL_CAPACITY = 16; // this is probably overkill
+    private static final PriorityQueue<Squeak> squeakQueue = new PriorityQueue<>(SQUEEK_QUEUE_INITIAL_CAPACITY,
+            (s0, s1) -> Integer.compare(s0.priority, s1.priority));
+    private static boolean forceSqueak = false;
+
+    public void squeakEnemyKingLocation(MapLocation loc, int priority, int expiration) {
+        int value = (Translator.encodeLoc(loc, 0) << SQUEAK_TYPE_BITLENGTH) + SqueakID.ENEMY_KING_LOCATION;
+        squeakQueue.add(new Squeak(value, priority, expiration));
+    }
+
+    public void squeakCatLocation(MapLocation loc, int priority, int expiration) {
+        int value = (Translator.encodeLoc(loc, 0) << SQUEAK_TYPE_BITLENGTH) + SqueakID.CAT_LOCATION;
+        squeakQueue.add(new Squeak(value, priority, expiration));
+    }
+
+    public void forceSqueak() {
+        forceSqueak = true;
+    }
 
     /*
      * The map size is 30x30 - 60x60, for 10 bit coordinates means 2x2 resolution,
@@ -116,6 +160,33 @@ public class Comms {
         } else {
             cache.reset();
         }
+        // Reset force squeak
+        boolean wasForceSet = forceSqueak;
+        forceSqueak = false;
+
+        Squeak squeak = squeakQueue.poll();
+        // Poll squeaks until we get one that isn't expired
+        while (squeak != null && squeak.expirationRound < Globals.RC.getRoundNum()) {
+            squeak = squeakQueue.poll();
+        }
+        // If we didn't get one, check if we are supposed to squeak anyways
+        if (squeak == null) {
+            if (wasForceSet) {
+                Globals.RC.squeak(SqueakID.EMPTY_SQUEAK);
+            }
+            return;
+        }
+        // Check if we can pack a second squeak into our message
+        Squeak squeak2 = squeakQueue.poll();
+        while (squeak2 != null && squeak.expirationRound < Globals.RC.getRoundNum()) {
+            squeak2 = squeakQueue.poll();
+        }
+        // Merge it into squeak 1
+        if (squeak2 != null) {
+            squeak.value |= squeak2.value << SQUEEK_VALUE_BITLENGTH;
+        }
+        // Actually do the squeak
+        Globals.RC.squeak(squeak.value);
     }
 
     public static void registerKing() throws GameActionException {

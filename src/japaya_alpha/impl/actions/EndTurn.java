@@ -21,12 +21,10 @@ public final class EndTurn extends Action {
             Debugger.warn("Close to bytecode limit: " + Clock.getBytecodeNum() + "/"
                     + (Clock.getBytecodeNum() + Clock.getBytecodesLeft()));
         }
+        Comms.flushCache();
+        Clock.yield();
         if (Globals.RC.getType() == UnitType.RAT_KING) {
-            Comms.flushCache();
-            Clock.yield();
             Comms.heartbeat();
-        } else {
-            Clock.yield();
         }
         expectedRound = Globals.RC.getRoundNum();
 
