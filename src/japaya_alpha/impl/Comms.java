@@ -23,19 +23,34 @@ public class Comms {
      * 
      * i => (x, y) { (i >> 4, (i & 0b11111) << 1}
      */
+    private static final int X_COORDINATE_BITLENGTH = (int) Math
+            .ceil(Math.log(GameConstants.MAP_MAX_WIDTH) / Math.log(2));
+    private static final int Y_COORDINATE_BITLENGTH = (int) Math
+            .ceil(Math.log(GameConstants.MAP_MAX_HEIGHT) / Math.log(2));
+
+    private static final int X_COORDINATE_BITMASK = (1 << X_COORDINATE_BITLENGTH) - 1;
+    private static final int Y_COORDINATE_BITMASK = (1 << Y_COORDINATE_BITLENGTH) - 1;
+
     private static class Translator {
-        static int encodeLoc(MapLocation loc) {
-            return (((loc.x >> 1) << 5) | (loc.y >> 1)) + 1;
+        static int encodeLoc(MapLocation loc, int compression) {
+            return (((loc.x >> compression) << (Y_COORDINATE_BITLENGTH - compression)) | (loc.y >> compression)) + 1;
         }
 
-        static MapLocation decodeLoc(int i) {
+        static MapLocation decodeLoc(int i, int compression) {
             if (i == 0) {
                 return null;
             }
             --i;
-            return new MapLocation(i >> 4, (i & 0b11111) << 1);
+            return new MapLocation((i >> (Y_COORDINATE_BITLENGTH - compression)) << compression,
+                    (i & (Y_COORDINATE_BITMASK >> compression)) << compression);
         }
     }
+
+    private static final int COMM_ARRAY_BITLENGTH = (int) Math
+            .ceil(Math.log(GameConstants.COMM_ARRAY_MAX_VALUE) / Math.log(2));
+
+    private static final int COMM_ARRAY_LOC_COMPRESSION = Math.ceilDiv(X_COORDINATE_BITLENGTH + Y_COORDINATE_BITLENGTH
+            - COMM_ARRAY_BITLENGTH, 2);
 
     private static class Indices {
         // Rat king locations will be stored in this range
@@ -148,7 +163,7 @@ public class Comms {
     }
 
     public static void updateKingLocation() throws GameActionException {
-        write(KING_LOC_INDEX, Translator.encodeLoc(Globals.RC.getLocation()));
+        write(KING_LOC_INDEX, Translator.encodeLoc(Globals.RC.getLocation(), COMM_ARRAY_LOC_COMPRESSION));
     }
 
     public static FastSpatialStorage getKingLocations() throws GameActionException {
@@ -158,7 +173,7 @@ public class Comms {
                 kings.add(Globals.RC.getLocation());
                 continue;
             }
-            MapLocation loc = Translator.decodeLoc(read(index));
+            MapLocation loc = Translator.decodeLoc(read(index), COMM_ARRAY_LOC_COMPRESSION);
             if (loc != null) {
                 kings.add(loc);
             }
