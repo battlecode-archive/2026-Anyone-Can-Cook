@@ -50,6 +50,44 @@ public class FastIntLocMap {
         return new Iterator(this);
     }
 
+    public class Iterator {
+        Iterator(FastIntLocMap map) {
+            this.sb = map.data;
+        }
+
+        int index = 0;
+        StringBuilder sb;
+
+        public boolean isValid() {
+            return index != -1 && index < sb.length();
+        }
+
+        public void increment() {
+            if (isValid()) {
+                this.index = sb.indexOf("{", this.index);
+            }
+        }
+
+        public int getKey() {
+            if (!isValid()) {
+                return -1;
+            }
+            return Integer.parseInt(this.sb.substring(this.index + 1, this.sb.indexOf("|", this.index)));
+        }
+
+        public MapLocation getValue() {
+            if (!isValid()) {
+                return null;
+            }
+            int delim = this.sb.indexOf("|", this.index);
+            return new MapLocation((int) this.sb.charAt(delim + 1), (int) this.sb.charAt(delim + 2));
+        }
+    }
+
+    public Iterator getIterator() {
+        return new Iterator(this);
+    }
+
     public void put(int key, MapLocation val) {
         int start = data.indexOf("{" + key + "|");
         if (start == -1) {
