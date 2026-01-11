@@ -10,7 +10,7 @@ import japaya_alpha.util.Debugger;
 public abstract class NonLeafGoal extends Goal {
     // Returns whether the subgoal was set or not
     protected final boolean setSubgoalIfDifferentType(Goal goal) {
-        if (!getSubgoal().getClassName().equals(goal.getClassName())) {
+        if (goal == null || getSubgoal() == null || !getSubgoal().getClassName().equals(goal.getClassName())) {
             setSubgoal(goal);
             return true;
         }

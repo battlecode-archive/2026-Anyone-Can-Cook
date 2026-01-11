@@ -9,7 +9,7 @@ package japaya_alpha.goals;
 public abstract class ComplexGoal extends NonLeafGoal {
 
     // The chosen subgoal at the moment
-    protected Goal subgoal;
+    private Goal subgoal;
 
     // Simply returns the chosen subgoal
     public final Goal getSubgoal() {
