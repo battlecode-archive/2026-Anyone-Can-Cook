@@ -4,6 +4,7 @@ import battlecode.common.*;
 
 import japaya_alpha.goals.*;
 import japaya_alpha.impl.*;
+import japaya_alpha.util.Debugger;
 
 public final class Move extends Action {
     private final Direction goalDir;
@@ -13,7 +14,11 @@ public final class Move extends Action {
     }
 
     public boolean canRun() {
-        return Globals.RC.canMove(goalDir);
+        // TODO: Take this out eventually, just for debugging
+        if (goalDir.equals(Direction.CENTER)) {
+            Debugger.error("Tried to move to the center");
+        }
+        return !goalDir.equals(Direction.CENTER) && Globals.RC.canMove(goalDir);
     }
 
     protected boolean runImpl() throws GameActionException {
