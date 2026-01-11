@@ -126,7 +126,7 @@ public class FastSpatialStorage extends FastIterableLocSet {
         }
         if (l == null) {
             Debugger.warn("Received null location");
-            return true;
+            return false;
         }
         return true;
     }

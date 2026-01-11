@@ -112,7 +112,7 @@ public final class BugNav {
         try {
 
             TurnAndMove move = new TurnAndMove(dir);
-            if (move.run(false)) {
+            if (Globals.RC.canMove(dir) && move.run(false)) {
                 if (lastObstacleFound != null) {
                     ++turnsMovingToObstacle;
                     lastObstacleFound = Globals.RC.getLocation().add(dir);
@@ -134,7 +134,7 @@ public final class BugNav {
             // the middle of the loop. (It can be done more efficiently)
             int i = 16;
             while (i-- > 0) {
-                if (new TurnAndMove(dir).run(false)) {
+                if (Globals.RC.canMove(dir) && new TurnAndMove(dir).run(false)) {
                     return;
                 }
                 MapLocation newLoc = myLoc.add(dir);
@@ -150,7 +150,7 @@ public final class BugNav {
                     dir = dir.rotateLeft();
             }
 
-            if (new TurnAndMove(dir).run(false)) {
+            if (Globals.RC.canMove(dir) && new TurnAndMove(dir).run(false)) {
                 return;
             }
         } catch (Throwable t) {
@@ -163,7 +163,7 @@ public final class BugNav {
             // if (rotateRightAux != null) return false;
             MapLocation myLoc = Globals.RC.getLocation();
             Direction dir = myLoc.directionTo(prevTarget);
-            if (new TurnAndMove(dir).run(false)) {
+            if (Globals.RC.canMove(dir) && new TurnAndMove(dir).run(false)) {
                 return true;
             }
             int dist = myLoc.distanceSquaredTo(prevTarget);
@@ -171,12 +171,12 @@ public final class BugNav {
             Direction dir1 = dir.rotateRight();
             TurnAndMove move1 = new TurnAndMove(dir1);
             MapLocation newLoc = myLoc.add(dir1);
-            if (move1.canRun())
+            if (Globals.RC.canMove(dir) && move1.canRun())
                 dist1 = newLoc.distanceSquaredTo(prevTarget);
             Direction dir2 = dir.rotateLeft();
             TurnAndMove move2 = new TurnAndMove(dir2);
             newLoc = myLoc.add(dir2);
-            if (move2.canRun())
+            if (Globals.RC.canMove(dir) && move2.canRun())
                 dist2 = newLoc.distanceSquaredTo(prevTarget);
             if (dist1 < dist && dist1 < dist2) {
                 // rotateRightAux = true;

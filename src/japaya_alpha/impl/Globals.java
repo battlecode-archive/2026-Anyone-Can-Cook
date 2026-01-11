@@ -136,7 +136,7 @@ public final class Globals {
         nearbyCheese = null;
     }
 
-    private static FastSpatialStorage enemyRatKings = new FastSpatialStorage(GameConstants.NUMBER_INITIAL_RAT_KINGS);
+    private static FastSpatialStorage enemyRatKings = new FastSpatialStorage(GameConstants.MAX_NUMBER_OF_RAT_KINGS);
     private static FastIntLocMap enemyRatKingLocs = new FastIntLocMap();
     private static FastIntIntMap enemyRatKingUpdates = new FastIntIntMap();
     private static FastIntIntMap enemyRatKingHp = new FastIntIntMap();
@@ -153,8 +153,10 @@ public final class Globals {
                     enemyRatKingHp.put(id, info.getHealth());
                     enemyRatKingUpdates.put(id, RC.getRoundNum());
                     enemyRatKingLocs.put(id, loc);
-                    enemyRatKings.add(loc);
                 }
+            }
+            for (FastIntLocMap.Iterator itr = enemyRatKingLocs.getIterator(); itr.isValid(); itr.increment()) {
+                enemyRatKings.add(itr.getValue());
             }
         }
     }
@@ -168,7 +170,7 @@ public final class Globals {
         return enemyRatKings;
     }
 
-    public static int getEnemyKingHp(int id){
+    public static int getEnemyKingHp(int id) {
         updateEnemyRatKings();
         return enemyRatKingHp.get(id);
     }
@@ -181,6 +183,74 @@ public final class Globals {
     public static int getEnemyKingID(MapLocation loc) {
         updateEnemyRatKings();
         return enemyRatKingLocs.getInverse(loc);
+    }
+
+    private static FastSpatialStorage cats = new FastSpatialStorage(GameConstants.NUMBER_INITIAL_RAT_KINGS);
+    private static FastIntLocMap catLocs = new FastIntLocMap();
+
+    private static void updateCats() {
+        if (cats.isEmpty()) {
+            RobotInfo[] nearbyRobots = getNearbyRobots();
+            for (int i = nearbyRobots.length; --i >= 0;) {
+                RobotInfo info = nearbyRobots[i];
+                if (info != null && info.getType().equals(UnitType.CAT)) {
+                    int id = info.getID();
+                    MapLocation loc = info.getLocation();
+                    catLocs.put(id, loc);
+                }
+            }
+            
+            for (FastIntLocMap.Iterator itr = catLocs.getIterator(); itr.isValid(); itr.increment()) {
+                cats.add(itr.getValue());
+            }
+        }
+    }
+
+    public static void resetCats() {
+        cats.clear();
+    }
+
+    public static FastSpatialStorage getCats() {
+        updateCats();
+        return cats;
+    }
+
+    public static int getCatID(MapLocation loc) {
+        updateCats();
+        return catLocs.getInverse(loc);
+    }
+
+    public static boolean canSeeMe(RobotInfo robot) {
+        MapLocation myLoc = RC.getLocation();
+        MapLocation location = robot.getLocation();
+        int distanceSquared = robot.getType().getVisionRadiusSquared();
+        Direction facingDir = robot.getDirection();
+        double theta = robot.getType().getVisionAngle();
+        boolean useBottomLeft = robot.getType().isCatType();
+        // prevent division by 0 error
+        if (myLoc.equals(location)) {
+            return true;
+        }
+
+        double adjustment = 1e-3;
+
+        boolean isValidDistance = useBottomLeft ? myLoc.bottomLeftDistanceSquaredTo(location) <= distanceSquared
+                : myLoc.distanceSquaredTo(location) <= distanceSquared;
+
+        // calculate angle (degrees) between facingDir and direction to location
+        double dx = location.x - (useBottomLeft ? (myLoc.x + 0.5) : myLoc.x);
+        double dy = location.y - (useBottomLeft ? (myLoc.y + 0.5) : myLoc.y);
+
+        boolean isValidAngle;
+        if (facingDir == Direction.CENTER) { //
+            isValidAngle = true;
+        } else {
+            double cosSim = (facingDir.dx * dx + facingDir.dy * dy)
+                    / (Math.sqrt((dx * dx + dy * dy) * (facingDir.dx * facingDir.dx + facingDir.dy * facingDir.dy)));
+            double halfAngle = Math.toDegrees(Math.abs(Math.acos(cosSim)));
+            isValidAngle = halfAngle - adjustment <= theta / 2;
+        }
+        return isValidDistance && isValidAngle;
     }
 
     public static void init(RobotController rc) throws GameActionException {

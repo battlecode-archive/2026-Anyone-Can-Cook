@@ -10,7 +10,8 @@ public final class PlayBabyRat extends ComplexGoal {
 
     public PlayBabyRat() {
         //setSubgoal(new FetchCheese());
-        setSubgoal(new RushKing());
+        //setSubgoal(new RushKing());
+        setSubgoal(new FetchCat());
     }
 
     // We are only done if our type changes
@@ -22,7 +23,6 @@ public final class PlayBabyRat extends ComplexGoal {
     protected void runImpl() throws GameActionException {
         //if (getSubgoal().isDone()) {
             //setSubgoal(new FetchCheese());
-            //setSubgoal(new RushKing());
         //}
     }
 }

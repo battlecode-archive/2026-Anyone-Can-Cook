@@ -22,6 +22,7 @@ public final class Move extends Action {
         Globals.resetNearbyCheese();
         Globals.resetEnemyRatKings();
         Globals.resetNearbyRobots();
+        Globals.resetCats();
 
         Globals.updateCheeseMineLocations();
         if (Globals.RC.getType() == UnitType.RAT_KING) {
