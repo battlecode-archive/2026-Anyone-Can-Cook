@@ -152,7 +152,7 @@ public class Comms {
     }
 
     public static FastSpatialStorage getKingLocations() throws GameActionException {
-        FastSpatialStorage kings = new FastSpatialStorage(5);
+        FastSpatialStorage kings = new FastSpatialStorage(GameConstants.MAX_NUMBER_OF_RAT_KINGS);
         for (int index = Indices.KING_LOC_RANGE_END; --index >= Indices.KING_LOC_RANGE_BEGIN;) {
             if (index == KING_LOC_INDEX) {
                 kings.add(Globals.RC.getLocation());
