@@ -1,6 +1,7 @@
 package japaya_alpha.util;
 
 import battlecode.common.*;
+import japaya_alpha.impl.Globals;
 import japaya_alpha.util.Debugger.Level;
 
 // TODO: Make this cache results so repeated calls don't waste computation
@@ -30,9 +31,9 @@ public class FastSpatialStorage extends FastIterableLocSet {
 
     private StringBuilder getSortedString(MapLocation l) {
         // We check l for null before calling this
-        //if (l.equals(cachedLoc) && cachedVersion == version) {
-        //    return cachedSorted;
-        //}
+        if (l.equals(cachedLoc) && cachedVersion == version) {
+            return cachedSorted;
+        }
 
         MapLocation[] locs = getIterable();
 
@@ -54,6 +55,12 @@ public class FastSpatialStorage extends FastIterableLocSet {
 
         // lsd iteration
         for (int i = 0; i < size; ++i) {
+            Debugger.info("LSD - locs[" + i + "] = " + locs[i]);
+            try {
+                Globals.RC.setIndicatorDot(locs[i], 255, 255, 0);
+            } catch (Exception e) {
+                Debugger.exception(e);
+            }
             int distance = chebyshevDistance(l, locs[i]);
             String toSort = "^" + (char) locs[i].x + (char) locs[i].y + (char) distance;
             int lsd = distance % 8;
@@ -87,6 +94,7 @@ public class FastSpatialStorage extends FastIterableLocSet {
 
         // msd iteration
         for (int i = 0; i < size; ++i) {
+            Debugger.info("MSD - locs[" + i + "] = " + locs[i]);
             int msd = (int) sorted.charAt(i * 4 + 3) / 8;
             String toSort = "^" + sorted.charAt(i * 4 + 1) + "" + sorted.charAt(i * 4 + 2) + ""
                     + sorted.charAt(i * 4 + 3);
@@ -132,10 +140,13 @@ public class FastSpatialStorage extends FastIterableLocSet {
     }
 
     public MapLocation getNthNearest(MapLocation l, int n) {
+        Debugger.info("Args " + l + " " + n);
         if (!validParams(l, n)) {
             return null;
         }
+        Debugger.info("Underlying size: " + size + " - ");
         StringBuilder sorted = getSortedString(l);
+        Debugger.info("Sorted returned string with length" + sorted.length());
         // Get the nth MapLocation
         --n; // n=1 is supposed to be the 1st closest point
         return new MapLocation(sorted.charAt(n * 4 + 1), sorted.charAt(n * 4 + 2));

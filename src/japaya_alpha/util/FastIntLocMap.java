@@ -42,7 +42,8 @@ public class FastIntLocMap {
                 return null;
             }
             int delim = this.sb.indexOf("|", this.index);
-            return new MapLocation((int) this.sb.charAt(delim + 1), (int) this.sb.charAt(delim + 2));
+            Debugger.info("Delim returned " + delim);
+            return new MapLocation(this.sb.charAt(delim + 1), this.sb.charAt(delim + 2));
         }
     }
 

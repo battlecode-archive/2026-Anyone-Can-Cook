@@ -29,6 +29,9 @@ public class FastIterableLocSet {
     }
 
     public void add(MapLocation loc) {
+        if (loc.x > 90) {
+            Debugger.exception(new Exception("OFF THE MAP: " + loc));
+        }
         String key = locToStr(loc);
         if (keys.indexOf(key) == -1) {
             keys.append(key);
@@ -38,6 +41,9 @@ public class FastIterableLocSet {
     }
 
     public void add(int x, int y) {
+        if (x > 90) {
+            Debugger.exception(new Exception("OFF THE MAP: " + x));
+        }
         String key = "^" + (char) x + (char) y;
         if (keys.indexOf(key) == -1) {
             keys.append(key);
