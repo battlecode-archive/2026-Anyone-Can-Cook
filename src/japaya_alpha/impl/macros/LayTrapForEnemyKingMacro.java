@@ -30,10 +30,9 @@ public class LayTrapForEnemyKingMacro extends Macro {
 
     @Override
     public String toString() {
-        return "Macro{" + "LayTrapsForEnemyKingMacro" +
-                "cost=" + cost.values[0] + cost.values[1] +
-                ", risk=" + risk.values[0] + risk.values[1] +
-                ", tags=" + tags +
+        return "{" + "Trap " + 
+                " cost" + cost.values[0] + ", " + cost.values[1] +
+                ", risk" + risk.values[0] + "," + risk.values[1] +
                 '}';
     }
 }

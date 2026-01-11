@@ -32,10 +32,9 @@ public class MoveToEnemyKingLocationMacro extends Macro {
 
     @Override
     public String toString() {
-        return "Macro{" + "MoveToEnemyKingLocationMacro" + Globals.getEnemyRatKings().getClosest(Globals.RC.getLocation()) +
-                "cost=" + cost.values[0] + cost.values[1] +
-                ", risk=" + risk.values[0] + risk.values[1] +
-                ", tags=" + tags +
+        return "{" + "MoveToKing " + Globals.getEnemyRatKings().getClosest(Globals.RC.getLocation()) +
+                " cost" + cost.values[0] + ", " + cost.values[1] +
+                ", risk" + risk.values[0] + "," + risk.values[1] +
                 '}';
     }
 }

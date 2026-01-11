@@ -79,10 +79,9 @@ public class BabyRatBiteKingMacro extends Macro {
 
     @Override
     public String toString() {
-        return "Macro{" + "BabyRatBiteKingMacro" +
-                "cost=" + cost.values[0] + cost.values[1] +
-                ", risk=" + risk.values[0] + risk.values[1] +
-                ", tags=" + tags +
+        return "{" + "BiteKing " +
+                "cost" + cost.values[0] +","+ cost.values[1] +
+                ", risk" + risk.values[0] +"," + risk.values[1]+
                 '}';
     }
 
