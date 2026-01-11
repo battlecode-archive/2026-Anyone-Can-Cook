@@ -16,8 +16,8 @@ public final class Explore extends ComplexGoal {
     }
 
     private static MapLocation pickExploreTarget() {
-        int x = Globals.RANDOM.nextInt(Globals.RC.getMapWidth());
-        int y = Globals.RANDOM.nextInt(Globals.RC.getMapHeight());
+        int x = Globals.FASTMATH.nextIntBounded(Globals.RC.getMapWidth());
+        int y = Globals.FASTMATH.nextIntBounded(Globals.RC.getMapHeight());
         return new MapLocation(x, y);
     }
 

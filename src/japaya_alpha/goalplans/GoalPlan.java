@@ -1,6 +1,7 @@
 package japaya_alpha.goalplans;
 
 import battlecode.common.*;
+
 /**
  * Holds a list of macros to be executed by the agent.
  * Handles merging logic with priority and cost/risk constraints.
@@ -14,6 +15,14 @@ public class GoalPlan {
      */
     public GoalPlan() {
         this.macros = new Macro[10]; // Initial capacity
+        this.count = 0;
+    }
+
+    /**
+     * Initializes an empty goal plan.
+     */
+    public GoalPlan(int count) {
+        this.macros = new Macro[count]; // Initial capacity
         this.count = 0;
     }
 
@@ -45,8 +54,9 @@ public class GoalPlan {
     /**
      * runImpl
      */
-    public void runImpl() throws GameActionException{
-        if(count == 0) return;
+    public void runImpl() throws GameActionException {
+        if (count == 0)
+            return;
         macros[0].runImpl();
     }
 
@@ -75,11 +85,11 @@ public class GoalPlan {
     /**
      * Appends another plan into this one.
      * 
-     * @param other      The secondary plan to merge.
+     * @param other The secondary plan to merge.
      */
     public void append(GoalPlan other) {
         for (Macro secondary : other.macros) {
-            this.addMacro(secondary);    
+            this.addMacro(secondary);
         }
     }
 
@@ -160,6 +170,13 @@ public class GoalPlan {
 
     @Override
     public String toString() {
-        return "GoalPlan{macros=" + macros + '}';
+        StringBuilder sb = new StringBuilder("GoalPlan{[");
+        for (int i = 0; i < macros.length; i++) {
+            sb.append(macros[i]);
+            if (i < macros.length - 1)
+                sb.append(", ");
+        }
+        sb.append("]}");
+        return sb.toString();
     }
 }

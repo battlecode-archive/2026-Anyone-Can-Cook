@@ -1,5 +1,8 @@
 package japaya_alpha.goalplans;
 
+
+import battlecode.common.*;
+
 import japaya_alpha.impl.Globals;
 /**
  * A goal that has multiple subgoals representing different paths.
@@ -20,9 +23,9 @@ public abstract class PlanningBranchingGoal extends PlanningGoal {
 
 
     @Override
-    public boolean isDone() {
+    public boolean isDoneImpl() {
         int favoredIndex = getFavoredIndex();
-        return subgoals[favoredIndex].isDone();
+        return subgoals[favoredIndex].isDoneImpl();
     }
 
     @Override
@@ -37,13 +40,21 @@ public abstract class PlanningBranchingGoal extends PlanningGoal {
     public void evaluate() {
 
         int favoredIndex = getFavoredIndex();
-        GoalPlan primaryPlan = subgoals[favoredIndex].goalPlan;
 
         double confidence = Globals.confidence;
         double multiplier = 1.0 - confidence;
 
         Cost currentCostBudget = applyMultiplier(maxCostBudget, multiplier);
         Cost currentRiskBudget = applyMultiplier(maxRiskBudget, multiplier);
+
+        for (int i = 0; i < subgoals.length; i++) {
+            int bytecodeBefore = Clock.getBytecodeNum();
+            subgoals[i].evaluate();
+            //System.out.println("[Branching] Bytecode spent evaluating "+subgoals[i].toString()+": "+(Clock.getBytecodeNum()-bytecodeBefore));
+            //System.out.println("[Sequential] "+subgoals[i].toString()+" plan: "+subgoals[i].goalPlan.toString());
+        }
+        
+        GoalPlan primaryPlan = subgoals[favoredIndex].goalPlan;
 
         for (int i = 0; i < subgoals.length; i++) {
             if (i == favoredIndex)
