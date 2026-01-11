@@ -67,7 +67,7 @@ public class Comms {
     // Caches comms values to save reads / writes
     public static FastIntIntMap cache = new FastIntIntMap();
 
-    public static int KING_LOC_INDEX;
+    public static int KING_LOC_INDEX = -1;
     public static int KING_HEARTBEAT_MASK;
 
     public static int previousState;
@@ -115,8 +115,6 @@ public class Comms {
         }
 
         if (KING_LOC_INDEX < 0) {
-            // FIXME: This could happen if we overflow on bytecode,
-            // there are workarounds I will add in later
             new Crash("King ended up with invalid index").run();
         }
 
@@ -141,6 +139,7 @@ public class Comms {
         for (int index = Indices.KING_LOC_RANGE_END; --index >= Indices.KING_LOC_RANGE_BEGIN; mask >>= 1) {
             if ((mask & differences) == 0 && read(index) != 0) {
                 write(index, 0);
+                newState &= ~(mask >> 5);
             }
         }
 
@@ -155,6 +154,10 @@ public class Comms {
     public static FastSpatialStorage getKingLocations() throws GameActionException {
         FastSpatialStorage kings = new FastSpatialStorage(5);
         for (int index = Indices.KING_LOC_RANGE_END; --index >= Indices.KING_LOC_RANGE_BEGIN;) {
+            if (index == KING_LOC_INDEX) {
+                kings.add(Globals.RC.getLocation());
+                continue;
+            }
             MapLocation loc = Translator.decodeLoc(read(index));
             if (loc != null) {
                 kings.add(loc);
