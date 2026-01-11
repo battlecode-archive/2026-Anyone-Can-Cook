@@ -141,15 +141,25 @@ public final class Globals {
     private static FastIntIntMap enemyRatKingUpdates = new FastIntIntMap();
     private static FastIntIntMap enemyRatKingHp = new FastIntIntMap();
 
-    private static void updateEnemyRatKings() {
+    private static void updateEnemyRatKingsAndCats() {
         if (enemyRatKings.isEmpty()) {
             RobotInfo[] nearbyRobots = getNearbyRobots();
             for (int i = nearbyRobots.length; --i >= 0;) {
                 RobotInfo info = nearbyRobots[i];
-                if (info != null && info.getType().equals(UnitType.RAT_KING)
+                if (info == null) {
+                    continue;
+                }
+
+                int id = info.getID() & 0b111111;
+                MapLocation loc = info.getLocation();
+                if (info.getType().equals(UnitType.CAT)) {
+                    catHp.put(id, info.getHealth());
+                    catUpdates.put(id, RC.getRoundNum());
+                    catLocs.put(id, loc);
+                } else if (info.getType().equals(UnitType.RAT_KING)
                         && RC.getTeam().opponent().equals(info.getTeam())) {
-                    int id = info.getID();
-                    MapLocation loc = info.getLocation();
+                    // Store enemy kings only using the end of their ID.
+                    // TODO: Maybe reconsider this, it is because of stacking squeaks
                     enemyRatKingHp.put(id, info.getHealth());
                     enemyRatKingUpdates.put(id, RC.getRoundNum());
                     enemyRatKingLocs.put(id, loc);
@@ -158,6 +168,10 @@ public final class Globals {
             for (FastIntLocMap.Iterator itr = enemyRatKingLocs.getIterator(); itr.isValid(); itr.increment()) {
                 enemyRatKings.add(itr.getValue());
             }
+            for (FastIntLocMap.Iterator itr = catLocs.getIterator(); itr.isValid(); itr.increment()) {
+                cats.add(itr.getValue());
+            }
+
         }
     }
 
@@ -166,60 +180,45 @@ public final class Globals {
     }
 
     public static FastSpatialStorage getEnemyRatKings() {
-        updateEnemyRatKings();
+        updateEnemyRatKingsAndCats();
         return enemyRatKings;
     }
 
     public static int getEnemyKingHp(int id) {
-        updateEnemyRatKings();
-        return enemyRatKingHp.get(id);
+        updateEnemyRatKingsAndCats();
+        return enemyRatKingHp.get(id & 0b111111);
     }
 
     public static int getEnemyKingLastUpdate(int id) {
-        updateEnemyRatKings();
-        return enemyRatKingUpdates.get(id);
+        updateEnemyRatKingsAndCats();
+        return enemyRatKingUpdates.get(id & 0b111111);
     }
 
+    // NOTE: This ID is the low bits of the ID
     public static int getEnemyKingID(MapLocation loc) {
-        updateEnemyRatKings();
+        updateEnemyRatKingsAndCats();
         return enemyRatKingLocs.getInverse(loc);
     }
 
-    private static FastSpatialStorage cats = new FastSpatialStorage();
-    private static FastIntLocMap catLocs = new FastIntLocMap();
-
-    private static void updateCats() {
-        if (cats.isEmpty()) {
-            RobotInfo[] nearbyRobots = getNearbyRobots();
-            for (int i = nearbyRobots.length; --i >= 0;) {
-                RobotInfo info = nearbyRobots[i];
-                if (info != null && info.getType().equals(UnitType.CAT)) {
-                    int id = info.getID();
-                    MapLocation loc = info.getLocation();
-                    Debugger.appendDebugString("saw cat "+id+": at "+loc);
-                    catLocs.put(id, loc);
-                }
-            }
-            
-            for (FastIntLocMap.Iterator itr = catLocs.getIterator(); itr.isValid(); itr.increment()) {
-                Debugger.appendDebugString("Adding cat to FastSpatialStorage "+itr.getValue());
-                cats.add(itr.getValue());
-            }
-        }
+    public static void addEnemyKingFromSqueak(int id, MapLocation loc, int squeakRound) {
+        // This is called at the beginning of the turn before we get the enemyRatKings
+        enemyRatKingLocs.put(id, loc);
+        enemyRatKingUpdates.put(id, squeakRound);
     }
+
+    // NOTE: No official max number of cats
+    private static FastSpatialStorage cats = new FastSpatialStorage(100);
+    private static FastIntLocMap catLocs = new FastIntLocMap();
+    private static FastIntIntMap catUpdates = new FastIntIntMap();
+    private static FastIntIntMap catHp = new FastIntIntMap();
 
     public static void resetCats() {
         cats.clear();
     }
 
     public static FastSpatialStorage getCats() {
-        updateCats();
+        updateEnemyRatKingsAndCats();
         return cats;
-    }
-
-    public static int getCatID(MapLocation loc) {
-        updateCats();
-        return catLocs.getInverse(loc);
     }
 
     public static boolean canSeeMe(RobotInfo robot) {
@@ -253,6 +252,27 @@ public final class Globals {
             isValidAngle = halfAngle - adjustment <= theta / 2;
         }
         return isValidDistance && isValidAngle;
+    }
+
+    public static int getCatHp(int id) {
+        updateEnemyRatKingsAndCats();
+        return catHp.get(id & 0b111111);
+    }
+
+    public static int getCatLastUpdate(int id) {
+        updateEnemyRatKingsAndCats();
+        return catUpdates.get(id & 0b111111);
+    }
+
+    // NOTE: This ID is the low bits of the ID
+    public static int getCatID(MapLocation loc) {
+        updateEnemyRatKingsAndCats();
+        return catLocs.getInverse(loc);
+    }
+
+    public static void addCatFromSqueak(int id, MapLocation loc, int squeakRound) {
+        catLocs.put(id, loc);
+        catUpdates.put(id, squeakRound);
     }
 
     public static void init(RobotController rc) throws GameActionException {

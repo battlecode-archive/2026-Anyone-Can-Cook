@@ -14,22 +14,114 @@ The global shared array this year has 64 values from 0-1023, so 10 bits per valu
 public class Comms {
 
     // We have 4 bits for squeak types
-    private static final int SQUEAK_TYPE_BITLENGTH = 4;
+    private static final int SQUEAK_TYPE_BITLENGTH = 3;
+    private static final int SQUEAK_TYPE_BITMSAK = (1 << SQUEAK_TYPE_BITLENGTH) - 1;
 
+    // Lowest bits of every squeak are reserved for the squeak type
     public static class SqueakID {
+        // Empty squeak is a squeak for the purpose of squeaking with no data
         private static final int EMPTY_SQUEAK = 0;
-        private static final int CAT_LOCATION = 1;
-        private static final int ENEMY_KING_LOCATION = 2;
+
+        // Location messages have the following:
+        // 0-2: Message type
+        // 3-9: Offset from robot
+        // 10-15: Low bits of ID
+        private static final int CAT = 1;
+        private static final int ENEMY_KING = 2;
+    }
+
+    private abstract class SqueakValue {
+        abstract int constructMessage();
+    }
+
+    private abstract class RobotSqueakValue extends SqueakValue {
+        private RobotInfo robot;
+
+        abstract int getSqueakID();
+
+        protected RobotSqueakValue(RobotInfo robot) {
+            this.robot = robot;
+        }
+
+        static int decodeID(Message message) {
+            return message.getBytes() >> (SQUEAK_TYPE_BITLENGTH + 7);
+        }
+
+        static MapLocation decodeLoc(Message message) {
+            int encoding = (message.getBytes() >> SQUEAK_TYPE_BITLENGTH) & 0b1111111;
+            MapLocation loc = new MapLocation(encoding / 9, encoding % 9);
+            MapLocation senderLoc = message.getSource();
+            loc.translate(senderLoc.x - 5, senderLoc.y - 5);
+            return loc;
+        }
+
+        final int constructMessage() {
+            MapLocation myLoc = Globals.RC.getLocation();
+            MapLocation kingLoc = robot.getLocation();
+
+            int squeakId = getSqueakID(); // 3 bits
+            int offsetEncoding = (kingLoc.x - myLoc.x + 5) * 9 + (kingLoc.y - myLoc.y + 5); // 7 bits
+            int lowIDbits = robot.getID() & 0b111111; // 6 bits
+
+            return squeakId | (offsetEncoding << SQUEAK_TYPE_BITLENGTH) | (lowIDbits << (SQUEAK_TYPE_BITLENGTH + 7));
+        }
+    }
+
+    private final class KingSqueakValue extends RobotSqueakValue {
+        KingSqueakValue(RobotInfo king) {
+            super(king);
+        }
+
+        final int getSqueakID() {
+            return SqueakID.ENEMY_KING;
+        }
+    }
+
+    private final class CatSqueakValue extends RobotSqueakValue {
+        CatSqueakValue(RobotInfo cat) {
+            super(cat);
+        }
+
+        final int getSqueakID() {
+            return SqueakID.CAT;
+        }
     }
 
     private static final int SQUEEK_VALUE_BITLENGTH = 16;
 
+    // TODO: Read messages from the current round as well
+    //
+    // For simplicity, just reading from the last round
+    public static void readSqueaks() {
+        Message[] msgs = Globals.RC.readSqueaks(Globals.RC.getRoundNum() - 1);
+        for (int i = msgs.length; --i >= 0;) {
+            Message msg = msgs[i];
+            int bytes = msg.getBytes();
+            switch (bytes & SQUEAK_TYPE_BITMSAK) {
+                case SqueakID.EMPTY_SQUEAK:
+                    continue;
+                case SqueakID.CAT:
+                    int catID = RobotSqueakValue.decodeID(msg);
+                    MapLocation catLoc = RobotSqueakValue.decodeLoc(msg);
+                    Globals.addCatFromSqueak(catID, catLoc, msg.getRound());
+                    break;
+                case SqueakID.ENEMY_KING:
+                    int kingID = RobotSqueakValue.decodeID(msg);
+                    MapLocation kingLoc = RobotSqueakValue.decodeLoc(msg);
+                    Globals.addEnemyKingFromSqueak(kingID, kingLoc, msg.getRound());
+                    break;
+                default:
+                    Debugger.error("Received unknown squeak type: " + (bytes & SQUEAK_TYPE_BITMSAK));
+            }
+        }
+    }
+
     private class Squeak {
-        int value;
+        SqueakValue value;
         int priority;
         int expirationRound;
 
-        Squeak(int value, int priority, int expiration) {
+        Squeak(SqueakValue value, int priority, int expiration) {
             this.value = value;
             this.priority = priority;
             this.expirationRound = Globals.RC.getRoundNum() + expiration;
@@ -41,17 +133,15 @@ public class Comms {
             (s0, s1) -> Integer.compare(s0.priority, s1.priority));
     private static boolean forceSqueak = false;
 
-    public void squeakEnemyKingLocation(MapLocation loc, int priority, int expiration) {
-        int value = (Translator.encodeLoc(loc, 0) << SQUEAK_TYPE_BITLENGTH) + SqueakID.ENEMY_KING_LOCATION;
-        squeakQueue.add(new Squeak(value, priority, expiration));
+    public void squeakEnemyKing(RobotInfo king, int priority, int expiration) {
+        squeakQueue.add(new Squeak(new KingSqueakValue(king), priority, expiration));
     }
 
-    public void squeakCatLocation(MapLocation loc, int priority, int expiration) {
-        int value = (Translator.encodeLoc(loc, 0) << SQUEAK_TYPE_BITLENGTH) + SqueakID.CAT_LOCATION;
-        squeakQueue.add(new Squeak(value, priority, expiration));
+    public void squeakCat(RobotInfo cat, int priority, int expiration) {
+        squeakQueue.add(new Squeak(new CatSqueakValue(cat), priority, expiration));
     }
 
-    public void forceSqueak() {
+    public void squeak() {
         forceSqueak = true;
     }
 
@@ -182,11 +272,12 @@ public class Comms {
             squeak2 = squeakQueue.poll();
         }
         // Merge it into squeak 1
+        int msg = squeak.value.constructMessage();
         if (squeak2 != null) {
-            squeak.value |= squeak2.value << SQUEEK_VALUE_BITLENGTH;
+            msg |= squeak2.value.constructMessage() << SQUEEK_VALUE_BITLENGTH;
         }
         // Actually do the squeak
-        Globals.RC.squeak(squeak.value);
+        Globals.RC.squeak(msg);
     }
 
     public static void registerKing() throws GameActionException {
