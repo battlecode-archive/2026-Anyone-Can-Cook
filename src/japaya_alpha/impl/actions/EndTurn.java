@@ -17,6 +17,9 @@ public final class EndTurn extends Action {
     protected boolean runImpl() throws GameActionException {
         if (expectedRound != Globals.RC.getRoundNum()) {
             Debugger.error("Bytecode Overflow");
+        } else if (Clock.getBytecodesLeft() < 5000) {
+            Debugger.warn("Close to bytecode limit: " + Clock.getBytecodeNum() + "/"
+                    + (Clock.getBytecodeNum() + Clock.getBytecodesLeft()));
         }
         if (Globals.RC.getType() == UnitType.RAT_KING) {
             Comms.flushCache();
