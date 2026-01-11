@@ -22,9 +22,8 @@ public final class BringCheeseToKing extends ComplexGoal {
         MapLocation closest = Globals.getKingLocations().getClosest(Globals.RC.getLocation());
 
         // If the closest king is far enough away, just become a king instead
-        //
-        // TODO: Be smarter than this
-        if (!Globals.RC.getLocation().isWithinDistanceSquared(closest, 45) && new BecomeRatKing().run()) {
+        if (!Globals.RC.getLocation().isWithinDistanceSquared(closest, 45)) {
+            setSubgoalIfDifferentType(new BecomeKingAtMine());
             return;
         }
 

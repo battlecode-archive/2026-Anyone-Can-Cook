@@ -22,9 +22,6 @@ public final class GetCheese extends ComplexGoal {
     protected void runImpl() throws GameActionException {
         // Constructor has us exploring by default
 
-        // TODO: There is a bug somewhere between GetCheese, Pathfinding, and BugNav
-        // that causes the bot to get stuck at some dirt on DefaultMedium
-
         // If we see some cheese, grab it
         if (!Globals.getNearbyCheese().isEmpty()) {
             setSubgoalIfDifferentType(new CollectNearbyCheese());
@@ -32,8 +29,15 @@ public final class GetCheese extends ComplexGoal {
         }
 
         // If we chose a mine, and aren't there yet, keep going there
-        if (lastMine != null && !pathfindToLastMine.isDone()) {
+        if (lastMine != null && !Globals.RC.getLocation().isWithinDistanceSquared(lastMine, 5)) {
             setSubgoal(pathfindToLastMine);
+            return;
+        }
+
+        // If we don't see a king at the mine and we are below king limit, hang out
+        MapLocation closestKing = Globals.getKingLocations().getClosest(Globals.RC.getLocation());
+        if (!Globals.RC.getLocation().isWithinDistanceSquared(closestKing, 45)) {
+            setSubgoalIfDifferentType(new BecomeKingAtMine());
             return;
         }
 
