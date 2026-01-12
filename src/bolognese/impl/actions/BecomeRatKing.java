@@ -1,0 +1,26 @@
+package bolognese.impl.actions;
+
+import battlecode.common.*;
+
+import bolognese.goals.*;
+import bolognese.impl.*;
+import bolognese.util.Debugger;
+
+public final class BecomeRatKing extends Action {
+    public boolean canRun() {
+        return Globals.RC.canBecomeRatKing();
+    }
+
+    public boolean runUnchecked() throws GameActionException {
+        Globals.RC.becomeRatKing();
+        Debugger.info("Became a rat king");
+        Globals.initRatKing();
+        // Vision radius increases when we become a rat king
+        Globals.resetNearbyMapInfos();
+        Globals.resetNearbyRobots();
+        Globals.resetEnemyRatKings();
+
+        Globals.updateCheeseMineLocations();
+        return true;
+    }
+}
