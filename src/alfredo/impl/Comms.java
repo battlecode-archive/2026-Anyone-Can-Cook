@@ -1,0 +1,346 @@
+package alfredo.impl;
+
+import java.util.PriorityQueue;
+
+import battlecode.common.*;
+import alfredo.impl.actions.Crash;
+import alfredo.util.*;
+
+/*
+
+The global shared array this year has 64 values from 0-1023, so 10 bits per value
+
+*/
+public class Comms {
+
+    // We have 4 bits for squeak types
+    private static final int SQUEAK_TYPE_BITLENGTH = 3;
+    private static final int SQUEAK_TYPE_BITMSAK = (1 << SQUEAK_TYPE_BITLENGTH) - 1;
+
+    // Lowest bits of every squeak are reserved for the squeak type
+    public static class SqueakID {
+        // Empty squeak is a squeak for the purpose of squeaking with no data
+        private static final int EMPTY_SQUEAK = 0;
+
+        // Location messages have the following:
+        // 0-2: Message type
+        // 3-9: Offset from robot
+        // 10-15: Low bits of ID
+        private static final int CAT = 1;
+        private static final int ENEMY_KING = 2;
+    }
+
+    private abstract class SqueakValue {
+        abstract int constructMessage();
+    }
+
+    private abstract class RobotSqueakValue extends SqueakValue {
+        private RobotInfo robot;
+
+        abstract int getSqueakID();
+
+        protected RobotSqueakValue(RobotInfo robot) {
+            this.robot = robot;
+        }
+
+        static int decodeID(Message message) {
+            return message.getBytes() >> (SQUEAK_TYPE_BITLENGTH + 7);
+        }
+
+        static MapLocation decodeLoc(Message message) {
+            int encoding = (message.getBytes() >> SQUEAK_TYPE_BITLENGTH) & 0b1111111;
+            MapLocation loc = new MapLocation(encoding / 9, encoding % 9);
+            MapLocation senderLoc = message.getSource();
+            loc.translate(senderLoc.x - 5, senderLoc.y - 5);
+            return loc;
+        }
+
+        final int constructMessage() {
+            MapLocation myLoc = Globals.RC.getLocation();
+            MapLocation kingLoc = robot.getLocation();
+
+            int squeakId = getSqueakID(); // 3 bits
+            int offsetEncoding = (kingLoc.x - myLoc.x + 5) * 9 + (kingLoc.y - myLoc.y + 5); // 7 bits
+            int lowIDbits = robot.getID() & 0b111111; // 6 bits
+
+            return squeakId | (offsetEncoding << SQUEAK_TYPE_BITLENGTH) | (lowIDbits << (SQUEAK_TYPE_BITLENGTH + 7));
+        }
+    }
+
+    private final class KingSqueakValue extends RobotSqueakValue {
+        KingSqueakValue(RobotInfo king) {
+            super(king);
+        }
+
+        final int getSqueakID() {
+            return SqueakID.ENEMY_KING;
+        }
+    }
+
+    private final class CatSqueakValue extends RobotSqueakValue {
+        CatSqueakValue(RobotInfo cat) {
+            super(cat);
+        }
+
+        final int getSqueakID() {
+            return SqueakID.CAT;
+        }
+    }
+
+    private static final int SQUEEK_VALUE_BITLENGTH = 16;
+
+    // TODO: Read messages from the current round as well
+    //
+    // For simplicity, just reading from the last round
+    public static void readSqueaks() {
+        Message[] msgs = Globals.RC.readSqueaks(Globals.RC.getRoundNum() - 1);
+        for (int i = msgs.length; --i >= 0;) {
+            Message msg = msgs[i];
+            int bytes = msg.getBytes();
+            switch (bytes & SQUEAK_TYPE_BITMSAK) {
+                case SqueakID.EMPTY_SQUEAK:
+                    continue;
+                case SqueakID.CAT:
+                    int catID = RobotSqueakValue.decodeID(msg);
+                    MapLocation catLoc = RobotSqueakValue.decodeLoc(msg);
+                    Globals.addCatFromSqueak(catID, catLoc, msg.getRound());
+                    break;
+                case SqueakID.ENEMY_KING:
+                    int kingID = RobotSqueakValue.decodeID(msg);
+                    MapLocation kingLoc = RobotSqueakValue.decodeLoc(msg);
+                    Globals.addEnemyKingFromSqueak(kingID, kingLoc, msg.getRound());
+                    break;
+                default:
+                    Debugger.error("Received unknown squeak type: " + (bytes & SQUEAK_TYPE_BITMSAK));
+            }
+        }
+    }
+
+    private class Squeak {
+        SqueakValue value;
+        int priority;
+        int expirationRound;
+
+        Squeak(SqueakValue value, int priority, int expiration) {
+            this.value = value;
+            this.priority = priority;
+            this.expirationRound = Globals.RC.getRoundNum() + expiration;
+        }
+    }
+
+    private static final int SQUEEK_QUEUE_INITIAL_CAPACITY = 16; // this is probably overkill
+    private static final PriorityQueue<Squeak> squeakQueue = new PriorityQueue<>(SQUEEK_QUEUE_INITIAL_CAPACITY,
+            (s0, s1) -> Integer.compare(s0.priority, s1.priority));
+    private static boolean forceSqueak = false;
+
+    public void squeakEnemyKing(RobotInfo king, int priority, int expiration) {
+        squeakQueue.add(new Squeak(new KingSqueakValue(king), priority, expiration));
+    }
+
+    public void squeakCat(RobotInfo cat, int priority, int expiration) {
+        squeakQueue.add(new Squeak(new CatSqueakValue(cat), priority, expiration));
+    }
+
+    public void squeak() {
+        forceSqueak = true;
+    }
+
+    /*
+     * The map size is 30x30 - 60x60, for 10 bit coordinates means 2x2 resolution,
+     * definitely
+     * sufficient.
+     * 
+     * We add 1 so that any 0 indices are known to be empty
+     * 
+     * Conversions:
+     * (x, y) => i { ((x >>> 1) << 5) | (y >>> 1) }
+     * 
+     * i => (x, y) { (i >> 4, (i & 0b11111) << 1}
+     */
+    private static final int X_COORDINATE_BITLENGTH = (int) Math
+            .ceil(Math.log(GameConstants.MAP_MAX_WIDTH) / Math.log(2));
+    private static final int Y_COORDINATE_BITLENGTH = (int) Math
+            .ceil(Math.log(GameConstants.MAP_MAX_HEIGHT) / Math.log(2));
+
+    private static final int X_COORDINATE_BITMASK = (1 << X_COORDINATE_BITLENGTH) - 1;
+    private static final int Y_COORDINATE_BITMASK = (1 << Y_COORDINATE_BITLENGTH) - 1;
+
+    private static class Translator {
+        static int encodeLoc(MapLocation loc, int compression) {
+            return (((loc.x >> compression) << (Y_COORDINATE_BITLENGTH - compression)) | (loc.y >> compression)) + 1;
+        }
+
+        static MapLocation decodeLoc(int i, int compression) {
+            if (i == 0) {
+                return null;
+            }
+            --i;
+            return new MapLocation((i >> (Y_COORDINATE_BITLENGTH - compression)) << compression,
+                    (i & (Y_COORDINATE_BITMASK >> compression)) << compression);
+        }
+    }
+
+    private static final int COMM_ARRAY_BITLENGTH = (int) Math
+            .ceil(Math.log(GameConstants.COMM_ARRAY_MAX_VALUE) / Math.log(2));
+
+    private static final int COMM_ARRAY_LOC_COMPRESSION = Math.ceilDiv(X_COORDINATE_BITLENGTH + Y_COORDINATE_BITLENGTH
+            - COMM_ARRAY_BITLENGTH, 2);
+
+    private static class Indices {
+        // Rat king locations will be stored in this range
+        static final int KING_LOC_RANGE_BEGIN = 0;
+        static final int KING_LOC_RANGE_END = KING_LOC_RANGE_BEGIN + GameConstants.MAX_NUMBER_OF_RAT_KINGS;
+
+        /*
+         * Each king gets 2 bits:
+         * - I'm alive
+         * - Heartbeat
+         *
+         * When a king spawns in, it ticks one of the alive bits. This corresponds to an
+         * index to store its location in the array. This way, each king gets a "lock"
+         * on their index.
+         *
+         * Every round, the king is responsible for flipping its heartbeat bit. This is
+         * how other kings know that it is alive. If another king notices a heartbeat
+         * doesn't get flipped, it clears those bits.
+         *
+         * NOTE: Bytecode overflows may cause issues with this system, maybe in the
+         * future we add counters for saying "If 3 turns go by, then assume dead"
+         *
+         * Top 5 bits are for heartbeat, bottom 5 bits are for claiming. LSB gets king
+         * slot 0, MSB gets king slot 5.
+         */
+        static final int RAT_KING_STATES = KING_LOC_RANGE_END;
+    }
+
+    // Caches comms values to save reads / writes
+    public static FastIntIntMap cache = new FastIntIntMap();
+
+    public static int KING_LOC_INDEX = -1;
+    public static int KING_HEARTBEAT_MASK;
+
+    public static int previousState;
+
+    private static void write(int index, int val) throws GameActionException {
+        if (Globals.RC.getType().equals(UnitType.BABY_RAT)) {
+            new Crash("Baby rats cannot write to shared array (and therefore comms cache)").run();
+        }
+        cache.put(index, val);
+    }
+
+    private static int read(int index) throws GameActionException {
+        int val = cache.get(index);
+        if (val == -1) {
+            val = Globals.RC.readSharedArray(index);
+            cache.put(index, val);
+        }
+        return val;
+    }
+
+    public static void flushCache() throws GameActionException {
+        if (Globals.RC.getType() == UnitType.RAT_KING) {
+            String pair;
+            previousState = read(Indices.RAT_KING_STATES);
+            while ((pair = cache.pop()) != null) {
+                int sep = pair.indexOf("|");
+                int index = Integer.parseInt(pair.substring(0, sep));
+                int value = Integer.parseInt(pair.substring(sep + 1));
+                Globals.RC.writeSharedArray(index, value);
+            }
+        } else {
+            cache.reset();
+        }
+        // Reset force squeak
+        boolean wasForceSet = forceSqueak;
+        forceSqueak = false;
+
+        Squeak squeak = squeakQueue.poll();
+        // Poll squeaks until we get one that isn't expired
+        while (squeak != null && squeak.expirationRound < Globals.RC.getRoundNum()) {
+            squeak = squeakQueue.poll();
+        }
+        // If we didn't get one, check if we are supposed to squeak anyways
+        if (squeak == null) {
+            if (wasForceSet) {
+                Globals.RC.squeak(SqueakID.EMPTY_SQUEAK);
+            }
+            return;
+        }
+        // Check if we can pack a second squeak into our message
+        Squeak squeak2 = squeakQueue.poll();
+        while (squeak2 != null && squeak.expirationRound < Globals.RC.getRoundNum()) {
+            squeak2 = squeakQueue.poll();
+        }
+        // Merge it into squeak 1
+        int msg = squeak.value.constructMessage();
+        if (squeak2 != null) {
+            msg |= squeak2.value.constructMessage() << SQUEEK_VALUE_BITLENGTH;
+        }
+        // Actually do the squeak
+        Globals.RC.squeak(msg);
+    }
+
+    public static void registerKing() throws GameActionException {
+        int states = read(Indices.RAT_KING_STATES);
+
+        // Claim an empty index
+        int mask = 0b10000;
+        for (KING_LOC_INDEX = Indices.KING_LOC_RANGE_END; --KING_LOC_INDEX >= Indices.KING_LOC_RANGE_BEGIN; mask >>= 1) {
+            if ((mask & states) == 0) {
+                break;
+            }
+        }
+
+        if (KING_LOC_INDEX < 0) {
+            new Crash("King ended up with invalid index").run();
+        }
+
+        // Set a heartbeat index
+        KING_HEARTBEAT_MASK = (mask << 5);
+
+        states |= mask; // Set the index to be claimed
+        states ^= KING_HEARTBEAT_MASK; // Flip our heartbeat index
+        write(Indices.RAT_KING_STATES, states);
+
+        // Write our location to our index
+        updateKingLocation();
+    }
+
+    public static void heartbeat() throws GameActionException {
+        // Get the differences in the heartbeats, accounting for this turn as well
+        int newState = read(Indices.RAT_KING_STATES) ^ KING_HEARTBEAT_MASK;
+        int differences = newState ^ previousState;
+
+        // Where there are none, reset the corresponding index (that king is dead)
+        int mask = 0b1000000000;
+        for (int index = Indices.KING_LOC_RANGE_END; --index >= Indices.KING_LOC_RANGE_BEGIN; mask >>= 1) {
+            if ((mask & differences) == 0 && read(index) != 0) {
+                write(index, 0);
+                newState &= ~(mask >> 5);
+            }
+        }
+
+        // Write the new state to the array
+        write(Indices.RAT_KING_STATES, newState);
+    }
+
+    public static void updateKingLocation() throws GameActionException {
+        write(KING_LOC_INDEX, Translator.encodeLoc(Globals.RC.getLocation(), COMM_ARRAY_LOC_COMPRESSION));
+    }
+
+    public static FastSpatialStorage getKingLocations() throws GameActionException {
+        FastSpatialStorage kings = new FastSpatialStorage(GameConstants.MAX_NUMBER_OF_RAT_KINGS);
+        for (int index = Indices.KING_LOC_RANGE_END; --index >= Indices.KING_LOC_RANGE_BEGIN;) {
+            if (index == KING_LOC_INDEX) {
+                kings.add(Globals.RC.getLocation());
+                continue;
+            }
+            MapLocation loc = Translator.decodeLoc(read(index), COMM_ARRAY_LOC_COMPRESSION);
+            if (loc != null) {
+                kings.add(loc);
+            }
+        }
+        return kings;
+    }
+
+}

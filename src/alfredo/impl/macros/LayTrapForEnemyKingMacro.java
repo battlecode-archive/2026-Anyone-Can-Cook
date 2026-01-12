@@ -1,0 +1,38 @@
+package alfredo.impl.macros;
+
+import battlecode.common.*;
+import alfredo.goalplans.Macro;
+
+public class LayTrapForEnemyKingMacro extends Macro {
+
+    public LayTrapForEnemyKingMacro(){
+        super("movement", "action");
+        // Attacking requires movement and action cooldown
+    }
+
+    @Override
+    public void runImpl() throws GameActionException {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'runImpl'");
+    }
+
+    @Override
+    public void updateCost() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'updateCost'");
+    }
+
+    @Override
+    public void updateRisk() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'updateRisk'");
+    }
+
+    @Override
+    public String toString() {
+        return "{" + "Trap " + 
+                " cost" + cost.values[0] + ", " + cost.values[1] +
+                ", risk" + risk.values[0] + "," + risk.values[1] +
+                '}';
+    }
+}
