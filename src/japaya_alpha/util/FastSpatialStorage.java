@@ -30,9 +30,9 @@ public class FastSpatialStorage extends FastIterableLocSet {
 
     private StringBuilder getSortedString(MapLocation l) {
         // We check l for null before calling this
-        if (l.equals(cachedLoc) && cachedVersion == version) {
-            return cachedSorted;
-        }
+        //if (l.equals(cachedLoc) && cachedVersion == version) {
+        //    return cachedSorted;
+        //}
 
         MapLocation[] locs = getIterable();
 
@@ -126,7 +126,7 @@ public class FastSpatialStorage extends FastIterableLocSet {
         }
         if (l == null) {
             Debugger.warn("Received null location");
-            return true;
+            return false;
         }
         return true;
     }

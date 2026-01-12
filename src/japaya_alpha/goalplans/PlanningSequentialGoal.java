@@ -1,6 +1,7 @@
 package japaya_alpha.goalplans;
 
 import battlecode.common.*;
+import japaya_alpha.util.Debugger;
 
 /**
  * A goal that executes its subgoals in a strict total-order sequence.
@@ -36,9 +37,9 @@ public abstract class PlanningSequentialGoal extends PlanningGoal {
     public void evaluate() {
         GoalPlan plan = null;
         for (int i = 0; i < subgoals.length; i++) {
-            int bytecodeBefore = Clock.getBytecodeNum();
+            //int bytecodeBefore = Clock.getBytecodeNum();
             subgoals[i].evaluate();
-            //System.out.println("[Sequential] Bytecode spent evaluating "+subgoals[i].toString()+": "+(Clock.getBytecodeNum()-bytecodeBefore));
+            //Debugger.appendDebugString("[Sequential] Bytecode spent evaluating "+subgoals[i].toString()+": "+(Clock.getBytecodeNum()-bytecodeBefore));
             //System.out.println("[Sequential] "+subgoals[i].toString()+" plan: "+subgoals[i].goalPlan.toString());
             if (!subgoals[i].isDoneImpl()) {
                 GoalPlan subgoalPlan = subgoals[i].goalPlan;
