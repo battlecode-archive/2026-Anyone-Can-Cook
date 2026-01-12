@@ -9,9 +9,13 @@ import japaya_alpha.impl.*;
 public final class PlayBabyRat extends ComplexGoal {
 
     public PlayBabyRat() {
-        //setSubgoal(new FetchCheese());
-        //setSubgoal(new RushKing());
-        setSubgoal(new FetchCat());
+        // setSubgoal(new FetchCheese());
+        //
+        if (Globals.RC.getRoundNum() < 5) {
+            setSubgoal(new FetchCat());
+        } else {
+            setSubgoal(new RushKing());
+        }
     }
 
     // We are only done if our type changes
@@ -21,8 +25,8 @@ public final class PlayBabyRat extends ComplexGoal {
 
     // Simple end turn stub implementation
     protected void runImpl() throws GameActionException {
-        //if (getSubgoal().isDone()) {
-            //setSubgoal(new FetchCheese());
-        //}
+        // if (getSubgoal().isDone()) {
+        // setSubgoal(new FetchCheese());
+        // }
     }
 }

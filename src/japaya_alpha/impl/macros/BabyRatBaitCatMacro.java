@@ -6,6 +6,7 @@ import japaya_alpha.goalplans.Macro;
 import japaya_alpha.impl.Globals;
 import japaya_alpha.util.Debugger;
 import japaya_alpha.util.FastMath;
+import japaya_alpha.util.SymmetryManager;
 
 public class BabyRatBaitCatMacro extends Macro {
 
@@ -33,11 +34,13 @@ public class BabyRatBaitCatMacro extends Macro {
 
     @Override
     public void runImpl() throws GameActionException {
-        Debugger.appendDebugString("runImpl runs");
         MapLocation myLoc = Globals.RC.getLocation();
         if (Globals.getEnemyRatKings().isEmpty()) {
             // set destination to explore location
-            if (!destinationIsExplore || Globals.RC.canSenseLocation(destination)) {
+            SymmetryManager.getBestExpectedTarget();
+            if(SymmetryManager.bestTarget!=null){
+                destination = SymmetryManager.bestTarget;
+            }else if (!destinationIsExplore || Globals.RC.canSenseLocation(destination)) {
                 destination = getNewExploreLoc();
             }
             destinationIsExplore = true;

@@ -185,7 +185,7 @@ public final class Globals {
         return enemyRatKingLocs.getInverse(loc);
     }
 
-    private static FastSpatialStorage cats = new FastSpatialStorage(GameConstants.NUMBER_INITIAL_RAT_KINGS);
+    private static FastSpatialStorage cats = new FastSpatialStorage();
     private static FastIntLocMap catLocs = new FastIntLocMap();
 
     private static void updateCats() {
@@ -196,11 +196,13 @@ public final class Globals {
                 if (info != null && info.getType().equals(UnitType.CAT)) {
                     int id = info.getID();
                     MapLocation loc = info.getLocation();
+                    Debugger.appendDebugString("saw cat "+id+": at "+loc);
                     catLocs.put(id, loc);
                 }
             }
             
             for (FastIntLocMap.Iterator itr = catLocs.getIterator(); itr.isValid(); itr.increment()) {
+                Debugger.appendDebugString("Adding cat to FastSpatialStorage "+itr.getValue());
                 cats.add(itr.getValue());
             }
         }
