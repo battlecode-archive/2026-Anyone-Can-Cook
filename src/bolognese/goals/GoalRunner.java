@@ -1,0 +1,105 @@
+package bolognese.goals;
+
+import java.util.HashMap;
+import java.util.PriorityQueue;
+
+import bolognese.impl.actions.EndTurn;
+import bolognese.util.Debugger;
+
+/**
+ * The goal runner is responsible for using the DAG created by the Nodes and
+ * weights to execute the robot's actions.
+ */
+public final class GoalRunner {
+
+    /*
+     * The root of the goal DAG
+     */
+    final static Node root = null;
+
+    /*
+     * The method that evaluates the goal DAG, and produces the next Action for the
+     * robot to take. It propogates the weights by multiplying them, and goes until
+     * an Action is found with a plurality.
+     *
+     * For terminology, a single branch of the tree is labeled with a weight, this
+     * is the local information connecting two goals. Mass is what I am calling the
+     * compounding of these weights. All actions will end up with a Mass between 0
+     * and 1. We want to choose the goal with the highest Mass.
+     *
+     * Given the root, it executes a Best First Search on the goal DAG. This will be
+     * done such that the goal with the highest mass is evaluated next. Actions are
+     * accumulated with their masses, and once a plurality is guarnateed, that
+     * action is returned.
+     *
+     * When the bot is very sure of what it should be doing, very little of the tree
+     * needs to be evaluated. However, when it is not clear, the algorithm may
+     * search a large portion of the tree.
+     *
+     * TODO: Think of a heuristic so that we can more efficiently search the DAG.
+     * Something like A* but for goal weights.
+     */
+    public static Action evaluate() {
+        if (root == null) {
+            return null;
+        }
+
+        // The priority queue of Nodes to search next
+        final PriorityQueue<Weighted<Node>> fringe = new PriorityQueue<>(
+                (w1, w2) -> Double.compare(w2.weight(), w1.weight()));
+
+        // Map of actions to their masses
+        //
+        // TODO: Rewrite this as a stringbuilder data structure
+        final HashMap<Action, Double> actions = new HashMap<>();
+
+        // The best action we have found
+        Weighted<Action> candidate = new Weighted<>(new EndTurn(), 0);
+
+        // Pull from the queue until we run out or have a plurality
+        fringe.add(new Weighted<>(root, 1));
+        Weighted<Node> item;
+        while ((item = fringe.poll()) != null) {
+            Node node = item.value();
+            double weight = item.weight();
+
+            switch (node) {
+                case Goal goal -> {
+                    Weighted<Node>[] subNodes = goal.getSubNodes().getEntries();
+                    for (int i = subNodes.length; --i >= 0;) {
+                        Weighted<Node> wn = subNodes[i];
+                        fringe.add(new Weighted<>(wn.value(), weight * wn.weight()));
+                    }
+                }
+                case Action action -> {
+                    Double mass = actions.merge(action, weight, Double::sum);
+                    // TODO: We can check the remaining mass and do early stopping instead of
+                    // evaluating the whole tree every time
+                    //
+                    // TODO: Also, once we have a candidate, we can start checking bytecode limits
+                    // and stop iterating if we get close
+                    if (weight > candidate.weight()) {
+                        candidate = new Weighted<>(action, mass);
+                    }
+                }
+            }
+        }
+
+        return candidate.value();
+    }
+
+    /*
+     * The main method that runs the goal runner. It essentially just loops over the
+     * evaluate function forever.
+     */
+    public static void run() {
+        Action action;
+        try {
+            while ((action = evaluate()) != null) {
+                action.run();
+            }
+        } catch (Exception e) {
+            Debugger.exception(e);
+        }
+    }
+}
