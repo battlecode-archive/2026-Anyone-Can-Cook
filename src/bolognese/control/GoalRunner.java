@@ -15,7 +15,7 @@ public final class GoalRunner {
     /*
      * The root of the goal DAG
      */
-    final static Node root = RatKing.RAT_KING;
+    final static Node root = Play.PLAY;
 
     /*
      * The method that evaluates the goal DAG, and produces the next Action for the
@@ -74,6 +74,9 @@ public final class GoalRunner {
             double[] weights = subNodes.getWeights();
             Node[] nodes = subNodes.getValues();
             for (int i = nodes.length; --i >= 0;) {
+                if (weights[i] == 0) {
+                    continue;
+                }
                 switch (nodes[i]) {
                     case Goal subGoal -> {
                         fringe.add(new Weighted<>(subGoal, weight * weights[i]));

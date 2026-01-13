@@ -292,9 +292,12 @@ public final class Globals {
         switch (RC.getType()) {
             case RAT_KING:
                 initRatKing();
+                break;
             case BABY_RAT:
                 initBabyRat();
+                break;
             default:
+                Debugger.ASSERT(false, "We are somehow a cat");
                 // We shouldn't be a cat?
         }
     }
