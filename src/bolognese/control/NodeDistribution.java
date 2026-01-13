@@ -6,24 +6,31 @@ import bolognese.util.Debugger;
  * Represents a distribution of objects. The weights of the distribution must
  * add to 1.
  */
-public final class Distribution<T> {
+public final class NodeDistribution {
+
+    public static final NodeDistribution EMPTY = new NodeDistribution();
 
     /**
      * The internal data for the Distribution type
      */
-    private final double[] weights;
-    private final T[] values;
+    public final double[] weights;
+    public final Node[] values;
 
     @SafeVarargs
-    public Distribution(T... values) {
+    public NodeDistribution(Node... values) {
         this.values = values;
         this.weights = new double[values.length];
     }
 
-    public Distribution(T[] values, double[] weights) {
+    public NodeDistribution(Node[] values, double[] weights) {
         Debugger.ASSERT(values.length == weights.length, "Distribution value and weight array lengths must be equal");
         this.values = values;
         this.weights = weights;
+    }
+
+    public NodeDistribution(Node value, double weight) {
+        this.values = new Node[] { value };
+        this.weights = new double[] { weight };
     }
 
     /**
@@ -36,7 +43,7 @@ public final class Distribution<T> {
     /**
      * Gets a specific entry from the distribution as a Weighted<T>
      */
-    public Weighted<T> entry(int i) {
+    public Weighted<Node> entry(int i) {
         return new Weighted<>(this.values[i], this.weights[i]);
     }
 
@@ -50,7 +57,7 @@ public final class Distribution<T> {
     /**
      * Returns the values of the distribution
      */
-    public T[] getValues() {
+    public Node[] getValues() {
         return this.values;
     }
 
@@ -58,7 +65,7 @@ public final class Distribution<T> {
      * Normalizes the weights in the array using min-max normalization (with a
      * special case to return all 1 when the range is 0)
      */
-    public Distribution<T> normalize() {
+    public NodeDistribution normalize() {
         double maxWeight = Double.MIN_VALUE;
         for (int i = weights.length; --i >= 0;) {
             maxWeight = Math.max(weights[i], maxWeight);

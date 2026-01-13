@@ -26,7 +26,7 @@ non-sealed public abstract class Goal extends Node {
      * The only requirements are that the total weights in the distribution must add
      * up to 1.
      */
-    public abstract Distribution<Node> getSubNodes();
+    public abstract NodeDistribution getSubNodes();
 
     @Override
     final public String toString() {

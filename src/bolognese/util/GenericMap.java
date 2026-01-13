@@ -1,5 +1,7 @@
 package bolognese.util;
 
+import bolognese.impl.*;
+
 /**
  * A generic class for mapping keys to values using a stringbuilder.
  *
@@ -44,7 +46,8 @@ public abstract class GenericMap {
     protected final void putInternal(String key, String value) {
         int index = data.indexOf(key);
         if (index == -1) {
-            data.append(key).append(Character.MAX_VALUE).append(value);
+            data.append(key).append(value);
+            return;
         }
         data.replace(index + KEY_LENGTH, index + ENTRY_LENGTH, value);
     }

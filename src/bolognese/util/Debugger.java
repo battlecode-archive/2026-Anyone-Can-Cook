@@ -10,7 +10,7 @@ public final class Debugger {
 
     // Define filters for the loggeed outputs (robot id, message contents, etc)
     public static boolean shouldLog(String msg) {
-        return true;
+        return Globals.RC.getType().isBabyRatType();
     }
 
     public enum Level {
@@ -21,7 +21,11 @@ public final class Debugger {
         FINE,
     }
 
-    public static Level logLevel = Level.FINE;
+    private static Level logLevel = Level.INFO;
+
+    public static void setLevel(Level level) {
+        logLevel = level;
+    }
 
     public static void ASSERT(boolean value, String msg) {
         if (!ENABLED || value) {

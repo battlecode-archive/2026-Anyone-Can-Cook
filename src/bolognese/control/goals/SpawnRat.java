@@ -28,15 +28,15 @@ public final class SpawnRat extends Goal {
     /**
      * The location we were at when we set the possible spawn locations
      */
-    MapLocation lastLoc = null;
+    private MapLocation lastLoc = null;
 
     /**
      * NOTE: ASSUMES WE CAN SPAWN A RAT IN ONE OF THE 8 LOCATIONS
      */
-    public Distribution<Node> getSubNodes() {
+    public NodeDistribution getSubNodes() {
         // If we cannot spawn a rat, give up early
         if (!Globals.RC.isActionReady() || Globals.RC.getGlobalCheese() < Globals.RC.getCurrentRatCost()) {
-            return new Distribution<>();
+            return NodeDistribution.EMPTY;
         }
         // If we moved since our last check, we need to update the positions
         if (!Globals.RC.getLocation().equals(lastLoc)) {
@@ -81,6 +81,6 @@ public final class SpawnRat extends Goal {
             weights[i] = actions[i].canRun() ? 1 : 0;
         }
 
-        return new Distribution<>(actions, weights);
+        return new NodeDistribution(actions, weights);
     }
 }

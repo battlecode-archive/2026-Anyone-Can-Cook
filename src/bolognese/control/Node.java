@@ -1,5 +1,7 @@
 package bolognese.control;
 
+import bolognese.util.Debugger;
+
 /**
  * The Node interface is used to represent Nodes in the goals DAG. Nodes must be
  * either Goals, who suggest other Goals / Actions, or Actions, which are the

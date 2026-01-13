@@ -6,10 +6,10 @@ public final class RatKing extends Goal {
 
     public static final RatKing RAT_KING = new RatKing();
 
-    private Distribution<Node> distribution = new Distribution<>(new Node[] { SpawnRat.SPAWN_RAT },
+    private NodeDistribution distribution = new NodeDistribution(new Node[] { SpawnRat.SPAWN_RAT },
             new double[] { 1 });
 
-    public Distribution<Node> getSubNodes() {
+    public NodeDistribution getSubNodes() {
         return distribution;
     }
 }

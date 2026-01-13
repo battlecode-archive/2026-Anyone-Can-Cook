@@ -4,6 +4,7 @@ import java.util.PriorityQueue;
 
 import bolognese.control.actions.*;
 import bolognese.control.goals.*;
+import bolognese.impl.Globals;
 import bolognese.util.*;
 
 /**
@@ -64,10 +65,11 @@ public final class GoalRunner {
         fringe.add(new Weighted<>((Goal) root, 1));
         Weighted<Goal> item;
         while ((item = fringe.poll()) != null) {
+            Debugger.debug("Evaluating " + item);
             Goal goal = item.value;
             double weight = item.weight;
 
-            Distribution<Node> subNodes = goal.getSubNodes().normalize();
+            NodeDistribution subNodes = goal.getSubNodes().normalize();
             if (subNodes == null) {
                 continue;
             }
@@ -79,7 +81,9 @@ public final class GoalRunner {
                 }
                 switch (nodes[i]) {
                     case Goal subGoal -> {
-                        fringe.add(new Weighted<>(subGoal, weight * weights[i]));
+                        Weighted<Goal> weighted = new Weighted<Goal>(subGoal, weight * weights[i]);
+                        Debugger.fine("Pushing " + weighted + " to the queue");
+                        fringe.add(weighted);
                     }
                     case Action action -> {
                         double mass = actions.put(action.ID, weight * weights[i] + actions.get(action.ID));
