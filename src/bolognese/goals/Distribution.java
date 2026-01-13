@@ -52,4 +52,18 @@ public final class Distribution<T> {
     public Weighted<T>[] getEntries() {
         return this.entries;
     }
+
+    /**
+     * Normalizes the weights in the array
+     */
+    public Distribution<T> normalize() {
+        double totalWeight = 0;
+        for (int i = entries.length; --i >= 0;) {
+            totalWeight += entries[i].weight;
+        }
+        for (int i = entries.length; --i >= 0;) {
+            entries[i].weight /= totalWeight;
+        }
+        return this;
+    }
 }

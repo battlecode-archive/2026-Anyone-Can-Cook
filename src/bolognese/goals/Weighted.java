@@ -1,7 +1,15 @@
 package bolognese.goals;
 
 /**
- * Paits a value with a weight
+ * Pairs a value with a weight
  */
-final public record Weighted<T>(T value, double weight) {
+final public class Weighted<T> {
+
+    public T value;
+    public double weight;
+
+    public Weighted(T value, double weight) {
+        this.value = value;
+        this.weight = weight;
+    }
 }

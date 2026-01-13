@@ -46,7 +46,7 @@ public final class GoalRunner {
 
         // The priority queue of Nodes to search next
         final PriorityQueue<Weighted<Node>> fringe = new PriorityQueue<>(
-                (w1, w2) -> Double.compare(w2.weight(), w1.weight()));
+                (w1, w2) -> Double.compare(w2.weight, w1.weight));
 
         // Map of actions to their masses
         //
@@ -60,15 +60,15 @@ public final class GoalRunner {
         fringe.add(new Weighted<>(root, 1));
         Weighted<Node> item;
         while ((item = fringe.poll()) != null) {
-            Node node = item.value();
-            double weight = item.weight();
+            Node node = item.value;
+            double weight = item.weight;
 
             switch (node) {
                 case Goal goal -> {
-                    Weighted<Node>[] subNodes = goal.getSubNodes().getEntries();
+                    Weighted<Node>[] subNodes = goal.getSubNodes().normalize().getEntries();
                     for (int i = subNodes.length; --i >= 0;) {
                         Weighted<Node> wn = subNodes[i];
-                        fringe.add(new Weighted<>(wn.value(), weight * wn.weight()));
+                        fringe.add(new Weighted<>(wn.value, weight * wn.weight));
                     }
                 }
                 case Action action -> {
@@ -78,14 +78,14 @@ public final class GoalRunner {
                     //
                     // TODO: Also, once we have a candidate, we can start checking bytecode limits
                     // and stop iterating if we get close
-                    if (weight > candidate.weight()) {
+                    if (weight > candidate.weight) {
                         candidate = new Weighted<>(action, mass);
                     }
                 }
             }
         }
 
-        return candidate.value();
+        return candidate.value;
     }
 
     /*
