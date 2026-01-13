@@ -7,16 +7,13 @@ public class LocToIntMap extends GenericMap {
         super(2, 1);
     }
 
-    public static String encodeKey(MapLocation key) {
-        return "" + (char) key.x + (char) key.y;
+    public static String encodeKey(MapLocation keyLoc) {
+        return new StringBuilder().append(Character.MAX_VALUE).append((char) keyLoc.x).append((char) keyLoc.y)
+                .toString();
     }
 
     public static String encodeVal(int val) {
-        return "" + (char) val;
-    }
-
-    public static int decodeVal(String valEnc) {
-        return valEnc == null ? -1 : valEnc.charAt(0);
+        return new StringBuilder().append((char) val).toString();
     }
 
     public int put(MapLocation keyLoc, int val) {
@@ -25,6 +22,6 @@ public class LocToIntMap extends GenericMap {
     }
 
     public int get(MapLocation keyLoc) {
-        return decodeVal(getInternal(encodeKey(keyLoc)));
+        return data.charAt(getInternal(encodeKey(keyLoc)));
     }
 }
