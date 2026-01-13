@@ -3,7 +3,7 @@ package bolognese.impl;
 import java.util.PriorityQueue;
 
 import battlecode.common.*;
-import bolognese.impl.actions.Crash;
+import bolognese.control.actions.Crash;
 import bolognese.util.*;
 
 /*

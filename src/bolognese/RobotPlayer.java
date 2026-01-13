@@ -2,7 +2,7 @@ package bolognese;
 
 import battlecode.common.*;
 
-import bolognese.goals.GoalRunner;
+import bolognese.control.GoalRunner;
 import bolognese.impl.*;
 import bolognese.util.Debugger;
 

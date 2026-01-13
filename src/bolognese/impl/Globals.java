@@ -2,7 +2,7 @@ package bolognese.impl;
 
 import battlecode.common.*;
 
-import bolognese.impl.actions.*;
+import bolognese.control.actions.*;
 import bolognese.util.*;
 
 // This class must be initialized with all members before anything else is run. 

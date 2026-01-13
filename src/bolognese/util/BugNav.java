@@ -3,7 +3,7 @@ package bolognese.util;
 import battlecode.common.*;
 
 import bolognese.impl.*;
-import bolognese.impl.actions.*;
+import bolognese.control.actions.*;
 
 /**
  * Bugnav copied from XSquare's 2023 code.
