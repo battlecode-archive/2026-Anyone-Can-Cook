@@ -3,7 +3,6 @@ package bolognese.impl;
 import java.util.PriorityQueue;
 
 import battlecode.common.*;
-import bolognese.control.actions.Crash;
 import bolognese.util.*;
 
 /*
@@ -222,9 +221,7 @@ public class Comms {
     public static int previousState;
 
     private static void write(int index, int val) throws GameActionException {
-        if (Globals.RC.getType().equals(UnitType.BABY_RAT)) {
-            new Crash("Baby rats cannot write to shared array (and therefore comms cache)").run();
-        }
+        Debugger.ASSERT(Globals.RC.getType().equals(UnitType.RAT_KING), "Only rat kings can write to the shared array");
         cache.put(index, val);
     }
 
@@ -291,9 +288,7 @@ public class Comms {
             }
         }
 
-        if (KING_LOC_INDEX < 0) {
-            new Crash("King ended up with invalid index").run();
-        }
+        Debugger.ASSERT(KING_LOC_INDEX >= 0, "King ended up with invalid index: " + KING_LOC_INDEX);
 
         // Set a heartbeat index
         KING_HEARTBEAT_MASK = (mask << 5);

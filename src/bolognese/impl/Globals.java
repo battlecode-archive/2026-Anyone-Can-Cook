@@ -22,8 +22,6 @@ public final class Globals {
 
     public static java.util.Random RANDOM;
 
-    public static BugNav BUG_NAV;
-
     public static int MAX_NUM_CHEESE_MINES;
 
     // Useful action-maintained objects
@@ -286,8 +284,6 @@ public final class Globals {
 
         RANDOM = new java.util.Random();
         RANDOM.setSeed(RC.getID());
-
-        BUG_NAV = new BugNav();
 
         MAX_NUM_CHEESE_MINES = RC.getMapWidth() * RC.getMapHeight() / GameConstants.MIN_CHEESE_MINE_SPACING_SQUARED;
         cheeseMineLocations = new FastSpatialStorage(MAX_NUM_CHEESE_MINES);
