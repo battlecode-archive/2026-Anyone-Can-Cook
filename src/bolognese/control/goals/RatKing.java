@@ -4,7 +4,9 @@ import bolognese.control.*;
 
 public final class RatKing extends Goal {
 
-    private Distribution<Node> distribution = new Distribution<>(new Node[] { Goal.SPAWN_RAT },
+    public static final RatKing RAT_KING = new RatKing();
+
+    private Distribution<Node> distribution = new Distribution<>(new Node[] { SpawnRat.SPAWN_RAT },
             new double[] { 1 });
 
     public Distribution<Node> getSubNodes() {

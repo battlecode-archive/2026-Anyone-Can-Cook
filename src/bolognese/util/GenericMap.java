@@ -6,7 +6,7 @@ package bolognese.util;
  * Requirements:
  * - Fixed key and value lengths
  */
-public abstract class FastGenericMap {
+public abstract class GenericMap {
     private final StringBuilder data;
 
     private final int KEY_LENGTH;
@@ -14,7 +14,7 @@ public abstract class FastGenericMap {
 
     private final int ENTRY_LENGTH;
 
-    public FastGenericMap(int keyLength, int valueLength) {
+    public GenericMap(int keyLength, int valueLength) {
         data = new StringBuilder();
         KEY_LENGTH = keyLength;
         VALUE_LENGTH = valueLength;

@@ -6,6 +6,9 @@ import bolognese.control.*;
 import bolognese.impl.*;
 
 public final class ThrowRat extends Action {
+
+    public static final ThrowRat THROW_RAT = new ThrowRat();
+
     public boolean canRun() {
         return Globals.RC.canThrowRat();
     }

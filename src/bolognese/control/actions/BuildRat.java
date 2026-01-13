@@ -4,8 +4,21 @@ import battlecode.common.*;
 
 import bolognese.control.*;
 import bolognese.impl.*;
+import bolognese.util.*;
 
 public final class BuildRat extends Action {
+
+    private static final LocToIntMap buildRatIndices = new LocToIntMap();
+
+    public static BuildRat get(MapLocation loc) {
+        int id = buildRatIndices.get(loc);
+        if (id == -1) {
+            id = buildRatIndices.put(loc, Node.Pool.put(new BuildRat(loc)));
+        }
+        BuildRat builder = (BuildRat) Node.Pool.get(id);
+        return builder;
+    }
+
     private final MapLocation goalLoc;
 
     public BuildRat(MapLocation loc) {

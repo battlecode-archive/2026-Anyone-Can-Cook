@@ -7,19 +7,21 @@ import bolognese.impl.*;
 import bolognese.util.*;
 
 public final class PickUpCheese extends Action {
+
+    private static final LocToIntMap pickUpCheeseIndices = new LocToIntMap();
+
+    public static PickUpCheese get(MapLocation loc) {
+        int id = pickUpCheeseIndices.get(loc);
+        if (id == -1) {
+            id = pickUpCheeseIndices.put(loc, Node.Pool.put(new PickUpCheese(loc)));
+        }
+        return (PickUpCheese) Node.Pool.get(id);
+    }
+
     private final MapLocation cheeseLoc;
 
     public PickUpCheese(MapLocation loc) {
         cheeseLoc = loc;
-    }
-
-    public static void pickUpAllInRange() throws GameActionException {
-        FastIterableLocSet cheeseLocSet = Globals.getNearbyCheese().getAllInRange(Globals.RC.getLocation(),
-                GameConstants.CHEESE_PICK_UP_RADIUS_SQUARED);
-        MapLocation[] cheeseLocs = cheeseLocSet.getIterable();
-        for (int i = cheeseLocSet.size; --i >= 0;) {
-            new PickUpCheese(cheeseLocs[i]).run();
-        }
     }
 
     public boolean canRun() {

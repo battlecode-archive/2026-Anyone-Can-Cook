@@ -1,12 +1,23 @@
-
 package bolognese.control.actions;
 
 import battlecode.common.*;
 
 import bolognese.control.*;
 import bolognese.impl.*;
+import bolognese.util.*;
 
 public final class RemoveRatTrap extends Action {
+
+    private static final LocToIntMap removeRatTrapIndices = new LocToIntMap();
+
+    public static RemoveRatTrap get(MapLocation loc) {
+        int id = removeRatTrapIndices.get(loc);
+        if (id == -1) {
+            id = removeRatTrapIndices.put(loc, Node.Pool.put(new RemoveRatTrap(loc)));
+        }
+        return (RemoveRatTrap) Node.Pool.get(id);
+    }
+
     private final MapLocation trapLoc;
 
     public RemoveRatTrap(MapLocation loc) {

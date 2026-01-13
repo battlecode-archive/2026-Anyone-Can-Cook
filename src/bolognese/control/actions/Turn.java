@@ -6,6 +6,31 @@ import bolognese.control.*;
 import bolognese.impl.*;
 
 public final class Turn extends Action {
+
+    public static final Turn TURN_N = new Turn(Direction.NORTH);
+    public static final Turn TURN_NE = new Turn(Direction.NORTHEAST);
+    public static final Turn TURN_E = new Turn(Direction.EAST);
+    public static final Turn TURN_SE = new Turn(Direction.SOUTHEAST);
+    public static final Turn TURN_S = new Turn(Direction.SOUTH);
+    public static final Turn TURN_SW = new Turn(Direction.SOUTHWEST);
+    public static final Turn TURN_W = new Turn(Direction.WEST);
+    public static final Turn TURN_NW = new Turn(Direction.WEST);
+    public static final Turn TURN_C = new Turn(Direction.CENTER);
+
+    public static Turn get(Direction dir) {
+        return switch (dir) {
+            case NORTH -> TURN_N;
+            case NORTHEAST -> TURN_NE;
+            case EAST -> TURN_E;
+            case SOUTHEAST -> TURN_SE;
+            case SOUTH -> TURN_S;
+            case SOUTHWEST -> TURN_SW;
+            case WEST -> TURN_W;
+            case NORTHWEST -> TURN_NW;
+            case CENTER -> TURN_C;
+        };
+    }
+
     private final Direction turnDir;
 
     public Turn(Direction dir) {

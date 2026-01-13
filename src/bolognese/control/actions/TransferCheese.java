@@ -4,8 +4,20 @@ import battlecode.common.*;
 
 import bolognese.control.*;
 import bolognese.impl.*;
+import bolognese.util.*;
 
 public final class TransferCheese extends Action {
+
+    private static final LocIntToIntMap transferCheeseIndices = new LocIntToIntMap();
+
+    public static TransferCheese get(MapLocation loc, int cheese) {
+        int id = transferCheeseIndices.get(loc, cheese);
+        if (id == -1) {
+            id = transferCheeseIndices.put(loc, cheese, Node.Pool.put(new TransferCheese(loc, cheese)));
+        }
+        return (TransferCheese) Node.Pool.get(id);
+    }
+
     private final MapLocation goalLoc;
     private final int cheeseAmt;
 

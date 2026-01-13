@@ -4,8 +4,20 @@ import battlecode.common.*;
 
 import bolognese.control.*;
 import bolognese.impl.*;
+import bolognese.util.*;
 
 public final class Attack extends Action {
+
+    private static final LocIntToIntMap attackIndices = new LocIntToIntMap();
+
+    public static Attack get(MapLocation loc, int cheese) {
+        int id = attackIndices.get(loc, cheese);
+        if (id == -1) {
+            id = attackIndices.put(loc, cheese, Node.Pool.put(new Attack(loc, cheese)));
+        }
+        return (Attack) Node.Pool.get(id);
+    }
+
     private final MapLocation goalLoc;
     private final int cheeseAmt;
 

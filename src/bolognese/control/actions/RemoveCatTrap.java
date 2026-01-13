@@ -4,8 +4,20 @@ import battlecode.common.*;
 
 import bolognese.control.*;
 import bolognese.impl.*;
+import bolognese.util.*;
 
 public final class RemoveCatTrap extends Action {
+
+    private static final LocToIntMap removeCatTrapIndices = new LocToIntMap();
+
+    public static RemoveCatTrap get(MapLocation loc) {
+        int id = removeCatTrapIndices.get(loc);
+        if (id == -1) {
+            id = removeCatTrapIndices.put(loc, Node.Pool.put(new RemoveCatTrap(loc)));
+        }
+        return (RemoveCatTrap) Node.Pool.get(id);
+    }
+
     private final MapLocation trapLoc;
 
     public RemoveCatTrap(MapLocation loc) {

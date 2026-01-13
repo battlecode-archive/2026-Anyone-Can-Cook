@@ -8,6 +8,8 @@ import bolognese.util.Debugger;
 
 public final class EndTurn extends Action {
 
+    public static final EndTurn END_TURN = new EndTurn();
+
     public static int expectedRound;
 
     public boolean canRun() {

@@ -1,7 +1,5 @@
 package bolognese.control;
 
-import bolognese.control.goals.*;
-
 /**
  * The Goal class represents a longer term plan that the robot wants to carry
  * out. It is responsible for returning a weighted list of Nodes when it runs.
@@ -35,15 +33,4 @@ non-sealed public abstract class Goal extends Node {
         String fullClassName = getClass().toString();
         return "Goal:" + fullClassName.substring(fullClassName.lastIndexOf('.') + 1);
     }
-
-    // Fully stateless
-    public static final RatKing RAT_KING = new RatKing();
-    public static final SpawnRat SPAWN_RAT = new SpawnRat();
-
-    /**
-     * Some goals will need to maintain state. See Actions for examples of that.
-     * This
-     * might include things like ProtectCheeseMine(loc), or Pathfind(loc) We would
-     * want one goal per location.
-     */
 }

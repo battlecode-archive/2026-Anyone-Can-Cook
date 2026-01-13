@@ -7,6 +7,31 @@ import bolognese.impl.*;
 import bolognese.util.Debugger;
 
 public final class Move extends Action {
+
+    public static final Move MOVE_N = new Move(Direction.NORTH);
+    public static final Move MOVE_NE = new Move(Direction.NORTHEAST);
+    public static final Move MOVE_E = new Move(Direction.EAST);
+    public static final Move MOVE_SE = new Move(Direction.SOUTHEAST);
+    public static final Move MOVE_S = new Move(Direction.SOUTH);
+    public static final Move MOVE_SW = new Move(Direction.SOUTHWEST);
+    public static final Move MOVE_W = new Move(Direction.WEST);
+    public static final Move MOVE_NW = new Move(Direction.NORTHWEST);
+    public static final Move MOVE_C = new Move(Direction.CENTER);
+
+    public static Move get(Direction dir) {
+        return switch (dir) {
+            case NORTH -> MOVE_N;
+            case NORTHEAST -> MOVE_NE;
+            case EAST -> MOVE_E;
+            case SOUTHEAST -> MOVE_SE;
+            case SOUTH -> MOVE_S;
+            case SOUTHWEST -> MOVE_SW;
+            case WEST -> MOVE_W;
+            case NORTHWEST -> MOVE_NW;
+            case CENTER -> MOVE_C;
+        };
+    }
+
     private final Direction goalDir;
 
     public Move(Direction dir) {
