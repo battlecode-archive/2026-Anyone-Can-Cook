@@ -1,13 +1,10 @@
 package bolognese.control;
 
-import java.util.HashMap;
 import java.util.PriorityQueue;
 
-import battlecode.common.Clock;
-import bolognese.impl.Globals;
 import bolognese.control.actions.*;
 import bolognese.control.goals.*;
-import bolognese.util.Debugger;
+import bolognese.util.*;
 
 /**
  * The goal runner is responsible for using the DAG created by the Nodes and
@@ -18,7 +15,7 @@ public final class GoalRunner {
     /*
      * The root of the goal DAG
      */
-    final static Node root = new RatKing();
+    final static Node root = RatKing.RAT_KING;
 
     /*
      * The method that evaluates the goal DAG, and produces the next Action for the
@@ -57,9 +54,7 @@ public final class GoalRunner {
                 (w1, w2) -> Double.compare(w2.weight, w1.weight));
 
         // Map of actions to their masses
-        //
-        // TODO: Rewrite this as a stringbuilder data structure
-        final HashMap<Action, Double> actions = new HashMap<>();
+        final IntToDoubleMap actions = new IntToDoubleMap();
 
         // The best action we have found
         Weighted<Action> candidate = new Weighted<>(new EndTurn(), 0);
@@ -84,11 +79,8 @@ public final class GoalRunner {
                         fringe.add(new Weighted<>(subGoal, weight * weights[i]));
                     }
                     case Action action -> {
-                        Double mass = actions.merge(action, weight * weights[i], Double::sum);
-                        // TODO: We can check the remaining mass and do early stopping instead of
-                        // evaluating the whole tree every time
-                        //
-                        // TODO: Also, once we have a candidate, we can start checking bytecode limits
+                        double mass = actions.put(action.ID, weight * weights[i] + actions.get(action.ID));
+                        // TODO: Once we have a candidate, we can start checking bytecode limits
                         // and stop iterating if we get close
                         if (mass > candidate.weight) {
                             candidate = new Weighted<>(action, mass);

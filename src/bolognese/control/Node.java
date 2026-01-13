@@ -6,6 +6,22 @@ package bolognese.control;
  * "Terminal" nodes of the DAG.
  */
 public sealed abstract class Node permits Goal, Action {
+
+    /**
+     * A unique identifier for this action instance. This is different from the
+     * index used in the pool. Every node has a unique ID.
+     */
+    public final int ID;
+
+    /**
+     * The next ID we can give out to a node
+     */
+    private static int nextID = 0;
+
+    Node() {
+        ID = nextID++;
+    }
+
     /**
      * The pool of nodes under management.
      */
@@ -46,8 +62,8 @@ public sealed abstract class Node permits Goal, Action {
             return index;
         }
 
-        public static Node get(int id) {
-            return nodes[id / NODE_CHUNK_SIZE][id % NODE_CHUNK_SIZE];
+        public static Node get(int index) {
+            return nodes[index / NODE_CHUNK_SIZE][index % NODE_CHUNK_SIZE];
         }
     }
 }

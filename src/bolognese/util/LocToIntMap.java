@@ -4,7 +4,7 @@ import battlecode.common.*;
 
 public class LocToIntMap extends GenericMap {
     public LocToIntMap() {
-        super(2, 1);
+        super(3, 1);
     }
 
     public static String encodeKey(MapLocation keyLoc) {
@@ -22,6 +22,7 @@ public class LocToIntMap extends GenericMap {
     }
 
     public int get(MapLocation keyLoc) {
-        return data.charAt(getInternal(encodeKey(keyLoc)));
+        int index = getInternal(encodeKey(keyLoc));
+        return index == -1 ? -1 : data.charAt(index);
     }
 }
