@@ -12,4 +12,9 @@ final public class Weighted<T> {
         this.value = value;
         this.weight = weight;
     }
+
+    @Override
+    public String toString() {
+        return value.toString() + "[" + weight + "]";
+    }
 }

@@ -47,4 +47,9 @@ non-sealed public abstract class Action implements Node {
         return false;
     }
 
+    @Override
+    final public String toString() {
+        String fullClassName = getClass().toString();
+        return "Action:" + fullClassName.substring(fullClassName.lastIndexOf('.') + 1);
+    }
 }

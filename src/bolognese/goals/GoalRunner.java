@@ -3,7 +3,9 @@ package bolognese.goals;
 import java.util.HashMap;
 import java.util.PriorityQueue;
 
-import bolognese.impl.actions.EndTurn;
+import bolognese.impl.Globals;
+import bolognese.impl.actions.*;
+import bolognese.impl.goals.*;
 import bolognese.util.Debugger;
 
 /**
@@ -15,7 +17,7 @@ public final class GoalRunner {
     /*
      * The root of the goal DAG
      */
-    final static Node root = null;
+    final static Node root = new RatKing();
 
     /*
      * The method that evaluates the goal DAG, and produces the next Action for the
@@ -65,10 +67,11 @@ public final class GoalRunner {
 
             switch (node) {
                 case Goal goal -> {
-                    Weighted<Node>[] subNodes = goal.getSubNodes().normalize().getEntries();
-                    for (int i = subNodes.length; --i >= 0;) {
-                        Weighted<Node> wn = subNodes[i];
-                        fringe.add(new Weighted<>(wn.value, weight * wn.weight));
+                    Distribution<Node> subNodes = goal.getSubNodes().normalize();
+                    double[] weights = subNodes.getWeights();
+                    Node[] nodes = subNodes.getValues();
+                    for (int i = nodes.length; --i >= 0;) {
+                        fringe.add(new Weighted<>(nodes[i], weight * weights[i]));
                     }
                 }
                 case Action action -> {
@@ -78,8 +81,9 @@ public final class GoalRunner {
                     //
                     // TODO: Also, once we have a candidate, we can start checking bytecode limits
                     // and stop iterating if we get close
-                    if (weight > candidate.weight) {
+                    if (mass > candidate.weight) {
                         candidate = new Weighted<>(action, mass);
+                        Debugger.debug("Found new best candidate: " + candidate);
                     }
                 }
             }
@@ -97,6 +101,7 @@ public final class GoalRunner {
         try {
             while ((action = evaluate()) != null) {
                 action.run();
+                Globals.RC.resign();
             }
         } catch (Exception e) {
             Debugger.exception(e);

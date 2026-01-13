@@ -15,7 +15,7 @@ package bolognese.goals;
  * A Goal can choose a mix of Actions and Goals as their sub-Nodes. This allows
  * for full freedom in mixing long and short term planning.
  */
-non-sealed public interface Goal extends Node {
+non-sealed public abstract class Goal implements Node {
 
     /**
      * This method should return the Distribution of sub-Nodes that the goal
@@ -26,6 +26,11 @@ non-sealed public interface Goal extends Node {
      * The only requirements are that the total weights in the distribution must add
      * up to 1.
      */
-    Distribution<Node> getSubNodes();
+    public abstract Distribution<Node> getSubNodes();
 
+    @Override
+    final public String toString() {
+        String fullClassName = getClass().toString();
+        return "Goal:" + fullClassName.substring(fullClassName.lastIndexOf('.') + 1);
+    }
 }

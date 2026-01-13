@@ -7,7 +7,12 @@ import bolognese.impl.*;
 import bolognese.util.Debugger;
 
 public class RobotPlayer {
-    public static void run(RobotController rc) {
+    public static void run(RobotController rc) throws GameActionException {
+
+        if (rc.getType().isBabyRatType()) {
+            System.out.println("I'm a baby!");
+            rc.resign();
+        }
 
         try {
             Globals.init(rc);

@@ -20,7 +20,14 @@ public final class Debugger {
         FINE,
     }
 
-    public static Level logLevel = Level.INFO;
+    public static Level logLevel = Level.DEBUG;
+
+    public static void ASSERT(boolean value, String msg) {
+        if (!ENABLED || value) {
+            return;
+        }
+        exception(new Exception("ASSERT FAILED: " + msg));
+    }
 
     public static void error(String msg) {
         log(Level.ERROR, msg);

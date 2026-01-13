@@ -1,0 +1,80 @@
+package bolognese.impl.goals;
+
+import battlecode.common.*;
+
+import bolognese.goals.*;
+import bolognese.impl.*;
+import bolognese.impl.actions.*;
+
+/**
+ * This goal controls robot spawning
+ */
+public final class SpawnRat extends Goal {
+
+    /**
+     * The number of locations around a king that it can spawn baby rats in
+     */
+    private static final int SPAWNABLE_LOCATIONS = 28;
+
+    /**
+     * The internal representation of weights and actions used to create the
+     * distribution
+     */
+    private double[] weights = new double[SPAWNABLE_LOCATIONS];
+    private BuildRat[] actions = new BuildRat[SPAWNABLE_LOCATIONS];
+
+    /**
+     * The location we were at when we set the possible spawn locations
+     */
+    MapLocation lastLoc = null;
+
+    /**
+     * NOTE: ASSUMES WE CAN SPAWN A RAT IN ONE OF THE 8 LOCATIONS
+     */
+    public Distribution<Node> getSubNodes() {
+        // If we moved since our last check, we need to update the positions
+        if (!Globals.RC.getLocation().equals(lastLoc)) {
+            lastLoc = Globals.RC.getLocation();
+            actions[0] = new BuildRat(lastLoc.translate(-1, 3));
+            actions[1] = new BuildRat(lastLoc.translate(0, 3));
+            actions[2] = new BuildRat(lastLoc.translate(1, 3));
+
+            actions[3] = new BuildRat(lastLoc.translate(-2, 2));
+            actions[4] = new BuildRat(lastLoc.translate(-1, 2));
+            actions[5] = new BuildRat(lastLoc.translate(0, 2));
+            actions[6] = new BuildRat(lastLoc.translate(1, 2));
+            actions[7] = new BuildRat(lastLoc.translate(2, 2));
+
+            actions[8] = new BuildRat(lastLoc.translate(-3, 1));
+            actions[9] = new BuildRat(lastLoc.translate(-2, 1));
+            actions[10] = new BuildRat(lastLoc.translate(2, 1));
+            actions[11] = new BuildRat(lastLoc.translate(3, 1));
+
+            actions[12] = new BuildRat(lastLoc.translate(-3, 0));
+            actions[13] = new BuildRat(lastLoc.translate(-2, 0));
+            actions[14] = new BuildRat(lastLoc.translate(2, 0));
+            actions[15] = new BuildRat(lastLoc.translate(3, 0));
+
+            actions[16] = new BuildRat(lastLoc.translate(-3, -1));
+            actions[17] = new BuildRat(lastLoc.translate(-2, -1));
+            actions[18] = new BuildRat(lastLoc.translate(2, -1));
+            actions[19] = new BuildRat(lastLoc.translate(3, -1));
+
+            actions[20] = new BuildRat(lastLoc.translate(-2, -2));
+            actions[21] = new BuildRat(lastLoc.translate(-1, -2));
+            actions[22] = new BuildRat(lastLoc.translate(0, -2));
+            actions[23] = new BuildRat(lastLoc.translate(1, -2));
+            actions[24] = new BuildRat(lastLoc.translate(2, -2));
+
+            actions[25] = new BuildRat(lastLoc.translate(-1, -3));
+            actions[26] = new BuildRat(lastLoc.translate(0, -3));
+            actions[27] = new BuildRat(lastLoc.translate(1, -3));
+        }
+
+        for (int i = SPAWNABLE_LOCATIONS; --i >= 0;) {
+            weights[i] = actions[i].canRun() ? 1 : 0;
+        }
+
+        return new Distribution<>(actions, weights);
+    }
+}

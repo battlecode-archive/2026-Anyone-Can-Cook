@@ -5,5 +5,5 @@ package bolognese.goals;
  * either Goals, who suggest other Goals / Actions, or Actions, which are the
  * "Terminal" nodes of the DAG.
  */
-sealed public interface Node permits Goal, Action {
+public sealed interface Node permits Goal, Action {
 }
