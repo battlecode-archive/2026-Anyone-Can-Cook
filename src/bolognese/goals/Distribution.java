@@ -55,16 +55,19 @@ public final class Distribution<T> {
     }
 
     /**
-     * Normalizes the weights in the array
+     * Normalizes the weights in the array using min-max normalization (with a
+     * special case to return all 1 when the range is 0)
      */
     public Distribution<T> normalize() {
-        double totalWeight = 0;
+        double maxWeight = Double.MIN_VALUE;
         for (int i = weights.length; --i >= 0;) {
-            totalWeight += weights[i];
+            maxWeight = Math.max(weights[i], maxWeight);
         }
-        Debugger.ASSERT(totalWeight > 0, "Cannot normalize a distribution with all weights set to 0");
+        if (maxWeight == 0) {
+            return null;
+        }
         for (int i = weights.length; --i >= 0;) {
-            weights[i] /= totalWeight;
+            weights[i] /= maxWeight;
         }
         return this;
     }

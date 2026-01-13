@@ -15,6 +15,6 @@ final public class Weighted<T> {
 
     @Override
     public String toString() {
-        return value.toString() + "[" + weight + "]";
+        return value.toString() + "[" + String.format("%.3f", weight) + "]";
     }
 }

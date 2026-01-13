@@ -3,6 +3,7 @@ package bolognese.goals;
 import java.util.HashMap;
 import java.util.PriorityQueue;
 
+import battlecode.common.Clock;
 import bolognese.impl.Globals;
 import bolognese.impl.actions.*;
 import bolognese.impl.goals.*;
@@ -46,8 +47,13 @@ public final class GoalRunner {
             return null;
         }
 
+        // If the root is an action we can skip all this
+        if (root instanceof Action) {
+            return (Action) root;
+        }
+
         // The priority queue of Nodes to search next
-        final PriorityQueue<Weighted<Node>> fringe = new PriorityQueue<>(
+        final PriorityQueue<Weighted<Goal>> fringe = new PriorityQueue<>(
                 (w1, w2) -> Double.compare(w2.weight, w1.weight));
 
         // Map of actions to their masses
@@ -57,39 +63,44 @@ public final class GoalRunner {
 
         // The best action we have found
         Weighted<Action> candidate = new Weighted<>(new EndTurn(), 0);
+        Debugger.setDebugString(candidate.toString());
 
         // Pull from the queue until we run out or have a plurality
-        fringe.add(new Weighted<>(root, 1));
-        Weighted<Node> item;
+        fringe.add(new Weighted<>((Goal) root, 1));
+        Weighted<Goal> item;
         while ((item = fringe.poll()) != null) {
-            Node node = item.value;
+            Goal goal = item.value;
             double weight = item.weight;
 
-            switch (node) {
-                case Goal goal -> {
-                    Distribution<Node> subNodes = goal.getSubNodes().normalize();
-                    double[] weights = subNodes.getWeights();
-                    Node[] nodes = subNodes.getValues();
-                    for (int i = nodes.length; --i >= 0;) {
-                        fringe.add(new Weighted<>(nodes[i], weight * weights[i]));
+            Distribution<Node> subNodes = goal.getSubNodes().normalize();
+            if (subNodes == null) {
+                continue;
+            }
+            double[] weights = subNodes.getWeights();
+            Node[] nodes = subNodes.getValues();
+            for (int i = nodes.length; --i >= 0;) {
+                switch (nodes[i]) {
+                    case Goal subGoal -> {
+                        fringe.add(new Weighted<>(subGoal, weight * weights[i]));
                     }
-                }
-                case Action action -> {
-                    Double mass = actions.merge(action, weight, Double::sum);
-                    // TODO: We can check the remaining mass and do early stopping instead of
-                    // evaluating the whole tree every time
-                    //
-                    // TODO: Also, once we have a candidate, we can start checking bytecode limits
-                    // and stop iterating if we get close
-                    if (mass > candidate.weight) {
-                        candidate = new Weighted<>(action, mass);
-                        Debugger.debug("Found new best candidate: " + candidate);
+                    case Action action -> {
+                        Double mass = actions.merge(action, weight * weights[i], Double::sum);
+                        // TODO: We can check the remaining mass and do early stopping instead of
+                        // evaluating the whole tree every time
+                        //
+                        // TODO: Also, once we have a candidate, we can start checking bytecode limits
+                        // and stop iterating if we get close
+                        if (mass > candidate.weight) {
+                            candidate = new Weighted<>(action, mass);
+                            Debugger.setDebugString(candidate.toString());
+                        }
                     }
                 }
             }
         }
 
         return candidate.value;
+
     }
 
     /*
@@ -100,8 +111,8 @@ public final class GoalRunner {
         Action action;
         try {
             while ((action = evaluate()) != null) {
+                Debugger.info("Executing action: " + action);
                 action.run();
-                Globals.RC.resign();
             }
         } catch (Exception e) {
             Debugger.exception(e);

@@ -10,8 +10,9 @@ public class RobotPlayer {
     public static void run(RobotController rc) throws GameActionException {
 
         if (rc.getType().isBabyRatType()) {
-            System.out.println("I'm a baby!");
-            rc.resign();
+            while (true) {
+                Clock.yield();
+            }
         }
 
         try {

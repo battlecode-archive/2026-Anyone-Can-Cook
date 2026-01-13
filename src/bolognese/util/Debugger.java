@@ -1,5 +1,6 @@
 package bolognese.util;
 
+import battlecode.common.Clock;
 import bolognese.impl.*;
 
 public final class Debugger {
@@ -20,7 +21,7 @@ public final class Debugger {
         FINE,
     }
 
-    public static Level logLevel = Level.DEBUG;
+    public static Level logLevel = Level.FINE;
 
     public static void ASSERT(boolean value, String msg) {
         if (!ENABLED || value) {
@@ -52,10 +53,10 @@ public final class Debugger {
     private static final StringBuilder STRING_BUILDER = new StringBuilder();
 
     public static void resetDebugString() {
-        resetDebugString("");
+        setDebugString("");
     }
 
-    public static void resetDebugString(String newString) {
+    public static void setDebugString(String newString) {
         if (!ENABLED) {
             return;
         }
@@ -97,5 +98,30 @@ public final class Debugger {
                 e.printStackTrace();
             }
         }
+    }
+
+    private static int clockStart;
+    private static int clockLast;
+    private static String clockLabel;
+
+    // Hand tuned value, update this if you update the below function
+    private static final int RESET_CLOCK_OVERHEAD = 35;
+
+    public static void resetClock(String label) {
+        clockStart = Clock.getBytecodeNum() + RESET_CLOCK_OVERHEAD;
+        clockLast = clockStart;
+        clockLabel = label;
+        Debugger.info("Starting Clock " + clockLabel);
+    }
+
+    // Hand tuned value, update this if you update the below function
+    private static final int SHOW_CLOCK_OVERHEAD = 44;
+
+    public static void showClock(String label) {
+        int now = Clock.getBytecodeNum();
+        Debugger.info("Showing Clock " + clockLabel + " (" + label + ") - "
+                + (now - clockStart) + " (+" + (now - clockLast) + ")");
+        clockLast = now + SHOW_CLOCK_OVERHEAD;
+        clockStart += SHOW_CLOCK_OVERHEAD;
     }
 }
