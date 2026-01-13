@@ -39,40 +39,40 @@ public final class SpawnRat extends Goal {
         // If we moved since our last check, we need to update the positions
         if (!Globals.RC.getLocation().equals(lastLoc)) {
             lastLoc = Globals.RC.getLocation();
-            actions[0] = NodeManager.Actions.getBuildRat(lastLoc.translate(-1, 3));
-            actions[1] = NodeManager.Actions.getBuildRat(lastLoc.translate(0, 3));
-            actions[2] = NodeManager.Actions.getBuildRat(lastLoc.translate(1, 3));
+            actions[0] = Action.getBuildRat(lastLoc.translate(-1, 3));
+            actions[1] = Action.getBuildRat(lastLoc.translate(0, 3));
+            actions[2] = Action.getBuildRat(lastLoc.translate(1, 3));
 
-            actions[3] = NodeManager.Actions.getBuildRat(lastLoc.translate(-2, 2));
-            actions[4] = NodeManager.Actions.getBuildRat(lastLoc.translate(-1, 2));
-            actions[5] = NodeManager.Actions.getBuildRat(lastLoc.translate(0, 2));
-            actions[6] = NodeManager.Actions.getBuildRat(lastLoc.translate(1, 2));
-            actions[7] = NodeManager.Actions.getBuildRat(lastLoc.translate(2, 2));
+            actions[3] = Action.getBuildRat(lastLoc.translate(-2, 2));
+            actions[4] = Action.getBuildRat(lastLoc.translate(-1, 2));
+            actions[5] = Action.getBuildRat(lastLoc.translate(0, 2));
+            actions[6] = Action.getBuildRat(lastLoc.translate(1, 2));
+            actions[7] = Action.getBuildRat(lastLoc.translate(2, 2));
 
-            actions[8] = NodeManager.Actions.getBuildRat(lastLoc.translate(-3, 1));
-            actions[9] = NodeManager.Actions.getBuildRat(lastLoc.translate(-2, 1));
-            actions[10] = NodeManager.Actions.getBuildRat(lastLoc.translate(2, 1));
-            actions[11] = NodeManager.Actions.getBuildRat(lastLoc.translate(3, 1));
+            actions[8] = Action.getBuildRat(lastLoc.translate(-3, 1));
+            actions[9] = Action.getBuildRat(lastLoc.translate(-2, 1));
+            actions[10] = Action.getBuildRat(lastLoc.translate(2, 1));
+            actions[11] = Action.getBuildRat(lastLoc.translate(3, 1));
 
-            actions[12] = NodeManager.Actions.getBuildRat(lastLoc.translate(-3, 0));
-            actions[13] = NodeManager.Actions.getBuildRat(lastLoc.translate(-2, 0));
-            actions[14] = NodeManager.Actions.getBuildRat(lastLoc.translate(2, 0));
-            actions[15] = NodeManager.Actions.getBuildRat(lastLoc.translate(3, 0));
+            actions[12] = Action.getBuildRat(lastLoc.translate(-3, 0));
+            actions[13] = Action.getBuildRat(lastLoc.translate(-2, 0));
+            actions[14] = Action.getBuildRat(lastLoc.translate(2, 0));
+            actions[15] = Action.getBuildRat(lastLoc.translate(3, 0));
 
-            actions[16] = NodeManager.Actions.getBuildRat(lastLoc.translate(-3, -1));
-            actions[17] = NodeManager.Actions.getBuildRat(lastLoc.translate(-2, -1));
-            actions[18] = NodeManager.Actions.getBuildRat(lastLoc.translate(2, -1));
-            actions[19] = NodeManager.Actions.getBuildRat(lastLoc.translate(3, -1));
+            actions[16] = Action.getBuildRat(lastLoc.translate(-3, -1));
+            actions[17] = Action.getBuildRat(lastLoc.translate(-2, -1));
+            actions[18] = Action.getBuildRat(lastLoc.translate(2, -1));
+            actions[19] = Action.getBuildRat(lastLoc.translate(3, -1));
 
-            actions[20] = NodeManager.Actions.getBuildRat(lastLoc.translate(-2, -2));
-            actions[21] = NodeManager.Actions.getBuildRat(lastLoc.translate(-1, -2));
-            actions[22] = NodeManager.Actions.getBuildRat(lastLoc.translate(0, -2));
-            actions[23] = NodeManager.Actions.getBuildRat(lastLoc.translate(1, -2));
-            actions[24] = NodeManager.Actions.getBuildRat(lastLoc.translate(2, -2));
+            actions[20] = Action.getBuildRat(lastLoc.translate(-2, -2));
+            actions[21] = Action.getBuildRat(lastLoc.translate(-1, -2));
+            actions[22] = Action.getBuildRat(lastLoc.translate(0, -2));
+            actions[23] = Action.getBuildRat(lastLoc.translate(1, -2));
+            actions[24] = Action.getBuildRat(lastLoc.translate(2, -2));
 
-            actions[25] = NodeManager.Actions.getBuildRat(lastLoc.translate(-1, -3));
-            actions[26] = NodeManager.Actions.getBuildRat(lastLoc.translate(0, -3));
-            actions[27] = NodeManager.Actions.getBuildRat(lastLoc.translate(1, -3));
+            actions[25] = Action.getBuildRat(lastLoc.translate(-1, -3));
+            actions[26] = Action.getBuildRat(lastLoc.translate(0, -3));
+            actions[27] = Action.getBuildRat(lastLoc.translate(1, -3));
         }
 
         for (int i = SPAWNABLE_LOCATIONS; --i >= 0;) {
