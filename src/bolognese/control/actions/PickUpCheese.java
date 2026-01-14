@@ -37,4 +37,9 @@ public final class PickUpCheese extends Action {
         Globals.updateMapInfo(cheeseLoc);
         return true;
     }
+
+    @Override
+    protected String paramString() {
+        return cheeseLoc.toString();
+    }
 }

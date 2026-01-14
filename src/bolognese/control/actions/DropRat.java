@@ -50,4 +50,9 @@ public final class DropRat extends Action {
         Globals.resetNearbyRobots();
         return true;
     }
+
+    @Override
+    protected String paramString() {
+        return dropDir.toString();
+    }
 }

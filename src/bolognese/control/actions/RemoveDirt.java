@@ -35,4 +35,9 @@ public final class RemoveDirt extends Action {
         Globals.updateMapInfo(dirtLoc);
         return true;
     }
+
+    @Override
+    protected String paramString() {
+        return dirtLoc.toString();
+    }
 }

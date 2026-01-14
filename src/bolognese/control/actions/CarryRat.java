@@ -35,4 +35,9 @@ public final class CarryRat extends Action {
         Globals.updateRobotInfo(ratLoc); // Sets the loc to null
         return true;
     }
+
+    @Override
+    protected String paramString() {
+        return ratLoc.toString();
+    }
 }

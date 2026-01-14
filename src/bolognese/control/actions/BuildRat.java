@@ -37,4 +37,9 @@ public final class BuildRat extends Action {
         Globals.resetNearbyRobots();
         return true;
     }
+
+    @Override
+    protected String paramString() {
+        return goalLoc.toString();
+    }
 }

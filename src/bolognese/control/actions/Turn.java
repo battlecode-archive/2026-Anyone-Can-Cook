@@ -61,4 +61,9 @@ public final class Turn extends Action {
         Globals.updateCheeseMineLocations();
         return true;
     }
+
+    @Override
+    protected String paramString() {
+        return turnDir.toString();
+    }
 }

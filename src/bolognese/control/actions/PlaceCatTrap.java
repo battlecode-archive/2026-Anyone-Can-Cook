@@ -35,4 +35,9 @@ public final class PlaceCatTrap extends Action {
         Globals.updateMapInfo(trapLoc);
         return true;
     }
+
+    @Override
+    protected String paramString() {
+        return trapLoc.toString();
+    }
 }

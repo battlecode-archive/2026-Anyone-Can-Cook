@@ -36,4 +36,9 @@ public final class TransferCheese extends Action {
         Globals.RC.transferCheese(goalLoc, cheeseAmt);
         return true;
     }
+
+    @Override
+    protected String paramString() {
+        return new StringBuilder().append(goalLoc).append(", ").append(cheeseAmt).toString();
+    }
 }
