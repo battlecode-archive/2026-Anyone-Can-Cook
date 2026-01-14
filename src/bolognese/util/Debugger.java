@@ -35,23 +35,23 @@ public final class Debugger {
     }
 
     public static void error(String msg) {
-        log(Level.ERROR, msg);
+        log(Level.ERROR, msg, 2);
     }
 
     public static void warn(String msg) {
-        log(Level.WARN, msg);
+        log(Level.WARN, msg, 2);
     }
 
     public static void info(String msg) {
-        log(Level.INFO, msg);
+        log(Level.INFO, msg, 2);
     }
 
     public static void debug(String msg) {
-        log(Level.DEBUG, msg);
+        log(Level.DEBUG, msg, 2);
     }
 
     public static void fine(String msg) {
-        log(Level.FINE, msg);
+        log(Level.FINE, msg, 2);
     }
 
     private static final StringBuilder STRING_BUILDER = new StringBuilder();
@@ -81,11 +81,13 @@ public final class Debugger {
         return STRING_BUILDER.length() == 0 ? "null" : STRING_BUILDER.toString();
     }
 
-    private static void log(Level level, String msg) {
+    private static void log(Level level, String msg, int callDepth) {
         if (!ENABLED || level.compareTo(logLevel) > 0 || !shouldLog(msg)) {
             return;
         }
-        System.out.println(String.format("%5s", level.name()) + " | " + getDebugString() + " - " + msg);
+        StackTraceElement e = new Throwable().getStackTrace()[callDepth];
+        System.out.println(String.format("%5s | %s - %s (%s:%s)", level.name(), getDebugString(), msg, e.getFileName(),
+                e.getLineNumber()));
     }
 
     public static void exception(Exception e) {
@@ -115,7 +117,7 @@ public final class Debugger {
         clockStart = Clock.getBytecodeNum() + RESET_CLOCK_OVERHEAD;
         clockLast = clockStart;
         clockLabel = label;
-        Debugger.info("Starting Clock " + clockLabel);
+        Debugger.log(Level.INFO, "Starting Clock " + clockLabel, 2);
     }
 
     // Hand tuned value, update this if you update the below function
@@ -123,8 +125,8 @@ public final class Debugger {
 
     public static void showClock(String label) {
         int now = Clock.getBytecodeNum();
-        Debugger.info("Showing Clock " + clockLabel + " (" + label + ") - "
-                + (now - clockStart) + " (+" + (now - clockLast) + ")");
+        Debugger.log(Level.INFO, "Showing Clock " + clockLabel + " (" + label + ") - "
+                + (now - clockStart) + " (+" + (now - clockLast) + ")", 2);
         clockLast = now + SHOW_CLOCK_OVERHEAD;
         clockStart += SHOW_CLOCK_OVERHEAD;
     }
