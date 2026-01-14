@@ -10,7 +10,7 @@ public final class Debugger {
 
     // Define filters for the loggeed outputs (robot id, message contents, etc)
     public static boolean shouldLog(String msg) {
-        return Globals.RC.getType().isBabyRatType();
+        return Globals.RC.getID() == 10973;
     }
 
     public enum Level {
