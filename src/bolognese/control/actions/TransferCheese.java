@@ -13,7 +13,9 @@ public final class TransferCheese extends Action {
     public static TransferCheese get(MapLocation loc, int cheese) {
         int id = transferCheeseIndices.get(loc, cheese);
         if (id == -1) {
-            id = transferCheeseIndices.put(loc, cheese, Node.Pool.put(new TransferCheese(loc, cheese)));
+            TransferCheese transferCheese = new TransferCheese(loc, cheese);
+            id = transferCheeseIndices.put(loc, cheese, transferCheese.ID);
+            return transferCheese;
         }
         return (TransferCheese) Node.Pool.get(id);
     }

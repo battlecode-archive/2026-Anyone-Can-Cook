@@ -13,7 +13,9 @@ public final class BuildRat extends Action {
     public static BuildRat get(MapLocation loc) {
         int id = buildRatIndices.get(loc);
         if (id == -1) {
-            id = buildRatIndices.put(loc, Node.Pool.put(new BuildRat(loc)));
+            BuildRat buildRat = new BuildRat(loc);
+            id = buildRatIndices.put(loc, buildRat.ID);
+            return buildRat;
         }
         BuildRat builder = (BuildRat) Node.Pool.get(id);
         return builder;

@@ -20,12 +20,13 @@ public class PathfindMove extends Goal {
     public static PathfindMove get(MapLocation loc) {
         int index = targetIndices.get(loc);
         if (index == -1) {
-            index = targetIndices.put(loc, Node.Pool.put(new PathfindMove(loc)));
+            PathfindMove pathfindMove = new PathfindMove(loc);
+            index = targetIndices.put(loc, pathfindMove.ID);
+            return pathfindMove;
         }
         return (PathfindMove) Node.Pool.get(index);
     }
 
-    private Move[] moveDirections = new Move[Direction.values().length];
     private final MapLocation target;
 
     public PathfindMove(MapLocation target) {
@@ -65,7 +66,5 @@ public class PathfindMove extends Goal {
         }
         return new NodeDistribution(new Node[] { pathfindingMove, Move.get(diagonalRight), Move.get(diagonalLeft) },
                 new double[] { 1, 0.5, 0.5 });
-
     }
-
 }

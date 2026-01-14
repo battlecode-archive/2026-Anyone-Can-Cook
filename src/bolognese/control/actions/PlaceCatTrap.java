@@ -13,7 +13,9 @@ public final class PlaceCatTrap extends Action {
     public static PlaceCatTrap get(MapLocation loc) {
         int id = placeCatTrapIndices.get(loc);
         if (id == -1) {
-            id = placeCatTrapIndices.put(loc, Node.Pool.put(new PlaceCatTrap(loc)));
+            PlaceCatTrap placeCatTrap = new PlaceCatTrap(loc);
+            id = placeCatTrapIndices.put(loc, placeCatTrap.ID);
+            return placeCatTrap;
         }
         return (PlaceCatTrap) Node.Pool.get(id);
     }

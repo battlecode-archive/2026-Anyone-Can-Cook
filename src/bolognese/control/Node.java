@@ -10,18 +10,13 @@ import bolognese.util.Debugger;
 public sealed abstract class Node permits Goal, Action {
 
     /**
-     * A unique identifier for this action instance. This is different from the
-     * index used in the pool. Every node has a unique ID.
+     * A unique identifier for this action instance. This doubles as the index to
+     * find the node in the pool
      */
     public final int ID;
 
-    /**
-     * The next ID we can give out to a node
-     */
-    private static int nextID = 0;
-
     Node() {
-        ID = nextID++;
+        ID = Pool.put(this);
     }
 
     /**
@@ -33,7 +28,7 @@ public sealed abstract class Node permits Goal, Action {
          *
          * NOTE: POWERS OF 2 ARE MORE BYTECODE EFFICIENT
          */
-        private static final int NODE_CHUNK_SIZE = 32;
+        private static final int NODE_CHUNK_SIZE = 64;
 
         /**
          * The maximum number of node chunks
@@ -51,13 +46,13 @@ public sealed abstract class Node permits Goal, Action {
         private static int chunkNum = 0;
         private static int chunkOffset = 0;
 
-        public static int put(Node node) {
+        protected static int put(Node node) {
             int index = chunkNum * NODE_CHUNK_SIZE + chunkOffset;
             if (chunkOffset == 0) {
                 nodes[chunkNum] = new Node[NODE_CHUNK_SIZE];
             }
             nodes[chunkNum][chunkOffset++] = node;
-            chunkOffset &= NODE_CHUNK_SIZE;
+            chunkOffset %= NODE_CHUNK_SIZE;
             if (chunkOffset == 0) {
                 ++chunkNum;
             }

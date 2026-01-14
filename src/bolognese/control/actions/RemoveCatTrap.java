@@ -13,7 +13,9 @@ public final class RemoveCatTrap extends Action {
     public static RemoveCatTrap get(MapLocation loc) {
         int id = removeCatTrapIndices.get(loc);
         if (id == -1) {
-            id = removeCatTrapIndices.put(loc, Node.Pool.put(new RemoveCatTrap(loc)));
+            RemoveCatTrap removeCatTrap = new RemoveCatTrap(loc);
+            id = removeCatTrapIndices.put(loc, removeCatTrap.ID);
+            return removeCatTrap;
         }
         return (RemoveCatTrap) Node.Pool.get(id);
     }

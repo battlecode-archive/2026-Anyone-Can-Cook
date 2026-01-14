@@ -13,7 +13,9 @@ public final class RemoveDirt extends Action {
     public static RemoveDirt get(MapLocation loc) {
         int id = removeDirtIndices.get(loc);
         if (id == -1) {
-            id = removeDirtIndices.put(loc, Node.Pool.put(new RemoveDirt(loc)));
+            RemoveDirt removeDirt = new RemoveDirt(loc);
+            id = removeDirtIndices.put(loc, removeDirt.ID);
+            return removeDirt;
         }
         return (RemoveDirt) Node.Pool.get(id);
     }

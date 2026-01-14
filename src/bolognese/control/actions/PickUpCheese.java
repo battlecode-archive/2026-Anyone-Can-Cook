@@ -13,7 +13,9 @@ public final class PickUpCheese extends Action {
     public static PickUpCheese get(MapLocation loc) {
         int id = pickUpCheeseIndices.get(loc);
         if (id == -1) {
-            id = pickUpCheeseIndices.put(loc, Node.Pool.put(new PickUpCheese(loc)));
+            PickUpCheese pickUpCheese = new PickUpCheese(loc);
+            id = pickUpCheeseIndices.put(loc, pickUpCheese.ID);
+            return pickUpCheese;
         }
         return (PickUpCheese) Node.Pool.get(id);
     }

@@ -13,7 +13,9 @@ public final class CarryRat extends Action {
     public static CarryRat get(MapLocation loc) {
         int id = carryRatIndices.get(loc);
         if (id == -1) {
-            id = carryRatIndices.put(loc, Node.Pool.put(new CarryRat(loc)));
+            CarryRat carryRat = new CarryRat(loc);
+            id = carryRatIndices.put(loc, carryRat.ID);
+            return carryRat;
         }
         return (CarryRat) Node.Pool.get(id);
     }

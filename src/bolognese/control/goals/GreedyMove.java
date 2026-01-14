@@ -14,7 +14,9 @@ public class GreedyMove extends Goal {
     public static GreedyMove get(MapLocation loc) {
         int index = targetIndices.get(loc);
         if (index == -1) {
-            index = targetIndices.put(loc, Node.Pool.put(new GreedyMove(loc)));
+            GreedyMove greedyMove = new GreedyMove(loc);
+            index = targetIndices.put(loc, greedyMove.ID);
+            return greedyMove;
         }
         return (GreedyMove) Node.Pool.get(index);
     }

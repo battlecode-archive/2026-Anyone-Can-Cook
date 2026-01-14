@@ -13,7 +13,9 @@ public final class RemoveRatTrap extends Action {
     public static RemoveRatTrap get(MapLocation loc) {
         int id = removeRatTrapIndices.get(loc);
         if (id == -1) {
-            id = removeRatTrapIndices.put(loc, Node.Pool.put(new RemoveRatTrap(loc)));
+            RemoveRatTrap removeRatTrap = new RemoveRatTrap(loc);
+            id = removeRatTrapIndices.put(loc, removeRatTrap.ID);
+            return removeRatTrap;
         }
         return (RemoveRatTrap) Node.Pool.get(id);
     }

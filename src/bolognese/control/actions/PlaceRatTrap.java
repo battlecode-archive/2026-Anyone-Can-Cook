@@ -13,7 +13,9 @@ public final class PlaceRatTrap extends Action {
     public static PlaceRatTrap get(MapLocation loc) {
         int id = placeRatTrapIndices.get(loc);
         if (id == -1) {
-            id = placeRatTrapIndices.put(loc, Node.Pool.put(new PlaceRatTrap(loc)));
+            PlaceRatTrap placeRatTrap = new PlaceRatTrap(loc);
+            id = placeRatTrapIndices.put(loc, placeRatTrap.ID);
+            return placeRatTrap;
         }
         return (PlaceRatTrap) Node.Pool.get(id);
     }
