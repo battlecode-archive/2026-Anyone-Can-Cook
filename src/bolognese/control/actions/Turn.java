@@ -1,5 +1,6 @@
 package bolognese.control.actions;
 
+import alfredo.util.SymmetryManager;
 import battlecode.common.*;
 
 import bolognese.control.*;
@@ -53,6 +54,9 @@ public final class Turn extends Action {
         Globals.resetEnemyRatKings();
         Globals.resetNearbyRobots();
         Globals.resetCats();
+
+        // TODO: skip this call once we are out of rush-mode
+        SymmetryManager.getSym();
 
         Globals.updateCheeseMineLocations();
         return true;
