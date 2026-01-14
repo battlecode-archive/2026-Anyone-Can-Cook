@@ -36,14 +36,18 @@ public class PathfindMove extends Goal {
     public NodeDistribution getSubNodes() {
         // TO IMPLEMENT A DIFFERENT PATHFINDING ALGORITHM:
         // replace the type of pathfindingMove with one of your making
-        // requirements: it must return a distribution with only 1 direction (with
-        // weight 1.0)
-        // it must also have a public Direction chosenMoveDirection that gets set by
-        // getSubNodes
-        GreedyMove pathfindingMove = GreedyMove.get(target);
+        // requirements:    it must return a distribution with only 1 direction (with weight 1.0)
+        //                  it must also have a public Direction chosenMoveDirection that gets set by getSubNodes
+        BugnavMove pathfindingMove = BugnavMove.get(target);
 
-        Direction diagonalRight = pathfindingMove.getMove().rotateRight();
-        Direction diagonalLeft = pathfindingMove.getMove().rotateLeft();
+        Direction pathfindingDirection = pathfindingMove.getMove();
+        if(pathfindingDirection == null){
+            //If pathfinding direction returns null, we return a NoOp
+            return NodeDistribution.EMPTY;
+        }
+
+        Direction diagonalRight = pathfindingDirection.rotateRight();
+        Direction diagonalLeft = pathfindingDirection.rotateLeft();
         boolean canMoveDiagonallyRight = Globals.RC.canMove(diagonalRight);
         boolean canMoveDiagonallyLeft = Globals.RC.canMove(diagonalLeft);
 

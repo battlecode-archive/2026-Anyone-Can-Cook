@@ -18,9 +18,9 @@ public final class Globals {
 
     public static FastMath FASTMATH;
 
-    public static MapLocation MAP_CENTER;
+    public static BugNav BUGNAV;
 
-    public static java.util.Random RANDOM;
+    public static MapLocation MAP_CENTER;
 
     public static int MAX_NUM_CHEESE_MINES;
 
@@ -280,10 +280,10 @@ public final class Globals {
         FASTMATH = new FastMath();
         FASTMATH.initRand();
 
-        MAP_CENTER = new MapLocation(RC.getMapWidth() >> 1, RC.getMapHeight() >> 1);
+        BUGNAV = new BugNav();
+        
 
-        RANDOM = new java.util.Random();
-        RANDOM.setSeed(RC.getID());
+        MAP_CENTER = new MapLocation(RC.getMapWidth() >> 1, RC.getMapHeight() >> 1);
 
         MAX_NUM_CHEESE_MINES = RC.getMapWidth() * RC.getMapHeight() / GameConstants.MIN_CHEESE_MINE_SPACING_SQUARED;
         cheeseMineLocations = new FastSpatialStorage(MAX_NUM_CHEESE_MINES);
