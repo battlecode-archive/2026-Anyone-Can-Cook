@@ -22,25 +22,25 @@ public class BugnavMove extends Goal {
 
     private final MapLocation target;
 
-    // @Justin idk how to make this visible to its parent node (PathfindMove)
-    // lmk if this is the correct way of doing it
-    public Direction chosenMoveDirection = null;
-    public MapLocation myLoc = null;
+    private Direction cacheDir = null;
+    private MapLocation cacheLoc = null;
 
     public BugnavMove(MapLocation target) {
         this.target = target;
     }
 
     public Direction getMove() {
-        if (chosenMoveDirection == null || myLoc == null || myLoc != Globals.RC.getLocation()) {
-            myLoc = Globals.RC.getLocation();
-            chosenMoveDirection = Globals.BUGNAV.directionTo(target);
+        if (cacheDir == null || cacheDir == Direction.CENTER || Globals.RC.getLocation() != cacheLoc) {
+            Debugger.info("CacheMiss");
+            cacheLoc = Globals.RC.getLocation();
+            cacheDir = Globals.BUGNAV.directionTo(target);
         }
-        return chosenMoveDirection;
+        return cacheDir;
     }
 
     public NodeDistribution getSubNodes() {
         Direction goalDir = getMove();
+        Debugger.info("getMove() returned " + goalDir);
 
         Move l = Move.get(goalDir.rotateLeft());
         Move c = Move.get(goalDir);
@@ -55,7 +55,7 @@ public class BugnavMove extends Goal {
         if (l.canRun()) {
             return new NodeDistribution(l, 1);
         }
-        return new NodeDistribution(Move.get(Direction.CENTER), 1);
+        return NodeDistribution.EMPTY;
     }
 
     // Bugnav implementation
