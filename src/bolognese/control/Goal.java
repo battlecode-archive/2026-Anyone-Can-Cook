@@ -29,8 +29,7 @@ non-sealed public abstract class Goal extends Node {
     public abstract NodeDistribution getSubNodes();
 
     @Override
-    final public String toString() {
-        String fullClassName = getClass().toString();
-        return "Goal:" + fullClassName.substring(fullClassName.lastIndexOf('.') + 1);
+    final protected String nodeCategory() {
+        return "Goal";
     }
 }

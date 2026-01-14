@@ -63,4 +63,20 @@ public sealed abstract class Node permits Goal, Action {
             return nodes[index / NODE_CHUNK_SIZE][index % NODE_CHUNK_SIZE];
         }
     }
+
+    @Override
+    final public String toString() {
+        String fullClassName = getClass().toString();
+        return new StringBuilder().append(nodeCategory()).append(":")
+                .append(fullClassName.substring(fullClassName.lastIndexOf('.') + 1)).append("(").append(paramString())
+                .append(")").toString();
+    }
+
+    protected String nodeCategory() {
+        return "";
+    }
+
+    protected String paramString() {
+        return "";
+    }
 }

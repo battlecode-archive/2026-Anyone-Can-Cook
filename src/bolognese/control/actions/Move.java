@@ -5,7 +5,6 @@ import battlecode.common.*;
 
 import bolognese.control.*;
 import bolognese.impl.*;
-import bolognese.util.Debugger;
 
 public final class Move extends Action {
 
@@ -68,5 +67,10 @@ public final class Move extends Action {
             Comms.updateKingLocation();
         }
         return true;
+    }
+
+    @Override
+    protected String paramString() {
+        return goalDir.toString();
     }
 }

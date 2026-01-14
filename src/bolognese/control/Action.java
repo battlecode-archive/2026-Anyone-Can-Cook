@@ -49,8 +49,7 @@ non-sealed public abstract class Action extends Node {
     }
 
     @Override
-    final public String toString() {
-        String fullClassName = getClass().toString();
-        return "Action:" + fullClassName.substring(fullClassName.lastIndexOf('.') + 1);
+    final protected String nodeCategory() {
+        return "Action";
     }
 }
