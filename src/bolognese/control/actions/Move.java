@@ -1,5 +1,6 @@
 package bolognese.control.actions;
 
+import alfredo.util.SymmetryManager;
 import battlecode.common.*;
 
 import bolognese.control.*;
@@ -47,12 +48,22 @@ public final class Move extends Action {
     }
 
     public boolean runUnchecked() throws GameActionException {
-        Globals.RC.move(goalDir);
+        if (Globals.RC.getDirection() != goalDir) {
+            Globals.RC.turn(goalDir);
+            //TODO: consider run a round of sensing between turning and moving (maybe senses 1-2 extra tiles)
+        }
+        if(goalDir==Direction.CENTER){
+            return true;
+        }
+        Globals.RC.moveForward();
         Globals.resetNearbyMapInfos();
         Globals.resetNearbyCheese();
         Globals.resetEnemyRatKings();
         Globals.resetNearbyRobots();
         Globals.resetCats();
+
+        // TODO: skip this call once we are out of rush-mode
+        SymmetryManager.checkSym();
 
         Globals.updateCheeseMineLocations();
         if (Globals.RC.getType() == UnitType.RAT_KING) {

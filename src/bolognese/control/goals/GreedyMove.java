@@ -21,27 +21,39 @@ public class GreedyMove extends Goal {
 
     private final MapLocation target;
 
-    private final NodeDistribution moves = new NodeDistribution(new Move[3]);
+    //@Justin idk how to make this visible to its parent node (PathfindMove)
+    //lmk if this is the correct way of doing it
+    public Direction chosenMoveDirection = null;
+    public MapLocation myLoc = null;
 
     public GreedyMove(MapLocation target) {
         this.target = target;
     }
 
+    public Direction getBestDirection(){
+        if (chosenMoveDirection==null || myLoc==null || myLoc!=Globals.RC.getLocation()){
+            myLoc = Globals.RC.getLocation();
+            chosenMoveDirection = myLoc.directionTo(target);
+        }
+        return chosenMoveDirection;
+    }
+
     public NodeDistribution getSubNodes() {
-        Direction goalDir = Globals.RC.getLocation().directionTo(target);
+        Direction goalDir = getBestDirection();
 
         Move l = Move.get(goalDir.rotateLeft());
         Move c = Move.get(goalDir);
         Move r = Move.get(goalDir.rotateRight());
 
-        moves.values[0] = l;
-        moves.values[1] = c;
-        moves.values[2] = r;
-
-        moves.weights[0] = l.canRun() ? 1 : 0;
-        moves.weights[1] = c.canRun() ? 1 : 0;
-        moves.weights[2] = r.canRun() ? 1 : 0;
-
-        return moves;
+        if (c.canRun()) {
+            return new NodeDistribution(c, 1);
+        }
+        if (r.canRun()) {
+            return new NodeDistribution(r, 1);
+        }
+        if (l.canRun()) {
+            return new NodeDistribution(l, 1);
+        }
+        return new NodeDistribution(Move.get(Direction.CENTER), 1);
     }
 }

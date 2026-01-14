@@ -1,0 +1,65 @@
+package bolognese.control.goals;
+
+import battlecode.common.*;
+
+import bolognese.control.actions.*;
+import bolognese.control.*;
+import bolognese.impl.*;
+import bolognese.util.*;
+
+/**
+ * PathfindMove is a wrapper class for whatever pathfinding algo we want to use
+ * That way, all our goals can just call PathfindMove, and we only have to
+ * change 1 file to change the pathfinding of our bot
+ * Additionally, it will come backed in with alternative move directions
+ */
+public class PathfindMove extends Goal {
+
+    private static final LocToIntMap targetIndices = new LocToIntMap();
+
+    public static PathfindMove get(MapLocation loc) {
+        int index = targetIndices.get(loc);
+        if (index == -1) {
+            index = targetIndices.put(loc, Node.Pool.put(new PathfindMove(loc)));
+        }
+        return (PathfindMove) Node.Pool.get(index);
+    }
+
+    private Move[] moveDirections = new Move[Direction.values().length];
+    private final MapLocation target;
+
+    public PathfindMove(MapLocation target) {
+        this.target = target;
+    }
+
+    @Override
+    public NodeDistribution getSubNodes() {
+        // TO IMPLEMENT A DIFFERENT PATHFINDING ALGORITHM:
+        // replace the type of pathfindingMove with one of your making
+        // requirements:    it must return a distribution with only 1 direction (with weight 1.0)
+        //                  it must also have a public Direction chosenMoveDirection that gets set by getSubNodes
+        GreedyMove pathfindingMove = GreedyMove.get(target);
+
+        Direction diagonalRight = pathfindingMove.getBestDirection().rotateRight();
+        Direction diagonalLeft = pathfindingMove.getBestDirection().rotateLeft();
+        boolean canMoveDiagonallyRight = Globals.RC.canMove(diagonalRight);
+        boolean canMoveDiagonallyLeft = Globals.RC.canMove(diagonalLeft);
+
+        if (!canMoveDiagonallyRight && !canMoveDiagonallyLeft) {
+            return new NodeDistribution(new Node[] { pathfindingMove },
+                    new double[] { 1 });
+        }
+        if(canMoveDiagonallyRight && !canMoveDiagonallyLeft){
+            return new NodeDistribution(new Node[] { pathfindingMove, Move.get(diagonalRight) },
+                    new double[] { 1, 0.5 });
+        }
+        if(!canMoveDiagonallyRight && canMoveDiagonallyLeft){
+            return new NodeDistribution(new Node[] { pathfindingMove, Move.get(diagonalLeft) },
+                    new double[] { 1, 0.5 });
+        }
+        return new NodeDistribution(new Node[] { pathfindingMove, Move.get(diagonalRight), Move.get(diagonalLeft) },
+                    new double[] { 1, 0.5, 0.5 });
+
+    }
+
+}
