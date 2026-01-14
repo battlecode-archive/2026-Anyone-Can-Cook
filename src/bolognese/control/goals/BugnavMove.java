@@ -7,13 +7,15 @@ import bolognese.control.*;
 import bolognese.impl.*;
 import bolognese.util.*;
 
-public class BugnavMove extends Goal{
+public class BugnavMove extends Goal {
     private static final LocToIntMap targetIndices = new LocToIntMap();
 
     public static BugnavMove get(MapLocation loc) {
         int index = targetIndices.get(loc);
         if (index == -1) {
-            index = targetIndices.put(loc, Node.Pool.put(new BugnavMove(loc)));
+            BugnavMove bugnavMove = new BugnavMove(loc);
+            index = targetIndices.put(loc, bugnavMove.ID);
+            return bugnavMove;
         }
         return (BugnavMove) Node.Pool.get(index);
     }
