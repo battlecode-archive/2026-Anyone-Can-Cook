@@ -40,8 +40,8 @@ public class PathfindMove extends Goal {
         //                  it must also have a public Direction chosenMoveDirection that gets set by getSubNodes
         GreedyMove pathfindingMove = GreedyMove.get(target);
 
-        Direction diagonalRight = pathfindingMove.chosenMoveDirection.rotateRight();
-        Direction diagonalLeft = pathfindingMove.chosenMoveDirection.rotateLeft();
+        Direction diagonalRight = pathfindingMove.getBestDirection().rotateRight();
+        Direction diagonalLeft = pathfindingMove.getBestDirection().rotateLeft();
         boolean canMoveDiagonallyRight = Globals.RC.canMove(diagonalRight);
         boolean canMoveDiagonallyLeft = Globals.RC.canMove(diagonalLeft);
 
