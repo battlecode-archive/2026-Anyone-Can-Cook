@@ -40,21 +40,19 @@ public final class Move extends Action {
     }
 
     public boolean canRun() {
-        // TODO: Take this out eventually, just for debugging
-        if (goalDir.equals(Direction.CENTER)) {
-            Debugger.error("Tried to move to the center");
-        }
-        return !goalDir.equals(Direction.CENTER) && Globals.RC.canMove(goalDir);
+        return Globals.RC.canMove(goalDir);
     }
 
     public boolean runUnchecked() throws GameActionException {
-        if (Globals.RC.getDirection() != goalDir) {
-            Globals.RC.turn(goalDir);
-            //TODO: consider run a round of sensing between turning and moving (maybe senses 1-2 extra tiles)
-        }
-        if(goalDir==Direction.CENTER){
+        if (goalDir == Direction.CENTER) {
             return true;
         }
+        if (Globals.RC.getDirection() != goalDir && Globals.RC.canTurn(goalDir)) {
+            Globals.RC.turn(goalDir);
+            // TODO: consider run a round of sensing between turning and moving (maybe
+            // senses 1-2 extra tiles)
+        }
+
         Globals.RC.moveForward();
         Globals.resetNearbyMapInfos();
         Globals.resetNearbyCheese();

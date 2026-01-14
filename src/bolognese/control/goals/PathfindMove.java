@@ -36,12 +36,14 @@ public class PathfindMove extends Goal {
     public NodeDistribution getSubNodes() {
         // TO IMPLEMENT A DIFFERENT PATHFINDING ALGORITHM:
         // replace the type of pathfindingMove with one of your making
-        // requirements:    it must return a distribution with only 1 direction (with weight 1.0)
-        //                  it must also have a public Direction chosenMoveDirection that gets set by getSubNodes
+        // requirements: it must return a distribution with only 1 direction (with
+        // weight 1.0)
+        // it must also have a public Direction chosenMoveDirection that gets set by
+        // getSubNodes
         GreedyMove pathfindingMove = GreedyMove.get(target);
 
-        Direction diagonalRight = pathfindingMove.getBestDirection().rotateRight();
-        Direction diagonalLeft = pathfindingMove.getBestDirection().rotateLeft();
+        Direction diagonalRight = pathfindingMove.getMove().rotateRight();
+        Direction diagonalLeft = pathfindingMove.getMove().rotateLeft();
         boolean canMoveDiagonallyRight = Globals.RC.canMove(diagonalRight);
         boolean canMoveDiagonallyLeft = Globals.RC.canMove(diagonalLeft);
 
@@ -49,16 +51,16 @@ public class PathfindMove extends Goal {
             return new NodeDistribution(new Node[] { pathfindingMove },
                     new double[] { 1 });
         }
-        if(canMoveDiagonallyRight && !canMoveDiagonallyLeft){
+        if (canMoveDiagonallyRight && !canMoveDiagonallyLeft) {
             return new NodeDistribution(new Node[] { pathfindingMove, Move.get(diagonalRight) },
                     new double[] { 1, 0.5 });
         }
-        if(!canMoveDiagonallyRight && canMoveDiagonallyLeft){
+        if (!canMoveDiagonallyRight && canMoveDiagonallyLeft) {
             return new NodeDistribution(new Node[] { pathfindingMove, Move.get(diagonalLeft) },
                     new double[] { 1, 0.5 });
         }
         return new NodeDistribution(new Node[] { pathfindingMove, Move.get(diagonalRight), Move.get(diagonalLeft) },
-                    new double[] { 1, 0.5, 0.5 });
+                new double[] { 1, 0.5, 0.5 });
 
     }
 

@@ -97,9 +97,7 @@ public final class GoalRunner {
                 }
             }
         }
-
         return candidate.value;
-
     }
 
     /*
