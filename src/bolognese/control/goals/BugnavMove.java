@@ -31,7 +31,6 @@ public class BugnavMove extends Goal {
 
     public Direction getMove() {
         if (cacheDir == null || cacheDir == Direction.CENTER || Globals.RC.getLocation() != cacheLoc) {
-            Debugger.info("CacheMiss");
             cacheLoc = Globals.RC.getLocation();
             cacheDir = Globals.BUGNAV.directionTo(target);
         }
@@ -40,7 +39,6 @@ public class BugnavMove extends Goal {
 
     public NodeDistribution getSubNodes() {
         Direction goalDir = getMove();
-        Debugger.info("getMove() returned " + goalDir);
 
         Move l = Move.get(goalDir.rotateLeft());
         Move c = Move.get(goalDir);
