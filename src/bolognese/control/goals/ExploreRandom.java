@@ -14,7 +14,7 @@ import bolognese.impl.*;
 
 public final class ExploreRandom extends Goal {
 
-    public static final Explore EXPLORE = new Explore();
+    public static final ExploreRandom EXPLORE = new ExploreRandom();
 
     private static final int EXPLORE_TARGET_DONE_DISTANCE_SQ = 5;
 

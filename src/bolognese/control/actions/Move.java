@@ -48,7 +48,7 @@ public final class Move extends Action {
     }
 
     public boolean runUnchecked() throws GameActionException {
-        if (Globals.RC.getDirection != goalDir) {
+        if (Globals.RC.getDirection() != goalDir) {
             Globals.RC.turn(goalDir);
             //TODO: consider run a round of sensing between turning and moving (maybe senses 1-2 extra tiles)
         }
