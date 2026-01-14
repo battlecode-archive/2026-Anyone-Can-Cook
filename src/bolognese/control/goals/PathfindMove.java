@@ -37,13 +37,13 @@ public class PathfindMove extends Goal {
     public NodeDistribution getSubNodes() {
         // TO IMPLEMENT A DIFFERENT PATHFINDING ALGORITHM:
         // replace the type of pathfindingMove with one of your making
-        // requirements:    it must return a distribution with only 1 direction (with weight 1.0)
-        //                  it must also have a public Direction chosenMoveDirection that gets set by getSubNodes
+        // requirements:
+        // - it must have a Direction getMove() function
         BugnavMove pathfindingMove = BugnavMove.get(target);
 
         Direction pathfindingDirection = pathfindingMove.getMove();
-        if(pathfindingDirection == null){
-            //If pathfinding direction returns null, we return a NoOp
+        if (pathfindingDirection == null) {
+            // If pathfinding direction returns null, we return a NoOp
             return NodeDistribution.EMPTY;
         }
 
@@ -66,5 +66,10 @@ public class PathfindMove extends Goal {
         }
         return new NodeDistribution(new Node[] { pathfindingMove, Move.get(diagonalRight), Move.get(diagonalLeft) },
                 new double[] { 1, 0.5, 0.5 });
+    }
+
+    @Override
+    protected String paramString() {
+        return target.toString();
     }
 }

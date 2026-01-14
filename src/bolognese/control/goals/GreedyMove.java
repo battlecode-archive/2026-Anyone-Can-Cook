@@ -52,4 +52,9 @@ public class GreedyMove extends Goal {
         }
         return NodeDistribution.EMPTY;
     }
+
+    @Override
+    protected String paramString() {
+        return target.toString();
+    }
 }

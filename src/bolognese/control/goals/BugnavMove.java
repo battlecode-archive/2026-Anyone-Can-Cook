@@ -56,6 +56,8 @@ public class BugnavMove extends Goal {
         return NodeDistribution.EMPTY;
     }
 
-    // Bugnav implementation
-
+    @Override
+    protected String paramString() {
+        return target.toString();
+    }
 }
