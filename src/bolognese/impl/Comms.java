@@ -253,7 +253,7 @@ public class Comms {
 
         Squeak squeak = squeakQueue.poll();
         // Poll squeaks until we get one that isn't expired
-        while (squeak != null && squeak.expirationRound > Globals.RC.getRoundNum()) {
+        while (squeak != null && squeak.expirationRound < Globals.RC.getRoundNum()) {
             squeak = squeakQueue.poll();
         }
         // If we didn't get one, check if we are supposed to squeak anyways
@@ -265,7 +265,7 @@ public class Comms {
         }
         // Check if we can pack a second squeak into our message
         Squeak squeak2 = squeakQueue.poll();
-        while (squeak2 != null && squeak.expirationRound > Globals.RC.getRoundNum()) {
+        while (squeak2 != null && squeak.expirationRound < Globals.RC.getRoundNum()) {
             squeak2 = squeakQueue.poll();
         }
         // Merge it into squeak 1

@@ -220,8 +220,8 @@ public final class Globals {
     }
 
     public static boolean canSeeMe(RobotInfo robot) {
-        MapLocation myLoc = RC.getLocation();
-        MapLocation location = robot.getLocation();
+        MapLocation myLoc = robot.getLocation();
+        MapLocation location = RC.getLocation();
         int distanceSquared = robot.getType().getVisionRadiusSquared();
         Direction facingDir = robot.getDirection();
         double theta = robot.getType().getVisionAngle();
