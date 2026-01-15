@@ -1,0 +1,213 @@
+package bolognese.control.goals;
+
+import bolognese.util.*;
+import bolognese.control.*;
+import bolognese.control.actions.Move;
+import bolognese.impl.Comms;
+import bolognese.impl.Globals;
+import battlecode.common.*;
+
+public class AvoidCat extends Goal {
+
+    public static AvoidCat AVOIDCAT = new AvoidCat();
+
+    // TODO: change if Teh Devs ever change cat vision radius
+    // Note: currently, UnitType.CAT.visionConeRadiusSquared() returns 17
+    public static final int CAT_VISION_RADIUS_PLUS_TWO_MOVES = 34;
+    public static final int CAT_VISION_RADIUS_PLUS_ADJACENT = 20;
+    public static final int CAT_VISION_RADIUS = 10;
+
+    @Override
+    public NodeDistribution getSubNodes() {
+        // If we are within 34 distanceSquared of a cat, we could theoretically move
+        // into its vision range next turn
+        MapLocation myLoc = Globals.RC.getLocation();
+        if (!Globals.RC.isMovementReady() || Globals.getCats().isEmpty()
+                || Globals.getCats().getClosest(myLoc).distanceSquaredTo(myLoc) > CAT_VISION_RADIUS_PLUS_TWO_MOVES) {
+            return NodeDistribution.EMPTY;
+        }
+
+        MapLocation catLoc = Globals.getCats().getClosest(myLoc);
+        int catId = Globals.getCatID(catLoc);
+
+        // Is cat within our vision?
+        if (Globals.RC.canSenseRobot(catId)) {
+            // Pretty sure just sensing the cat is more efficient than iterating through the
+            // nearbyRobots array
+            try {
+                RobotInfo catInfo = Globals.RC.senseRobot(catId);
+
+                // Can cat see us?
+                if (Globals.canSeeMe(catInfo)) {
+                    // Chances are, cat is locked onto us
+
+                    // Squeak the cat's location
+                    Comms.squeakCat(catInfo, 1, 1);
+
+                    if (Globals.getEnemyRatKings().isEmpty()) {
+                        // Run away from nearest ally king
+                        return baitCat(Globals.getKingLocations().getClosest(myLoc).directionTo(myLoc), catInfo);
+                    } else {
+                        // Run towards nearest enemy king
+                        return baitCat(myLoc.directionTo(Globals.getEnemyRatKings().getClosest(myLoc)), catInfo);
+                    }
+                }
+            } catch (Exception e) {
+            }
+
+            // Cat can't see us
+            catLoc = convertBottomLeftCatLocToRealCatLoc(catLoc, myLoc);
+            if (myLoc.distanceSquaredTo(catLoc) > CAT_VISION_RADIUS) {
+                // We are outside the cat's vision radius
+                return avoidCats();
+            }
+
+            // Cat can't see us, but we are within its vision radius
+            // This means we are behind it
+            return sneakAwayFromCats();
+        }
+
+        // Cat isn't within our vision
+        return avoidCats();
+    }
+
+    /**
+     * Method that returns the movement distribution to bait a Cat
+     * Assumes we are already in its vision
+     * We never want to move in a direction that is similar to d.opposite()
+     * (The whole objective is to bait the cat away from d.opposite())
+     * Additionally, we can leverage the fact that the cat is righthanded by
+     * favoring moving to locations on its left
+     * Finally, we want to avoid moving to locations adjacent to the cat (so we
+     * don't get instakilled)
+     */
+    private NodeDistribution baitCat(Direction d, RobotInfo catInfo) {
+        Direction[] validDirections = { d, d.rotateRight(), d.rotateLeft(), d.rotateRight().rotateRight(),
+                d.rotateLeft().rotateLeft() };
+        int[] weights = { 2, 2, 2, 1, 1 };
+        MapLocation myLoc = Globals.RC.getLocation();
+        MapLocation catLoc = convertBottomLeftCatLocToRealCatLoc(catInfo.getLocation(), myLoc);
+        Direction myLocToCatLoc = myLoc.directionTo(catLoc);
+
+        for (int i = validDirections.length; --i >= 0;) {
+            if (validDirections[i] == myLocToCatLoc.rotateRight()
+                    || validDirections[i] == myLocToCatLoc.rotateRight().rotateRight()
+                    || validDirections[i] == myLocToCatLoc.rotateRight().rotateRight().rotateRight()) {
+                // Favor righthanded moves (cat is also righthanded)
+                ++weights[i];
+            }
+            if (myLoc.add(validDirections[i]).isAdjacentTo(catLoc)) {
+                // We do not want to move to a location that is adjacent to a cat ever
+                // Cat's instakill when they step on baby rats
+                weights[i] = 0;
+            }
+        }
+
+        Move[] nodes = { Move.get(d), Move.get(d.rotateRight()), Move.get(d.rotateLeft()),
+                Move.get(d.rotateRight().rotateRight()), Move.get(d.rotateLeft().rotateLeft()) };
+
+        return new NodeDistribution(nodes, weights);
+    }
+
+    /**
+     * Simple method that returns a movement distribution that tries to keep us out
+     * of cats' vision range
+     * Assumes we are already out of the cat's vision range
+     * It is likely we call this when the cat isn't in our vision
+     * Takes into account the recency of the cat's location
+     */
+    private NodeDistribution avoidCats() {
+        Direction[] directions = Direction.values();
+        final int MAX_WEIGHT = 20; // TODO: adjust this value to be the age of a cat location where we start
+                                   // ignoring it
+        int[] weights = { MAX_WEIGHT, MAX_WEIGHT, MAX_WEIGHT, MAX_WEIGHT, MAX_WEIGHT, MAX_WEIGHT, MAX_WEIGHT,
+                MAX_WEIGHT };
+        // Only 8 because we want to exclude Direction.CENTER
+
+        Move[] nodes = new Move[weights.length];
+        MapLocation myLoc = Globals.RC.getLocation();
+        FastIterableLocSet allCats = Globals.getCats().getAllInRange(myLoc, CAT_VISION_RADIUS_PLUS_TWO_MOVES);
+        if (allCats.size == 0) {
+            return NodeDistribution.EMPTY;
+        }
+        MapLocation[] allCatLocs = allCats.getIterable();
+
+        for (int i = weights.length; --i >= 0;) {
+            nodes[i] = Move.get(directions[i]);
+            for (int j = allCats.size; --j >= 0;) {
+                // age = how many rounds since the cat was last seen
+                int age = Globals.getCatLastUpdate(Globals.getCatID(allCatLocs[j]));
+                MapLocation catLoc = convertBottomLeftCatLocToRealCatLoc(allCatLocs[j], myLoc);
+                int moveLocDistanceSquaredToCat = myLoc.add(directions[i]).distanceSquaredTo(catLoc);
+                if (moveLocDistanceSquaredToCat <= CAT_VISION_RADIUS) {
+                    // formula that divides weights[i] (originally set to MAX_WEIGHTS) by a value
+                    // that decreases as age increases
+                    // we want weights[i]=0 at age=0
+                    // and we want weights[i] = MAX_WEIGHTS at age=MAX_WEIGHTS
+                    weights[i] /= Math.max(MAX_WEIGHT + 1 - age, 1);
+                } else if (moveLocDistanceSquaredToCat <= CAT_VISION_RADIUS_PLUS_ADJACENT) {
+                    // being cat vision radius-adjacent is bad, but not as bad as being within the
+                    // cat vision radius
+                    weights[i] /= Math.max(MAX_WEIGHT / 2 - age, 1);
+                }
+            }
+        }
+        return new NodeDistribution(nodes, weights);
+    }
+
+    /**
+     * Simple method that returns a movement distribution that tries to move us out
+     * of cats' vision range
+     * Assumes we are in the cat's vision range, but out of its vision cone/angle
+     * It is possible we call this when the cat isn't in our vision
+     * Takes into account the recency of the cat's location
+     */
+    private NodeDistribution sneakAwayFromCats() {
+        Direction[] directions = Direction.values();
+        final int MAX_WEIGHT = 20; // TODO: adjust this value to be the age of a cat location where we start
+                                   // ignoring it
+        int[] weights = { MAX_WEIGHT, MAX_WEIGHT, MAX_WEIGHT, MAX_WEIGHT, MAX_WEIGHT, MAX_WEIGHT, MAX_WEIGHT,
+                MAX_WEIGHT };
+        // Only 8 because we want to exclude Direction.CENTER
+
+        Move[] nodes = new Move[weights.length];
+        MapLocation myLoc = Globals.RC.getLocation();
+        FastIterableLocSet allCats = Globals.getCats().getAllInRange(myLoc, CAT_VISION_RADIUS);
+        MapLocation[] allCatLocs = allCats.getIterable();
+
+        for (int i = weights.length; --i >= 0;) {
+            nodes[i] = Move.get(directions[i]);
+            for (int j = allCats.size; --j >= 0;) {
+                // age = how many rounds since the cat was last seen
+                int age = Globals.getCatLastUpdate(Globals.getCatID(allCatLocs[j]));
+                MapLocation catLoc = convertBottomLeftCatLocToRealCatLoc(allCatLocs[j], myLoc);
+                int myLocDistanceSquaredToCat = myLoc.distanceSquaredTo(catLoc);
+                int moveLocDistanceSquaredToCat = myLoc.add(directions[i]).distanceSquaredTo(catLoc);
+                if (myLocDistanceSquaredToCat >= moveLocDistanceSquaredToCat) {
+                    // formula that divides weights[i] (originally set to MAX_WEIGHTS) by a value
+                    // that decreases as age increases
+                    // we want weights[i]=0 at age=0
+                    // and we want weights[i] = MAX_WEIGHTS at age=MAX_WEIGHTS
+                    weights[i] /= Math.max(MAX_WEIGHT + 1 - age, 1);
+                }
+            }
+        }
+        return new NodeDistribution(nodes, weights);
+    }
+
+    private MapLocation convertBottomLeftCatLocToRealCatLoc(MapLocation catLoc, MapLocation myLoc) {
+        // Returns the cat component that is closest to us
+        // Input param catLoc is the bottom left corner of the cat
+        int dx = myLoc.x - catLoc.x;
+        int dy = myLoc.y - catLoc.x;
+
+        if (dx > 0) {
+            catLoc = catLoc.add(Direction.EAST);
+        }
+        if (dy > 0) {
+            catLoc = catLoc.add(Direction.NORTH);
+        }
+        return catLoc;
+    }
+
+}
