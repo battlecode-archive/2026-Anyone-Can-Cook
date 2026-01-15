@@ -53,19 +53,18 @@ public class PathfindMove extends Goal {
         boolean canMoveDiagonallyLeft = Globals.RC.canMove(diagonalLeft);
 
         if (pathfindingDirection == Direction.CENTER || (!canMoveDiagonallyRight && !canMoveDiagonallyLeft)) {
-            return new NodeDistribution(new Node[] { pathfindingMove },
-                    new double[] { 1 });
+            return new NodeDistribution(pathfindingMove, 1);
         }
         if (canMoveDiagonallyRight && !canMoveDiagonallyLeft) {
             return new NodeDistribution(new Node[] { pathfindingMove, Move.get(diagonalRight) },
-                    new double[] { 1, 0.5 });
+                    new int[] { 2, 1 });
         }
         if (!canMoveDiagonallyRight && canMoveDiagonallyLeft) {
             return new NodeDistribution(new Node[] { pathfindingMove, Move.get(diagonalLeft) },
-                    new double[] { 1, 0.5 });
+                    new int[] { 2, 1 });
         }
         return new NodeDistribution(new Node[] { pathfindingMove, Move.get(diagonalRight), Move.get(diagonalLeft) },
-                new double[] { 1, 0.5, 0.5 });
+                new int[] { 2, 1, 1 });
     }
 
     @Override

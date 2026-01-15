@@ -49,7 +49,7 @@ public final class CollectVisibleCheese extends Goal {
             actions[8] = PickUpCheese.get(lastLoc.translate(0, 0)); // C
         }
 
-        double[] weights = new double[COLLECTABLE_LOCATIONS + MOVE_CHOICES];
+        int[] weights = new int[COLLECTABLE_LOCATIONS + MOVE_CHOICES];
         MapLocation[] cheeseLocs = nearbyCheese.getIterable();
 
         for (int i = nearbyCheese.size; --i >= 0;) {
@@ -67,15 +67,15 @@ public final class CollectVisibleCheese extends Goal {
                     break;
                 // Otherwise, move to the location with weights scaled by distance
                 default:
-                    double distWeight = 10 / (double) distanceSq;
+                    int distWeight = Character.MAX_VALUE / distanceSq;
                     weights[dirOrdinal + COLLECTABLE_LOCATIONS] = actions[dirOrdinal + COLLECTABLE_LOCATIONS].canRun()
                             ? distWeight
                             : 0;
                     weights[lDirOrdinal + COLLECTABLE_LOCATIONS] = actions[lDirOrdinal + COLLECTABLE_LOCATIONS].canRun()
-                            ? distWeight * 0.5
+                            ? distWeight / 2
                             : 0;
                     weights[rDirOrdinal + COLLECTABLE_LOCATIONS] = actions[rDirOrdinal + COLLECTABLE_LOCATIONS].canRun()
-                            ? distWeight * 0.5
+                            ? distWeight / 2
                             : 0;
             }
         }

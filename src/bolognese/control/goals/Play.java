@@ -9,8 +9,8 @@ public final class Play extends Goal {
 
     private final Node[] robotTypes = new Node[] { BabyRat.BABY_RAT, RatKing.RAT_KING };
 
-    private final double[] babyWeights = new double[] { 1, 0 };
-    private final double[] kingWeights = new double[] { 0, 1 };
+    private final int[] babyWeights = new int[] { 1, 0 };
+    private final int[] kingWeights = new int[] { 0, 1 };
 
     public NodeDistribution getSubNodes() {
         return new NodeDistribution(robotTypes,

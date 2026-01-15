@@ -51,56 +51,37 @@ public final class GoalRunner {
         }
 
         // The priority queue of Nodes to search next
-        final PriorityQueue<Weighted<Goal>> fringe = new PriorityQueue<>(
+        final PriorityQueue<WeightedNode> fringe = new PriorityQueue<>(
                 (w1, w2) -> Double.compare(w2.weight, w1.weight));
 
         // Map of actions to their masses
-        final IntToDoubleMap actions = new IntToDoubleMap();
-
-        // The best action we have found
-        Weighted<Action> candidate = new Weighted<>(new EndTurn(), 0);
-        Debugger.setDebugString(candidate.toString());
+        final NodeDistribution actions = new NodeDistribution();
 
         // Pull from the queue until we run out or have a plurality
-        fringe.add(new Weighted<>((Goal) root, 1));
-        Weighted<Goal> item;
+        fringe.add(new WeightedNode(root.ID, 1));
+        WeightedNode item;
         while ((item = fringe.poll()) != null) {
-            Debugger.debug("Evaluating " + item);
-            Goal goal = item.value;
-            double weight = item.weight;
 
-            NodeDistribution subNodes = goal.getSubNodes().normalize();
-            if (subNodes == null) {
-                continue;
-            }
-            double[] weights = subNodes.getWeights();
-            Node[] nodes = subNodes.getValues();
-            for (int i = nodes.length; --i >= 0;) {
-                if (weights[i] == 0) {
+            // Get the sub-nodes, max-normalized by the provided input weight
+            NodeDistribution subNodes = ((Goal) Node.Pool.get(item.ID)).getSubNodes().normalize(item.weight);
+
+            // Iterate over the sub-nodes, add goals to fringe, add actions to map
+            for (int i = subNodes.size(); --i >= 0;) {
+                WeightedNode subNode = subNodes.atIndex(i);
+                if (subNode.weight == 0) {
                     continue;
                 }
-                switch (nodes[i]) {
+                switch (Node.Pool.get(subNode.ID)) {
                     case Goal subGoal -> {
-                        Weighted<Goal> weighted = new Weighted<Goal>(subGoal, weight * weights[i]);
-                        Debugger.fine("Pushing " + weighted + " to the queue");
-                        fringe.add(weighted);
+                        fringe.add(subNode);
                     }
                     case Action action -> {
-                        double newWeight = weight * weights[i] + actions.get(action.ID);
-                        Debugger.fine("Putting action " + action + " with weight " + newWeight);
-                        double mass = actions.put(action.ID, newWeight);
-                        // TODO: Once we have a candidate, we can start checking bytecode limits
-                        // and stop iterating if we get close
-                        if (mass > candidate.weight) {
-                            candidate = new Weighted<>(action, mass);
-                            Debugger.debug("Found new best action " + candidate);
-                            Debugger.setDebugString(candidate.toString());
-                        }
+                        actions.putOrIncrement(subNode.ID, subNode.weight);
                     }
                 }
             }
         }
-        return candidate.value;
+        return (Action) Node.Pool.get(actions.getBest());
     }
 
     /*

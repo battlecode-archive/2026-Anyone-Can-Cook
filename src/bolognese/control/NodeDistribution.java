@@ -1,80 +1,99 @@
 package bolognese.control;
 
-import bolognese.util.Debugger;
+import bolognese.control.actions.EndTurn;
 
-/**
- * Represents a distribution of objects. The weights of the distribution must
- * add to 1.
- */
-public final class NodeDistribution {
+public class NodeDistribution {
+
+    public NodeDistribution() {
+    }
+
+    public NodeDistribution(int id, int weight) {
+        putOrGet(id, weight);
+    }
+
+    public NodeDistribution(Node node, int weight) {
+        putOrGet(node.ID, weight);
+    }
+
+    /**
+     * Prefer not to use this one, it is needlessly more expensive
+     */
+    @Deprecated
+    public NodeDistribution(Node[] nodes, int[] weights) {
+        for (int i = nodes.length; --i >= 0;) {
+            putOrGet(nodes[i].ID, weights[i]);
+        }
+    }
 
     public static final NodeDistribution EMPTY = new NodeDistribution();
 
-    /**
-     * The internal data for the Distribution type
-     */
-    public final double[] weights;
-    public final Node[] values;
+    private final StringBuilder data = new StringBuilder();
+    private int maxValue = 0;
 
-    @SafeVarargs
-    public NodeDistribution(Node... values) {
-        this.values = values;
-        this.weights = new double[values.length];
-    }
-
-    public NodeDistribution(Node[] values, double[] weights) {
-        Debugger.ASSERT(values.length == weights.length, "Distribution value and weight array lengths must be equal");
-        this.values = values;
-        this.weights = weights;
-    }
-
-    public NodeDistribution(Node value, double weight) {
-        this.values = new Node[] { value };
-        this.weights = new double[] { weight };
-    }
-
-    /**
-     * Returns the number of entries in the Distribution
-     */
-    public int size() {
-        return this.values.length;
-    }
-
-    /**
-     * Gets a specific entry from the distribution as a Weighted<T>
-     */
-    public Weighted<Node> entry(int i) {
-        return new Weighted<>(this.values[i], this.weights[i]);
-    }
-
-    /**
-     * Returns the weights of the distribution
-     */
-    public double[] getWeights() {
-        return this.weights;
-    }
-
-    /**
-     * Returns the values of the distribution
-     */
-    public Node[] getValues() {
-        return this.values;
-    }
-
-    /**
-     * Normalizes the weights in the array using min-max normalization (with a
-     * special case to return all 1 when the range is 0)
-     */
-    public NodeDistribution normalize() {
-        double maxWeight = Double.MIN_VALUE;
-        for (int i = weights.length; --i >= 0;) {
-            maxWeight = Math.max(weights[i], maxWeight);
+    public final int putOrIncrement(int key, int value) {
+        String keyStr = new StringBuilder().append((char) key).append(Character.MAX_VALUE).toString();
+        int index = data.indexOf(keyStr);
+        if (index == -1) {
+            data.append(keyStr).append((char) value);
+        } else {
+            value = data.charAt(index + 2) + value;
+            data.setCharAt(index + 2, (char) value);
         }
-        if (maxWeight == 0) {
-            return null;
+        maxValue = Math.max(value, maxValue);
+        return value;
+    }
+
+    public final int putOrGet(int key, int defaultVal) {
+        String keyStr = new StringBuilder().append((char) key).append(Character.MAX_VALUE).toString();
+        int index = data.indexOf(keyStr);
+        if (index == -1) {
+            data.append(keyStr).append((char) defaultVal);
+            maxValue = Math.max(defaultVal, maxValue);
+            return defaultVal;
         }
-        for (int i = weights.length; --i >= 0;) {
-            weights[i] /= maxWeight;
+        return data.charAt(index + 2);
+    }
+
+    public final void swapKeyAtIndex(int index, int newKey) {
+        data.setCharAt(index * 3, (char) newKey);
+    }
+
+    public final int getInverse(int val, int defaultKey) {
+        String valStr = new StringBuilder().append(Character.MAX_VALUE).append((char) val).toString();
+        int index = data.indexOf(valStr);
+        if (index == -1) {
+            return defaultKey;
+        }
+        return data.charAt(index - 1);
+    }
+
+    public final WeightedNode atIndex(int index) {
+        index *= 3;
+        return new WeightedNode(data.charAt(index), data.charAt(index + 2));
+    }
+
+    public final int size() {
+        return data.length() / 3;
+    }
+
+    public final void reset() {
+        data.setLength(0);
+        maxValue = 0;
+    }
+
+    public final int getBest() {
+        return getInverse(maxValue, EndTurn.END_TURN.ID);
+    }
+
+    /**
+     * Applies max-normalization to the weihts, setting the max value to newMax
+     */
+    public final NodeDistribution normalize(int newMax) {
+        if (maxValue == 0) {
+            return NodeDistribution.EMPTY;
+        }
+        for (int i = data.length() - 1; i > 0; i -= 3) {
+            data.setCharAt(i, (char) ((long) data.charAt(i) * (long) newMax / maxValue));
         }
         return this;
     }
