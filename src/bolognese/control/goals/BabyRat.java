@@ -6,7 +6,7 @@ public final class BabyRat extends Goal {
 
     public static final BabyRat BABY_RAT = new BabyRat();
 
-    private NodeDistribution distribution = new NodeDistribution(ExploreRandom.EXPLORE, 1);
+    private NodeDistribution distribution = new NodeDistribution(Rush.RUSH, 1);
 
     public NodeDistribution getSubNodes() {
         return distribution;

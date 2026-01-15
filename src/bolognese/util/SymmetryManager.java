@@ -195,7 +195,7 @@ public class SymmetryManager {
 
         if (rotationalInPlay && verticalInPlay && !horizontalInPlay) {
             // rotational first vs vertical first
-            if (selfToR > selfToV) {
+            if (selfToR <= selfToV) {
                 bestTarget = bR;
                 lowestExpectedPath = selfToR * .5 + (selfToR + rToV) * .5;
                 return bR;
@@ -207,7 +207,7 @@ public class SymmetryManager {
         }
         if (rotationalInPlay && horizontalInPlay && !verticalInPlay) {
             // rotational first vs horizontal first
-            if (selfToR > selfToH) {
+            if (selfToR <= selfToH) {
                 bestTarget = bR;
                 lowestExpectedPath = selfToR * .5 + (selfToR + rToH) * .5;
                 return bR;
@@ -219,7 +219,7 @@ public class SymmetryManager {
         }
         if (verticalInPlay && horizontalInPlay && !rotationalInPlay) {
             // vertical first vs horizontal first
-            if (selfToV > selfToH) {
+            if (selfToV <= selfToH) {
                 bestTarget = bV;
                 lowestExpectedPath = selfToV * .5 + (selfToV + hToV) * .5;
                 return bV;
