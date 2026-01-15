@@ -111,7 +111,7 @@ public final class Debugger {
     private static String clockLabel;
 
     // Hand tuned value, update this if you update the below function
-    private static final int RESET_CLOCK_OVERHEAD = 35;
+    private static final int RESET_CLOCK_OVERHEAD = 57;
 
     public static void resetClock(String label) {
         clockStart = Clock.getBytecodeNum() + RESET_CLOCK_OVERHEAD;
@@ -121,7 +121,7 @@ public final class Debugger {
     }
 
     // Hand tuned value, update this if you update the below function
-    private static final int SHOW_CLOCK_OVERHEAD = 44;
+    private static final int SHOW_CLOCK_OVERHEAD = 66;
 
     public static void showClock(String label) {
         int now = Clock.getBytecodeNum();
