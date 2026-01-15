@@ -10,7 +10,7 @@ public final class Debugger {
 
     // Define filters for the loggeed outputs (robot id, message contents, etc)
     public static boolean shouldLog(String msg) {
-        return true;
+        return Globals.RC.getID() == 13917;
     }
 
     public enum Level {
@@ -21,7 +21,7 @@ public final class Debugger {
         FINE,
     }
 
-    private static Level logLevel = Level.INFO;
+    private static Level logLevel = Level.DEBUG;
 
     public static void setLevel(Level level) {
         logLevel = level;

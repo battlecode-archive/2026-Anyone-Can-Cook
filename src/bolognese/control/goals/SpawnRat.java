@@ -77,9 +77,34 @@ public final class SpawnRat extends Goal {
             actions[27] = BuildRat.get(lastLoc.translate(1, -3));
         }
 
-        for (int i = SPAWNABLE_LOCATIONS; --i >= 0;) {
-            weights[i] = actions[i].canRun() ? 1 : 0;
-        }
+        weights[0] = actions[0].canRun() ? 1 : 0;
+        weights[1] = actions[1].canRun() ? 1 : 0;
+        weights[2] = actions[2].canRun() ? 1 : 0;
+        weights[3] = actions[3].canRun() ? 1 : 0;
+        weights[4] = actions[4].canRun() ? 1 : 0;
+        weights[5] = actions[5].canRun() ? 1 : 0;
+        weights[6] = actions[6].canRun() ? 1 : 0;
+        weights[7] = actions[7].canRun() ? 1 : 0;
+        weights[8] = actions[8].canRun() ? 1 : 0;
+        weights[9] = actions[9].canRun() ? 1 : 0;
+        weights[10] = actions[10].canRun() ? 1 : 0;
+        weights[11] = actions[11].canRun() ? 1 : 0;
+        weights[12] = actions[12].canRun() ? 1 : 0;
+        weights[13] = actions[13].canRun() ? 1 : 0;
+        weights[14] = actions[14].canRun() ? 1 : 0;
+        weights[15] = actions[15].canRun() ? 1 : 0;
+        weights[16] = actions[16].canRun() ? 1 : 0;
+        weights[17] = actions[17].canRun() ? 1 : 0;
+        weights[18] = actions[18].canRun() ? 1 : 0;
+        weights[19] = actions[19].canRun() ? 1 : 0;
+        weights[20] = actions[20].canRun() ? 1 : 0;
+        weights[21] = actions[21].canRun() ? 1 : 0;
+        weights[22] = actions[22].canRun() ? 1 : 0;
+        weights[23] = actions[23].canRun() ? 1 : 0;
+        weights[24] = actions[24].canRun() ? 1 : 0;
+        weights[25] = actions[25].canRun() ? 1 : 0;
+        weights[26] = actions[26].canRun() ? 1 : 0;
+        weights[27] = actions[27].canRun() ? 1 : 0;
 
         return new NodeDistribution(actions, weights);
     }

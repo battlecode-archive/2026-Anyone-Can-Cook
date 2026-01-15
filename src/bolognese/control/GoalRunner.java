@@ -86,11 +86,14 @@ public final class GoalRunner {
                         fringe.add(weighted);
                     }
                     case Action action -> {
-                        double mass = actions.put(action.ID, weight * weights[i] + actions.get(action.ID));
+                        double newWeight = weight * weights[i] + actions.get(action.ID);
+                        Debugger.fine("Putting action " + action + " with weight " + newWeight);
+                        double mass = actions.put(action.ID, newWeight);
                         // TODO: Once we have a candidate, we can start checking bytecode limits
                         // and stop iterating if we get close
                         if (mass > candidate.weight) {
                             candidate = new Weighted<>(action, mass);
+                            Debugger.debug("Found new best action " + candidate);
                             Debugger.setDebugString(candidate.toString());
                         }
                     }
