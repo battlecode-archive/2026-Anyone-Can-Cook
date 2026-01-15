@@ -39,9 +39,12 @@ public class BugnavMove extends Goal {
 
     public NodeDistribution getSubNodes() {
         Direction goalDir = getMove();
+        if(goalDir == null){
+            return NodeDistribution.EMPTY;
+        }
 
-        Move l = Move.get(goalDir.rotateLeft());
         Move c = Move.get(goalDir);
+        Move l = Move.get(goalDir.rotateLeft());
         Move r = Move.get(goalDir.rotateRight());
 
         if (c.canRun()) {

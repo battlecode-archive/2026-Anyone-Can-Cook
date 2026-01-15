@@ -52,7 +52,7 @@ public class PathfindMove extends Goal {
         boolean canMoveDiagonallyRight = Globals.RC.canMove(diagonalRight);
         boolean canMoveDiagonallyLeft = Globals.RC.canMove(diagonalLeft);
 
-        if (!canMoveDiagonallyRight && !canMoveDiagonallyLeft) {
+        if (pathfindingDirection == Direction.CENTER || (!canMoveDiagonallyRight && !canMoveDiagonallyLeft)) {
             return new NodeDistribution(new Node[] { pathfindingMove },
                     new double[] { 1 });
         }

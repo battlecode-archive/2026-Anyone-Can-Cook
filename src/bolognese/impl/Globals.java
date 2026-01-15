@@ -282,6 +282,9 @@ public final class Globals {
 
         BUGNAV = new BugNav();
         
+        //Set home-base in symmetry manager to spawn location for now...
+        SymmetryManager.setBase(RC.getLocation());
+        SymmetryManager.getBestExpectedTarget();
 
         MAP_CENTER = new MapLocation(RC.getMapWidth() >> 1, RC.getMapHeight() >> 1);
 
