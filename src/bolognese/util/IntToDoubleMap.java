@@ -6,12 +6,18 @@ public class IntToDoubleMap extends GenericMap {
     }
 
     public static String encodeKey(int key) {
-        return new StringBuilder().append(Character.MAX_VALUE).append((char) key)
+        Debugger.showClock("Encode key start");
+        String s = new StringBuilder().append(Character.MAX_VALUE).append((char) key)
                 .toString();
+        Debugger.showClock("Encode key end");
+        return s;
     }
 
     public static String encodeVal(double val) {
-        return String.format("%.6f", val);
+        Debugger.showClock("Encode val start");
+        String s = String.format("%.6f", val);
+        Debugger.showClock("Encoded val end");
+        return s;
     }
 
     public double put(int key, double val) {

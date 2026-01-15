@@ -1,6 +1,7 @@
 package bolognese.control.goals;
 
 import bolognese.control.*;
+import bolognese.impl.*;
 
 public final class RatKing extends Goal {
 
@@ -10,6 +11,12 @@ public final class RatKing extends Goal {
             new double[] { 1 });
 
     public NodeDistribution getSubNodes() {
+        if (Globals.RC.getRoundNum() > 1) {
+            if (Globals.RC.getRoundNum() > 2) {
+                Globals.RC.resign();
+            }
+            return NodeDistribution.EMPTY;
+        }
         return distribution;
     }
 }

@@ -44,12 +44,15 @@ public abstract class GenericMap {
      * Puts the given key / value pair in the map. Will replace an existing value
      */
     protected final void putInternal(String key, String value) {
+        Debugger.showClock("Put internal start");
         int index = data.indexOf(key);
         if (index == -1) {
+            Debugger.showClock("Put internal end");
             data.append(key).append(value);
             return;
         }
         data.replace(index + KEY_LENGTH, index + ENTRY_LENGTH, value);
+        Debugger.showClock("Put internal end");
     }
 
     /**
