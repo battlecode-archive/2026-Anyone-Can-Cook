@@ -29,11 +29,11 @@ public class Comms {
         private static final int ENEMY_KING = 2;
     }
 
-    private abstract class SqueakValue {
+    private static abstract class SqueakValue {
         abstract int constructMessage();
     }
 
-    private abstract class RobotSqueakValue extends SqueakValue {
+    private static abstract class RobotSqueakValue extends SqueakValue {
         private RobotInfo robot;
 
         abstract int getSqueakID();
@@ -66,7 +66,7 @@ public class Comms {
         }
     }
 
-    private final class KingSqueakValue extends RobotSqueakValue {
+    private static final class KingSqueakValue extends RobotSqueakValue {
         KingSqueakValue(RobotInfo king) {
             super(king);
         }
@@ -76,7 +76,7 @@ public class Comms {
         }
     }
 
-    private final class CatSqueakValue extends RobotSqueakValue {
+    private static final class CatSqueakValue extends RobotSqueakValue {
         CatSqueakValue(RobotInfo cat) {
             super(cat);
         }
@@ -115,7 +115,7 @@ public class Comms {
         }
     }
 
-    private class Squeak {
+    private static class Squeak {
         SqueakValue value;
         int priority;
         int expirationRound;
@@ -132,15 +132,15 @@ public class Comms {
             (s0, s1) -> Integer.compare(s0.priority, s1.priority));
     private static boolean forceSqueak = false;
 
-    public void squeakEnemyKing(RobotInfo king, int priority, int expiration) {
+    public static void squeakEnemyKing(RobotInfo king, int priority, int expiration) {
         squeakQueue.add(new Squeak(new KingSqueakValue(king), priority, expiration));
     }
 
-    public void squeakCat(RobotInfo cat, int priority, int expiration) {
+    public static void squeakCat(RobotInfo cat, int priority, int expiration) {
         squeakQueue.add(new Squeak(new CatSqueakValue(cat), priority, expiration));
     }
 
-    public void squeak() {
+    public static void squeak() {
         forceSqueak = true;
     }
 
