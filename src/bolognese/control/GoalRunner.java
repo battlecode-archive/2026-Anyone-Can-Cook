@@ -51,16 +51,15 @@ public final class GoalRunner {
         }
 
         // The priority queue of Nodes to search next
-        final PriorityQueue<WeightedNode> fringe = new PriorityQueue<>(
-                (w1, w2) -> Double.compare(w2.weight, w1.weight));
+        final WeightedNodeQueue fringe = new WeightedNodeQueue();
 
         // Map of actions to their masses
         final NodeDistribution actions = new NodeDistribution();
 
         // Pull from the queue until we run out or have a plurality
-        fringe.add(new WeightedNode(root.ID, 1));
+        fringe.push(root.ID, 1);
         WeightedNode item;
-        while ((item = fringe.poll()) != null) {
+        while ((item = fringe.pop()) != null) {
 
             // Get the sub-nodes, max-normalized by the provided input weight
             NodeDistribution subNodes = ((Goal) Node.Pool.get(item.ID)).getSubNodes().normalize(item.weight);
@@ -73,7 +72,7 @@ public final class GoalRunner {
                 }
                 switch (Node.Pool.get(subNode.ID)) {
                     case Goal subGoal -> {
-                        fringe.add(subNode);
+                        fringe.push(subNode.ID, subNode.weight);
                     }
                     case Action action -> {
                         actions.putOrIncrement(subNode.ID, subNode.weight);
