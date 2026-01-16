@@ -94,6 +94,9 @@ public final class SpawnRat extends Goal {
         }
 
         builder = BuildRat.get(loc.translate(-3, -1));
+        if (builder.canRun()) {
+            retDist.putOrGet(builder.ID, 1);
+        }
         builder = BuildRat.get(loc.translate(-2, -1));
         if (builder.canRun()) {
             retDist.putOrGet(builder.ID, 1);
