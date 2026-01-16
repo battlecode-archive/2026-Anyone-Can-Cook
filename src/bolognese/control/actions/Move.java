@@ -53,11 +53,11 @@ public final class Move extends Action {
         }
 
         Globals.RC.moveForward();
-        Globals.resetNearbyMapInfos();
-        Globals.resetNearbyCheese();
-        Globals.resetEnemyRatKings();
-        Globals.resetNearbyRobots();
-        Globals.resetCats();
+        Globals.Senses.nearbyMapInfos.reset();
+        Globals.Senses.nearbyRobotinfos.reset();
+        Globals.nearbyCheese.reset();
+        Globals.enemyRatKings.reset();
+        Globals.enemyCats.reset();
 
         // TODO: skip this call once we are out of rush-mode
         SymmetryManager.checkSym();

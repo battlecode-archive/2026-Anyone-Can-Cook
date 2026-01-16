@@ -31,7 +31,7 @@ public final class PlaceDirt extends Action {
 
     public boolean runUnchecked() throws GameActionException {
         Globals.RC.placeDirt(dirtLoc);
-        Globals.updateMapInfo(dirtLoc);
+        Globals.Senses.nearbyMapInfos.updateMapInfo(dirtLoc);
         return true;
     }
 

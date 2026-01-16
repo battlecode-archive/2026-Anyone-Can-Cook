@@ -33,8 +33,8 @@ public final class BuildRat extends Action {
 
     public boolean runUnchecked() throws GameActionException {
         Globals.RC.buildRat(goalLoc);
-        Globals.resetNearbyMapInfos();
-        Globals.resetNearbyRobots();
+        Globals.Senses.nearbyMapInfos.reset();
+        Globals.Senses.nearbyRobotinfos.reset();
         return true;
     }
 

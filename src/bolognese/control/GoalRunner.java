@@ -2,6 +2,7 @@ package bolognese.control;
 
 import java.util.PriorityQueue;
 
+import battlecode.common.GameActionException;
 import bolognese.control.actions.*;
 import bolognese.control.goals.*;
 import bolognese.impl.Globals;
@@ -40,7 +41,7 @@ public final class GoalRunner {
      * TODO: Think of a heuristic so that we can more efficiently search the DAG.
      * Something like A* but for goal weights.
      */
-    public static Action evaluate() {
+    public static Action evaluate() throws GameActionException {
         if (root == null) {
             return null;
         }

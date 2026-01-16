@@ -29,12 +29,13 @@ public final class EndTurn extends Action {
             Comms.heartbeat();
         }
         expectedRound = Globals.RC.getRoundNum();
+        Globals.kingLocations.reset();
+        Globals.Senses.nearbyMapInfos.reset();
+        Globals.Senses.nearbyRobotinfos.reset();
+        Globals.nearbyCheese.reset();
+        Globals.enemyRatKings.reset();
+        Globals.enemyCats.reset();
 
-        Globals.resetKingLocations();
-        Globals.resetNearbyMapInfos();
-        Globals.resetNearbyRobots();
-        Globals.resetNearbyCheese();
-        Globals.resetEnemyRatKings();
         Comms.readSqueaks();
         return true;
     }

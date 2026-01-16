@@ -55,7 +55,7 @@ public class SymmetryManager {
             return;
         if (getSym() != 0)
             return;
-        MapInfo[] infos = Globals.getNearbyMapInfos();
+        MapInfo[] infos = Globals.Senses.nearbyMapInfos.get();
         for (MapInfo m : infos) {
             if (Clock.getBytecodesLeft() < 400)
                 return;

@@ -1,0 +1,110 @@
+package bolognese.util;
+
+import battlecode.common.*;
+
+import bolognese.impl.*;
+import bolognese.impl.cached.*;
+
+public class EnemyInfoMap {
+
+    private SimpleCached<FastSpatialStorage> enemyRatKings = new SimpleCached<FastSpatialStorage>() {
+        public final void reload() {
+            instance = new FastSpatialStorage(data.length() / 6);
+            for (int i = data.length() - 3; (i -= 6) >= 0;) {
+                instance.add((char) i + 2, (char) i + 3);
+            }
+        }
+    };
+
+    public FastSpatialStorage getSpatialStorage() throws GameActionException {
+        return enemyRatKings.get();
+    }
+
+    public void reset() {
+        enemyRatKings.reset();
+    }
+
+    public int getHP(int id) {
+        id &= 0b111111;
+        String keyStr = new StringBuilder().append((char) id).append(Character.MAX_VALUE).toString();
+        int index = data.indexOf(keyStr);
+        if (index == -1) {
+            return -1;
+        }
+        return data.charAt(index + 5);
+    }
+
+    public int getLastUpdate(int id) {
+        id &= 0b111111;
+        String keyStr = new StringBuilder().append((char) id).append(Character.MAX_VALUE).toString();
+        int index = data.indexOf(keyStr);
+        if (index == -1) {
+            return -1;
+        }
+        return data.charAt(index + 4);
+    }
+
+    public MapLocation getLoc(int id) {
+        id &= 0b111111;
+        String keyStr = new StringBuilder().append((char) id).append(Character.MAX_VALUE).toString();
+        int index = data.indexOf(keyStr);
+        if (index == -1) {
+            return null;
+        }
+        return new MapLocation(data.charAt(index + 2), data.charAt(index + 3));
+    }
+
+    public int getID(MapLocation loc) {
+        String locStr = new StringBuilder().append(Character.MAX_VALUE).append((char) loc.x).append((char) loc.y)
+                .toString();
+        int index = data.indexOf(locStr);
+        if (index == -1) {
+            return -1;
+        }
+        return data.charAt(index - 1);
+    }
+
+    private final StringBuilder data = new StringBuilder();
+
+    public void update(RobotInfo info) {
+        update(info.getID(), info.getLocation(), info.getHealth());
+    }
+
+    public void update(int id, MapLocation loc, int round, int hp) {
+        id &= 0b111111;
+        String keyStr = new StringBuilder().append((char) id).append(Character.MAX_VALUE).toString();
+        int index = data.indexOf(keyStr);
+        if (index == -1) {
+            data.append(keyStr).append((char) loc.x).append((char) loc.y).append((char) round)
+                    .append((char) hp);
+        } else {
+            data.replace(index + 2, index + 6,
+                    new StringBuilder().append((char) loc.x).append((char) loc.y)
+                            .append(round).append((char) hp).toString());
+        }
+    }
+
+    // If we don't know the HP
+    public void update(int id, MapLocation loc, int round) {
+        id &= 0b111111;
+        String keyStr = new StringBuilder().append((char) id).append(Character.MAX_VALUE).toString();
+        int index = data.indexOf(keyStr);
+        if (index == -1) {
+            data.append(keyStr).append((char) loc.x).append((char) loc.y).append(round)
+                    .append((char) 500); // Assume a health of 500
+        } else {
+            data.replace(index + 2, index + 5,
+                    new StringBuilder().append((char) loc.x).append((char) loc.y)
+                            .append(round).toString());
+        }
+    }
+
+    public void remove(int id) {
+        id &= 0b111111;
+        String keyStr = new StringBuilder().append((char) id).append(Character.MAX_VALUE).toString();
+        int index = data.indexOf(keyStr);
+        if (index != -1) {
+            data.delete(index, index + 5);
+        }
+    }
+}

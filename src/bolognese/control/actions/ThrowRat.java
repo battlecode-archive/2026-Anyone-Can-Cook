@@ -26,7 +26,9 @@ public final class ThrowRat extends Action {
         //
         // Since we are adding a new robot, it is cheaper to just reset. Leaving this
         // note in case we switch to a different underlying data structure
-        Globals.resetNearbyRobots();
+        //
+        // TODO: Based on underlying structure this analysis may now be different
+        Globals.Senses.nearbyRobotinfos.reset();
         return true;
     }
 }

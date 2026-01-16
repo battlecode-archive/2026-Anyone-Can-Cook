@@ -29,9 +29,8 @@ public final class CollectVisibleCheese extends Goal {
 
     private MapLocation lastLoc = null;
 
-    public NodeDistribution getSubNodes() {
-
-        FastSpatialStorage nearbyCheese = Globals.getNearbyCheese();
+    public NodeDistribution getSubNodes() throws GameActionException {
+        FastSpatialStorage nearbyCheese = Globals.nearbyCheese.get();
         if (nearbyCheese.isEmpty()) {
             return NodeDistribution.EMPTY;
         }

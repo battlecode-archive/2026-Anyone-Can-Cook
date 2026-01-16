@@ -15,6 +15,8 @@ public final class SpawnRat extends Goal {
 
     /**
      * NOTE: ASSUMES WE CAN SPAWN A RAT IN ONE OF THE LOCATIONS
+     *
+     * TODO: Rewrite this, they changed king spawning
      */
     public NodeDistribution getSubNodes() {
         // If we cannot spawn a rat, give up early

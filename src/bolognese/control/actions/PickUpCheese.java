@@ -32,9 +32,9 @@ public final class PickUpCheese extends Action {
 
     public boolean runUnchecked() throws GameActionException {
         Globals.RC.pickUpCheese(cheeseLoc);
-        Globals.getNearbyCheese().remove(cheeseLoc);
+        Globals.nearbyCheese.get().remove(cheeseLoc);
 
-        Globals.updateMapInfo(cheeseLoc);
+        Globals.Senses.nearbyMapInfos.updateMapInfo(cheeseLoc);
         return true;
     }
 

@@ -19,9 +19,9 @@ public final class BecomeRatKing extends Action {
         Debugger.info("Became a rat king");
         Globals.initRatKing();
         // Vision radius increases when we become a rat king
-        Globals.resetNearbyMapInfos();
-        Globals.resetNearbyRobots();
-        Globals.resetEnemyRatKings();
+        Globals.Senses.nearbyMapInfos.reset();
+        Globals.Senses.nearbyRobotinfos.reset();
+        Globals.enemyRatKings.reset();
 
         Globals.updateCheeseMineLocations();
         return true;

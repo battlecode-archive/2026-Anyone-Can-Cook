@@ -1,0 +1,24 @@
+package bolognese.impl.cached;
+
+import battlecode.common.GameActionException;
+
+public abstract class SimpleCached<T> implements Cached<T> {
+    protected T instance;
+
+    public final void reset() {
+        instance = null;
+    }
+
+    public final T get() throws GameActionException {
+        if (!isCached()) {
+            reload();
+        }
+        return instance;
+    }
+
+    public final boolean isCached() {
+        return instance != null;
+    }
+
+    public abstract void reload() throws GameActionException;
+}

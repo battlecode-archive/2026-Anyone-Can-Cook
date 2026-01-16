@@ -1,5 +1,7 @@
 package bolognese.control;
 
+import battlecode.common.GameActionException;
+
 /**
  * The Goal class represents a longer term plan that the robot wants to carry
  * out. It is responsible for returning a weighted list of Nodes when it runs.
@@ -26,7 +28,7 @@ non-sealed public abstract class Goal extends Node {
      * The only requirements are that the total weights in the distribution must add
      * up to 1.
      */
-    public abstract NodeDistribution getSubNodes();
+    public abstract NodeDistribution getSubNodes() throws GameActionException;
 
     @Override
     final protected String nodeCategory() {

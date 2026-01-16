@@ -3,6 +3,7 @@ package bolognese.impl;
 import battlecode.common.*;
 
 import bolognese.control.actions.*;
+import bolognese.impl.cached.*;
 import bolognese.util.*;
 
 // This class must be initialized with all members before anything else is run. 
@@ -24,15 +25,18 @@ public final class Globals {
 
     public static int MAX_NUM_CHEESE_MINES;
 
-    // Useful action-maintained objects
+    // Wraps the sense methods into sensed types
+    public final static class Senses {
+        public static CachedMapInfoArray nearbyMapInfos = new CachedMapInfoArray();
+        public static CachedRobotInfoArray nearbyRobotinfos = new CachedRobotInfoArray();
+    }
 
-    public static double confidence = 0.5; // A double that represents how confident we are that our known gamestate
-                                           // accurately reflects the complete gamestate
+    // Useful action-maintained objects
 
     public static FastSpatialStorage cheeseMineLocations;
 
     public static void updateCheeseMineLocations() {
-        MapInfo[] infos = getNearbyMapInfos();
+        MapInfo[] infos = Senses.nearbyMapInfos.get();
         for (int i = infos.length; --i >= 0;) {
             MapInfo info = infos[i];
             if (info.hasCheeseMine()) {
@@ -43,180 +47,43 @@ public final class Globals {
 
     // Lazy-loaded objects
 
-    private static FastSpatialStorage kingLocations;
-
-    public static FastSpatialStorage getKingLocations() throws GameActionException {
-        if (kingLocations == null) {
-            kingLocations = Comms.getKingLocations();
+    public static SimpleCached<FastSpatialStorage> kingLocations = new SimpleCached<FastSpatialStorage>() {
+        public final void reload() throws GameActionException {
+            instance = Comms.getKingLocations();
         }
-        return kingLocations;
-    }
+    };
 
-    public static void resetKingLocations() {
-        // TODO: Maybe add a reset method to the FastSpatialStorage?
-        kingLocations = null;
-    }
-
-    private static MapInfo[] nearbyInfos;
-
-    public static void resetNearbyMapInfos() {
-        nearbyInfos = null;
-    }
-
-    public static void updateMapInfo(MapLocation loc) throws GameActionException {
-        for (int i = getNearbyMapInfos().length; --i >= 0;) {
-            if (nearbyInfos[i].getMapLocation().equals(loc)) {
-                nearbyInfos[i] = Globals.RC.senseMapInfo(loc);
-                return;
-            }
-        }
-    }
-
-    public static MapInfo[] getNearbyMapInfos() {
-        if (nearbyInfos == null) {
-            nearbyInfos = Globals.RC.senseNearbyMapInfos();
-        }
-        return nearbyInfos;
-    }
-
-    private static RobotInfo[] nearbyRobots;
-
-    public static void resetNearbyRobots() {
-        nearbyRobots = null;
-    }
-
-    public static void updateRobotInfo(int ID) throws GameActionException {
-        for (int i = getNearbyRobots().length; --i >= 0;) {
-            if (nearbyRobots[i] != null && nearbyRobots[i].getID() == ID) {
-                nearbyRobots[i] = Globals.RC.senseRobot(ID);
-                return;
-            }
-        }
-    }
-
-    public static void updateRobotInfo(MapLocation loc) throws GameActionException {
-        for (int i = getNearbyRobots().length; --i >= 0;) {
-            if (nearbyRobots[i] != null && nearbyRobots[i].getLocation().equals(loc)) {
-                nearbyRobots[i] = Globals.RC.senseRobotAtLocation(loc);
-                return;
-            }
-        }
-    }
-
-    /**
-     * NOTE: THIS MAY RETURN NULLS IN THE MIDDLE OF THE ARRAY IF WE KILL A ROBOT
-     */
-    public static RobotInfo[] getNearbyRobots() {
-        if (nearbyRobots == null) {
-            nearbyRobots = Globals.RC.senseNearbyRobots();
-        }
-        return nearbyRobots;
-    }
-
-    private static FastSpatialStorage nearbyCheese;
-
-    public static FastSpatialStorage getNearbyCheese() {
-        if (nearbyCheese == null) {
-            MapInfo[] infos = getNearbyMapInfos();
+    public static SimpleCached<FastSpatialStorage> nearbyCheese = new SimpleCached<FastSpatialStorage>() {
+        public final void reload() {
+            MapInfo[] infos = Senses.nearbyMapInfos.get();
             int infoLen = infos.length;
-            nearbyCheese = new FastSpatialStorage(infoLen);
+            instance = new FastSpatialStorage(infoLen);
             for (int i = infoLen; --i >= 0;) {
                 MapInfo info = infos[i];
                 if (info.getCheeseAmount() > 0) {
-                    Globals.nearbyCheese.add(info.getMapLocation());
+                    instance.add(info.getMapLocation());
                 }
             }
         }
-        return nearbyCheese;
-    }
+    };
 
-    public static void resetNearbyCheese() {
-        nearbyCheese = null;
-    }
+    public static EnemyInfoMap enemyRatKings = new EnemyInfoMap();
+    public static EnemyInfoMap enemyCats = new EnemyInfoMap();
 
-    private static FastSpatialStorage enemyRatKings = new FastSpatialStorage(GameConstants.MAX_NUMBER_OF_RAT_KINGS);
-    private static FastIntLocMap enemyRatKingLocs = new FastIntLocMap();
-    private static FastIntIntMap enemyRatKingUpdates = new FastIntIntMap();
-    private static FastIntIntMap enemyRatKingHp = new FastIntIntMap();
-
-    private static void updateEnemyRatKingsAndCats() {
-        if (enemyRatKings.isEmpty()) {
-            RobotInfo[] nearbyRobots = getNearbyRobots();
-            for (int i = nearbyRobots.length; --i >= 0;) {
-                RobotInfo info = nearbyRobots[i];
-                if (info == null) {
-                    continue;
-                }
-
-                int id = info.getID() & 0b111111;
-                MapLocation loc = info.getLocation();
-                if (info.getType().equals(UnitType.CAT)) {
-                    catHp.put(id, info.getHealth());
-                    catUpdates.put(id, RC.getRoundNum());
-                    catLocs.put(id, loc);
-                } else if (info.getType().equals(UnitType.RAT_KING)
-                        && RC.getTeam().opponent().equals(info.getTeam())) {
-                    // Store enemy kings only using the end of their ID.
-                    // TODO: Maybe reconsider this, it is because of stacking squeaks
-                    enemyRatKingHp.put(id, info.getHealth());
-                    enemyRatKingUpdates.put(id, RC.getRoundNum());
-                    enemyRatKingLocs.put(id, loc);
-                }
+    public static void updateEnemyRatKingsAndCats() {
+        RobotInfo[] nearbyRobots = Senses.nearbyRobotinfos.get();
+        for (int i = nearbyRobots.length; --i >= 0;) {
+            RobotInfo info = nearbyRobots[i];
+            if (info == null) {
+                continue;
             }
-            for (FastIntLocMap.Iterator itr = enemyRatKingLocs.getIterator(); itr.isValid(); itr.increment()) {
-                enemyRatKings.add(itr.getValue());
+            if (info.getType().equals(UnitType.CAT)) {
+                enemyCats.update(info);
+            } else if (info.getType().equals(UnitType.RAT_KING)
+                    && RC.getTeam().opponent().equals(info.getTeam())) {
+                enemyRatKings.update(info);
             }
-            for (FastIntLocMap.Iterator itr = catLocs.getIterator(); itr.isValid(); itr.increment()) {
-                cats.add(itr.getValue());
-            }
-
         }
-    }
-
-    public static void resetEnemyRatKings() {
-        enemyRatKings.clear();
-    }
-
-    public static FastSpatialStorage getEnemyRatKings() {
-        updateEnemyRatKingsAndCats();
-        return enemyRatKings;
-    }
-
-    public static int getEnemyKingHp(int id) {
-        updateEnemyRatKingsAndCats();
-        return enemyRatKingHp.get(id & 0b111111);
-    }
-
-    public static int getEnemyKingLastUpdate(int id) {
-        updateEnemyRatKingsAndCats();
-        return enemyRatKingUpdates.get(id & 0b111111);
-    }
-
-    // NOTE: This ID is the low bits of the ID
-    public static int getEnemyKingID(MapLocation loc) {
-        updateEnemyRatKingsAndCats();
-        return enemyRatKingLocs.getInverse(loc);
-    }
-
-    public static void addEnemyKingFromSqueak(int id, MapLocation loc, int squeakRound) {
-        // This is called at the beginning of the turn before we get the enemyRatKings
-        enemyRatKingLocs.put(id, loc);
-        enemyRatKingUpdates.put(id, squeakRound);
-    }
-
-    // NOTE: No official max number of cats
-    private static FastSpatialStorage cats = new FastSpatialStorage(100);
-    private static FastIntLocMap catLocs = new FastIntLocMap();
-    private static FastIntIntMap catUpdates = new FastIntIntMap();
-    private static FastIntIntMap catHp = new FastIntIntMap();
-
-    public static void resetCats() {
-        cats.clear();
-    }
-
-    public static FastSpatialStorage getCats() {
-        updateEnemyRatKingsAndCats();
-        return cats;
     }
 
     public static boolean canSeeMe(RobotInfo robot) {
@@ -245,32 +112,12 @@ public final class Globals {
             isValidAngle = true;
         } else {
             double cosSim = (facingDir.dx * dx + facingDir.dy * dy)
-                    / (Math.sqrt((dx * dx + dy * dy) * (facingDir.dx * facingDir.dx + facingDir.dy * facingDir.dy)));
+                    / (Math.sqrt(
+                            (dx * dx + dy * dy) * (facingDir.dx * facingDir.dx + facingDir.dy * facingDir.dy)));
             double halfAngle = Math.toDegrees(Math.abs(Math.acos(cosSim)));
             isValidAngle = halfAngle - adjustment <= theta / 2;
         }
         return isValidDistance && isValidAngle;
-    }
-
-    public static int getCatHp(int id) {
-        updateEnemyRatKingsAndCats();
-        return catHp.get(id & 0b111111);
-    }
-
-    public static int getCatLastUpdate(int id) {
-        updateEnemyRatKingsAndCats();
-        return catUpdates.get(id & 0b111111);
-    }
-
-    // NOTE: This ID is the low bits of the ID
-    public static int getCatID(MapLocation loc) {
-        updateEnemyRatKingsAndCats();
-        return catLocs.getInverse(loc);
-    }
-
-    public static void addCatFromSqueak(int id, MapLocation loc, int squeakRound) {
-        catLocs.put(id, loc);
-        catUpdates.put(id, squeakRound);
     }
 
     public static void init(RobotController rc) throws GameActionException {
@@ -281,8 +128,8 @@ public final class Globals {
         FASTMATH.initRand();
 
         BUGNAV = new BugNav();
-        
-        //Set home-base in symmetry manager to spawn location for now...
+
+        // Set home-base in symmetry manager to spawn location for now...
         SymmetryManager.setBase(RC.getLocation());
         SymmetryManager.getBestExpectedTarget();
 

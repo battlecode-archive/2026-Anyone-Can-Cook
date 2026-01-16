@@ -47,7 +47,7 @@ public final class DropRat extends Action {
         // is other).
         //
         // Carried robots are not included in nearby robots, so we need to add one more
-        Globals.resetNearbyRobots();
+        Globals.Senses.nearbyRobotinfos.reset();
         return true;
     }
 

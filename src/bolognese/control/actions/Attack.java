@@ -34,7 +34,7 @@ public final class Attack extends Action {
 
     public boolean runUnchecked() throws GameActionException {
         Globals.RC.attack(goalLoc, cheeseAmt);
-        Globals.updateRobotInfo(goalLoc);
+        Globals.Senses.nearbyRobotinfos.updateRobotInfo(goalLoc);
         return true;
     }
 }

@@ -32,7 +32,7 @@ public final class RemoveDirt extends Action {
 
     public boolean runUnchecked() throws GameActionException {
         Globals.RC.removeDirt(dirtLoc);
-        Globals.updateMapInfo(dirtLoc);
+        Globals.Senses.nearbyMapInfos.updateMapInfo(dirtLoc);
         return true;
     }
 

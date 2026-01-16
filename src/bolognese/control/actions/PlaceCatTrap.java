@@ -32,7 +32,7 @@ public final class PlaceCatTrap extends Action {
 
     public boolean runUnchecked() throws GameActionException {
         Globals.RC.placeCatTrap(trapLoc);
-        Globals.updateMapInfo(trapLoc);
+        Globals.Senses.nearbyMapInfos.updateMapInfo(trapLoc);
         return true;
     }
 

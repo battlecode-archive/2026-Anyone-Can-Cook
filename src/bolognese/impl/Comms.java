@@ -102,12 +102,12 @@ public class Comms {
                 case SqueakID.CAT:
                     int catID = RobotSqueakValue.decodeID(msg);
                     MapLocation catLoc = RobotSqueakValue.decodeLoc(msg);
-                    Globals.addCatFromSqueak(catID, catLoc, msg.getRound());
+                    Globals.enemyCats.update(catID, catLoc, msg.getRound());
                     break;
                 case SqueakID.ENEMY_KING:
                     int kingID = RobotSqueakValue.decodeID(msg);
                     MapLocation kingLoc = RobotSqueakValue.decodeLoc(msg);
-                    Globals.addEnemyKingFromSqueak(kingID, kingLoc, msg.getRound());
+                    Globals.enemyRatKings.update(kingID, kingLoc, msg.getRound());
                     break;
                 default:
                     Debugger.error("Received unknown squeak type: " + (bytes & SQUEAK_TYPE_BITMSAK));

@@ -5,34 +5,34 @@ import bolognese.control.actions.*;
 import bolognese.impl.*;
 import battlecode.common.*;
 
-public class FightRatKing extends Goal{
+public class FightRatKing extends Goal {
 
     public static final FightRatKing FIGHT_RAT_KING = new FightRatKing();
 
     @Override
-    public NodeDistribution getSubNodes() {
-        //Only bite for now
-        //TODO: Add throwing + maybe traps
-        if(Globals.getEnemyRatKings().isEmpty()){
-            //No known king
+    public NodeDistribution getSubNodes() throws GameActionException {
+        // Only bite for now
+        // TODO: Add throwing + maybe traps
+        if (Globals.enemyRatKings.getSpatialStorage().isEmpty()) {
+            // No known king
             return NodeDistribution.EMPTY;
         }
         MapLocation myLoc = Globals.RC.getLocation();
-        MapLocation kingLoc = Globals.getEnemyRatKings().getClosest(myLoc);
+        MapLocation kingLoc = Globals.enemyRatKings.getSpatialStorage().getClosest(myLoc);
 
-        //Move to king if we are out of range
-        if(myLoc.distanceSquaredTo(kingLoc)>GameConstants.RAT_KING_ATTACK_DISTANCE_SQUARED){
-            return new NodeDistribution(PathfindMove.get(kingLoc),1);
+        // Move to king if we are out of range
+        if (myLoc.distanceSquaredTo(kingLoc) > GameConstants.RAT_KING_ATTACK_DISTANCE_SQUARED) {
+            return new NodeDistribution(PathfindMove.get(kingLoc), 1);
         }
 
-        int kingId = Globals.getEnemyKingID(kingLoc);
-        
-        //Turn to face king if we get turned around for some reason
-        if(!Globals.RC.canSenseRobot(kingId)){
+        int kingId = Globals.enemyRatKings.getID(kingLoc);
+
+        // Turn to face king if we get turned around for some reason
+        if (!Globals.RC.canSenseRobot(kingId)) {
             return new NodeDistribution(Turn.get(myLoc.directionTo(kingLoc)), 1);
         }
-        
-        int kingHp = Globals.getEnemyKingHp(kingId);
+
+        int kingHp = Globals.enemyRatKings.getHP(kingId);
 
         // Bite
         int biteCheeseAmount = 0;
@@ -62,11 +62,12 @@ public class FightRatKing extends Goal{
             }
         }
 
-        //Have to add this line, otherwise the baby rats will try to attack the king rat's center tile (which is unreachable)
+        // Have to add this line, otherwise the baby rats will try to attack the king
+        // rat's center tile (which is unreachable)
         kingLoc = kingLoc.add(kingLoc.directionTo(Globals.RC.getLocation()));
 
         return new NodeDistribution(Attack.get(kingLoc, biteCheeseAmount), 1);
 
     }
-    
+
 }
