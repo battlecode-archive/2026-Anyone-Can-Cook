@@ -50,8 +50,7 @@ public class Comms {
             int encoding = (message.getBytes() >> SQUEAK_TYPE_BITLENGTH) & 0b1111111;
             MapLocation loc = new MapLocation(encoding / 9, encoding % 9);
             MapLocation senderLoc = message.getSource();
-            loc.translate(senderLoc.x - 5, senderLoc.y - 5);
-            return loc;
+            return loc.translate(senderLoc.x - 5, senderLoc.y - 5);
         }
 
         final int constructMessage() {
