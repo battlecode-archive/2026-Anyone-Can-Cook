@@ -42,7 +42,7 @@ public class AvoidCat extends Goal {
                 RobotInfo catInfo = Globals.RC.senseRobotAtLocation(catLoc);
 
                 // Can cat see us?
-                if (Globals.canSeeMe(catInfo)) {
+                if (Globals.canSee(catInfo.getLocation(), catInfo.getDirection(), UnitType.CAT, myLoc)) {
                     // Chances are, cat is locked onto us
 
                     // Squeak the cat's location

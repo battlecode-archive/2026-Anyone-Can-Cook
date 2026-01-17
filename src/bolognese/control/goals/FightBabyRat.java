@@ -2,8 +2,7 @@ package bolognese.control.goals;
 
 import bolognese.util.*;
 import bolognese.control.*;
-import bolognese.control.actions.Attack;
-import bolognese.control.actions.Move;
+import bolognese.control.actions.*;
 import bolognese.impl.Comms;
 import bolognese.impl.Globals;
 import battlecode.common.*;
@@ -130,33 +129,56 @@ public class FightBabyRat extends Goal {
             int enemiesInRange = Globals.enemyBabyRats.getNumInRangeSq(moveLoc, GameConstants.ATTACK_DISTANCE_SQUARED);
             // # enemies that are can attack us if they move
             int enemiesInMoveRange = Globals.enemyBabyRats.getNumInRangeSq(moveLoc, ATTACK_PLUS_MOVE_RANGE);
+            //Debugger.setDebugString("noMoveSynchAllies: " + noMoveSynchAllies + ", moveSynchAllies: " + moveSynchAllies
+            //        + ", enemiesInRange: " + enemiesInRange + ", enemiesInMoveRange: " + enemiesInMoveRange);
             if (noMoveSynchAllies < enemiesInRange || enemiesInRange > 2) {
                 weight = 0;
+                //Globals.RC.setIndicatorDot(moveLoc, 255, 0, 0);
             } else if (enemiesInMoveRange > moveSynchAllies) {
                 weight = 16;
+                //Globals.RC.setIndicatorDot(moveLoc, 0, 128, 0);
             } else {
                 weight = 32;
+                //Globals.RC.setIndicatorDot(moveLoc, 0, 255, 0);
             }
 
             // inRange calculation
             if (enemiesInRange > 0) {
                 weight += 8;
+                // Globals.RC.setIndicatorDot(moveLoc, 0, 64, 0);
+            }
+
+            // ADDITION: make sure we can see the closest enemy
+            MapLocation closestEnemy = enemies.getClosest(moveLoc);
+            if (Globals.canSee(moveLoc, myLoc.directionTo(moveLoc), UnitType.BABY_RAT, closestEnemy)) {
+                weight += 4;
+                // Globals.RC.setIndicatorDot(moveLoc, 0, 32, 0);
             }
 
             // minDistanceToEnemy calculation
-            int minDistanceToEnemy = enemies.getClosest(moveLoc).distanceSquaredTo(moveLoc);
+            int minDistanceToEnemy = closestEnemy.distanceSquaredTo(moveLoc);
             Debugger.showClock("Attack heuristics " + noMoveSynchAllies + " " + moveSynchAllies + " " + enemiesInRange
                     + " " + enemiesInMoveRange + " " + minDistanceToEnemy);
             if (minDistanceToEnemy < minDistanceToEnemyNoMove) {
-                weight += 4;
+                weight += 2;
+                // Globals.RC.setIndicatorDot(moveLoc, 0, 16, 0);
             }
 
             // DIRECTION.CENTER calculation
             if (directions[i] == Direction.CENTER) {
-                weight += 2;
+                weight += 1;
+                // Globals.RC.setIndicatorDot(moveLoc, 0, 8, 0);
             }
             Debugger.showClock("Added dir " + directions[i] + " with weight " + weight);
-            moves.putOrGet(Move.get(directions[i]).ID, weight);
+
+            // If move is Direction.CENTER, try to turn to face the nearest enemy
+            // TODO: if we never want to strafe, we need to move this check somewhere else
+            if (directions[i] == Direction.CENTER && Globals.RC.canTurn() && Globals.RC.getDirection() != myLoc.directionTo(closestEnemy)) {
+                moves.putOrGet(Turn.get(myLoc.directionTo(closestEnemy)).ID, weight);
+                Debugger.appendDebugString("turn wins "+myLoc.directionTo(closestEnemy));
+            } else {
+                moves.putOrGet(Move.get(directions[i]).ID, weight);
+            }
         }
         Debugger.showClock("Done");
         return moves;

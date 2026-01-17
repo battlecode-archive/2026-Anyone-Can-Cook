@@ -98,13 +98,21 @@ public final class Globals {
         }
     }
 
-    public static boolean canSeeMe(RobotInfo robot) {
-        MapLocation myLoc = robot.getLocation();
-        MapLocation location = RC.getLocation();
-        int distanceSquared = robot.getType().getVisionRadiusSquared();
-        Direction facingDir = robot.getDirection();
-        double theta = robot.getType().getVisionAngle();
-        boolean useBottomLeft = robot.getType().isCatType();
+    /**
+     * 
+     * @param myLoc the location of the robot who's vision we are testing
+     * @param facingDir which direction the robot is facing
+     * @param robotType what type the robot is
+     * @param location  the location we are testing to see if the robot can see
+     * @return  true if the robot can see the location, false if it can't
+     */
+    public static boolean canSee(MapLocation myLoc, Direction facingDir, UnitType robotType, MapLocation location) {
+        //MapLocation myLoc = robot.getLocation();
+        //MapLocation location = RC.getLocation();
+        int distanceSquared = robotType.getVisionRadiusSquared();
+        //Direction facingDir = robot.getDirection();
+        double theta = robotType.getVisionAngle();
+        boolean useBottomLeft = robotType.isCatType();
         // prevent division by 0 error
         if (myLoc.equals(location)) {
             return true;

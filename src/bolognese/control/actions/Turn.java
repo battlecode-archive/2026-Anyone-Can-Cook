@@ -5,6 +5,7 @@ import battlecode.common.*;
 
 import bolognese.control.*;
 import bolognese.impl.*;
+import bolognese.util.Debugger;
 
 public final class Turn extends Action {
 
@@ -15,7 +16,7 @@ public final class Turn extends Action {
     public static final Turn TURN_S = new Turn(Direction.SOUTH);
     public static final Turn TURN_SW = new Turn(Direction.SOUTHWEST);
     public static final Turn TURN_W = new Turn(Direction.WEST);
-    public static final Turn TURN_NW = new Turn(Direction.WEST);
+    public static final Turn TURN_NW = new Turn(Direction.NORTHWEST);
     public static final Turn TURN_C = new Turn(Direction.CENTER);
 
     public static Turn get(Direction dir) {
@@ -51,10 +52,12 @@ public final class Turn extends Action {
     public boolean runUnchecked() throws GameActionException {
         // Its a no-op if we are already facing the direction, save recalculating
         // globals
+        Debugger.appendDebugString("attempting to turn "+turnDir +" vs current dir "+Globals.RC.getDirection());
         if (Globals.RC.getDirection() == turnDir) {
             turnedFacingDir = true;
             return true;
         }
+        Debugger.appendDebugString("hits the turn command");
         Globals.RC.turn(turnDir);
         Globals.Senses.nearbyMapInfos.reset();
         Globals.Senses.nearbyRobotinfos.reset();

@@ -48,7 +48,7 @@ public class RobotInfoMap {
             int x = data.charAt(i);
             int y = data.charAt(i + 1);
             if ((int) (Math.pow(x - loc.x, 2) + Math.pow(y - loc.y, 2)) <= radiusSq) {
-                return ++count;
+                ++count;
             }
         }
         return count;
