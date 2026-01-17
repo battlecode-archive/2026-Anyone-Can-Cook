@@ -22,7 +22,7 @@ public class AvoidCat extends Goal {
         // If we are within 34 distanceSquared of a cat, we could theoretically move
         // into its vision range next turn
         MapLocation myLoc = Globals.RC.getLocation();
-        if (!Globals.RC.isMovementReady() || Globals.enemyCats.getSpatialStorage().isEmpty()
+        if (!Move.canMove() || Globals.enemyCats.getSpatialStorage().isEmpty()
                 || convertBottomLeftCatLocToRealCatLoc(Globals.enemyCats.getSpatialStorage().getClosest(myLoc), myLoc)
                         .distanceSquaredTo(myLoc) > CAT_VISION_RADIUS_PLUS_TWO_MOVES) {
             return NodeDistribution.EMPTY;
@@ -123,7 +123,7 @@ public class AvoidCat extends Goal {
         }
 
         for (int i = validDirections.length; --i >= 0;) {
-            if (!Globals.RC.canMove(validDirections[i]) || myLoc.add(validDirections[i]).isAdjacentTo(catLoc)) {
+            if (!Move.get(validDirections[i]).canRun() || myLoc.add(validDirections[i]).isAdjacentTo(catLoc)) {
                 // We do not want to move to a location that is adjacent to a cat ever
                 // Cat's instakill when they step on baby rats
                 weights[i] = 0;
@@ -169,7 +169,7 @@ public class AvoidCat extends Goal {
 
         for (int i = weights.length; --i >= 0;) {
             nodes[i] = Move.get(directions[i]);
-            if (!Globals.RC.canMove(directions[i])) {
+            if (!Move.get(directions[i]).canRun()) {
                 weights[i] = 0;
                 continue;
             }
@@ -242,7 +242,7 @@ public class AvoidCat extends Goal {
 
         for (int i = weights.length; --i >= 0;) {
             nodes[i] = Move.get(directions[i]);
-            if (!Globals.RC.canMove(directions[i])) {
+            if (!Move.get(directions[i]).canRun()) {
                 weights[i] = 0;
                 continue;
             }

@@ -1,6 +1,7 @@
 package bolognese.util;
 
 import battlecode.common.*;
+import bolognese.control.actions.Move;
 import bolognese.impl.Globals;
 
 /**
@@ -37,7 +38,7 @@ public final class BugNav {
     final int MIN_DIST_RESET = 3;
 
     void update() {
-        if (!Globals.RC.isMovementReady())
+        if (!Move.canMove())
             return;
         myLoc = Globals.RC.getLocation();
         round = Globals.RC.getRoundNum();
@@ -46,7 +47,7 @@ public final class BugNav {
     public Direction directionTo(MapLocation target) {
 
         // No target? ==> bye!
-        if (!Globals.RC.isMovementReady())
+        if (!Move.canMove())
             return null;
         if (target == null)
             target = Globals.RC.getLocation();
@@ -110,7 +111,7 @@ public final class BugNav {
         }
 
         try {
-            if (Globals.RC.canMove(dir)) {
+            if (Move.get(dir).canRun()) {
                 if (lastObstacleFound != null) {
                     ++turnsMovingToObstacle;
                     lastObstacleFound = Globals.RC.getLocation().add(dir);
@@ -132,7 +133,7 @@ public final class BugNav {
             // the middle of the loop. (It can be done more efficiently)
             int i = 16;
             while (i-- > 0) {
-                if (Globals.RC.canMove(dir)) {
+                if (Move.get(dir).canRun()) {
                     return dir;
                 }
                 MapLocation newLoc = myLoc.add(dir);
@@ -148,7 +149,7 @@ public final class BugNav {
                     dir = dir.rotateLeft();
             }
 
-            if (Globals.RC.canMove(dir)) {
+            if (Move.get(dir).canRun()) {
                 return dir;
             }
         } catch (Throwable t) {
@@ -162,18 +163,18 @@ public final class BugNav {
             // if (rotateRightAux != null) return false;
             MapLocation myLoc = Globals.RC.getLocation();
             Direction dir = myLoc.directionTo(prevTarget);
-            if (Globals.RC.canMove(dir)) {
+            if (Move.get(dir).canRun()) {
                 return dir;
             }
             int dist = myLoc.distanceSquaredTo(prevTarget);
             int dist1 = Integer.MAX_VALUE, dist2 = Integer.MAX_VALUE;
             Direction dir1 = dir.rotateRight();
             MapLocation newLoc = myLoc.add(dir1);
-            if (Globals.RC.canMove(dir))
+            if (Move.get(dir).canRun())
                 dist1 = newLoc.distanceSquaredTo(prevTarget);
             Direction dir2 = dir.rotateLeft();
             newLoc = myLoc.add(dir2);
-            if (Globals.RC.canMove(dir))
+            if (Move.get(dir).canRun())
                 dist2 = newLoc.distanceSquaredTo(prevTarget);
             if (dist1 < dist && dist1 < dist2) {
                 // rotateRightAux = true;
@@ -198,14 +199,14 @@ public final class BugNav {
         Direction dirRight = dir;
         int i = 8;
         while (--i >= 0) {
-            if (!Globals.RC.canMove(dirLeft))
+            if (!Move.get(dirLeft).canRun())
                 dirLeft = dirLeft.rotateLeft();
             else
                 break;
         }
         i = 8;
         while (--i >= 0) {
-            if (!Globals.RC.canMove(dirRight))
+            if (!Move.get(dirRight).canRun())
                 dirRight = dirRight.rotateRight();
             else
                 break;

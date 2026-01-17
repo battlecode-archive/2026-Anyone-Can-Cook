@@ -49,8 +49,8 @@ public class PathfindMove extends Goal {
 
         Direction diagonalRight = pathfindingDirection.rotateRight();
         Direction diagonalLeft = pathfindingDirection.rotateLeft();
-        boolean canMoveDiagonallyRight = Globals.RC.canMove(diagonalRight);
-        boolean canMoveDiagonallyLeft = Globals.RC.canMove(diagonalLeft);
+        boolean canMoveDiagonallyRight = Move.get(diagonalRight).canRun();
+        boolean canMoveDiagonallyLeft = Move.get(diagonalLeft).canRun();
 
         if (pathfindingDirection == Direction.CENTER || (!canMoveDiagonallyRight && !canMoveDiagonallyLeft)) {
             return new NodeDistribution(pathfindingMove, 1);

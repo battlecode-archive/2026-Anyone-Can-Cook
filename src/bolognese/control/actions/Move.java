@@ -40,6 +40,10 @@ public final class Move extends Action {
         goalDir = dir;
     }
 
+    public static boolean canMove() {
+        return !movedCenter && Globals.RC.isMovementReady();
+    }
+
     public boolean canRun() {
         return !movedCenter && Globals.RC.canMove(goalDir);
     }
