@@ -144,7 +144,7 @@ public class FightBabyRat extends Goal {
             }
 
             // minDistanceToEnemy calculation
-            int minDistanceToEnemy = enemies.getClosest(myLoc).distanceSquaredTo(myLoc);
+            int minDistanceToEnemy = enemies.getClosest(moveLoc).distanceSquaredTo(moveLoc);
             Debugger.showClock("Attack heuristics " + noMoveSynchAllies + " " + moveSynchAllies + " " + enemiesInRange
                     + " " + enemiesInMoveRange + " " + minDistanceToEnemy);
             if (minDistanceToEnemy < minDistanceToEnemyNoMove) {
