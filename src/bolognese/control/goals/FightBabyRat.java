@@ -15,6 +15,9 @@ public class FightBabyRat extends Goal {
 
     public static final int MAX_CHEESE_FOR_ATTACK = 16;
     public static final int MAX_EXTRA_DAMAGE = 4; // = sqrt(MAX_CHEESE_FOR_ATTACK)
+    // Chebyshev distance thresholds
+    public static final int IN_RANGE = 1;
+    public static final int IN_RANGE_PLUS_MOVE = 2;
 
     @Override
     public NodeDistribution getSubNodes() throws GameActionException {
@@ -30,7 +33,6 @@ public class FightBabyRat extends Goal {
                     return greedyAttacks;
                 }
             }
-            Debugger.appendDebugString("evaluate");
             return getMoveMicroDistribution();
         }
         Debugger.info(">>>>> CAN'T MOVE");
@@ -121,14 +123,13 @@ public class FightBabyRat extends Goal {
 
             // # allies that could probably be attacking the same targets as us
             // (the extra + 1 is including self)
-            int noMoveSynchAllies = Globals.allyBabyRats.getNumInRangeSq(moveLoc, GameConstants.ATTACK_DISTANCE_SQUARED)
-                    + 1;
+            int noMoveSynchAllies = allies.getNumInRange(IN_RANGE) + 1;
             // # allies that could move to be attacking the same targets as us
-            int moveSynchAllies = Globals.allyBabyRats.getNumInRangeSq(moveLoc, ATTACK_PLUS_MOVE_RANGE) + 1;
+            int moveSynchAllies = allies.getNumInRange(IN_RANGE_PLUS_MOVE) + 1;
             // # enemies that are attacking us
-            int enemiesInRange = Globals.enemyBabyRats.getNumInRangeSq(moveLoc, GameConstants.ATTACK_DISTANCE_SQUARED);
+            int enemiesInRange = enemies.getNumInRange(IN_RANGE);
             // # enemies that are can attack us if they move
-            int enemiesInMoveRange = Globals.enemyBabyRats.getNumInRangeSq(moveLoc, ATTACK_PLUS_MOVE_RANGE);
+            int enemiesInMoveRange = enemies.getNumInRange(IN_RANGE_PLUS_MOVE);
             // Debugger.setDebugString("noMoveSynchAllies: " + noMoveSynchAllies + ",
             // moveSynchAllies: " + moveSynchAllies
             // + ", enemiesInRange: " + enemiesInRange + ", enemiesInMoveRange: " +
@@ -151,7 +152,7 @@ public class FightBabyRat extends Goal {
             }
 
             // ADDITION: make sure we can see the closest enemy
-            MapLocation closestEnemy = enemies.getClosest(moveLoc);
+            MapLocation closestEnemy = enemies.getNearest();
             if (Globals.canSee(moveLoc, myLoc.directionTo(moveLoc), UnitType.BABY_RAT, closestEnemy)) {
                 weight += 4;
                 // Globals.RC.setIndicatorDot(moveLoc, 0, 32, 0);
@@ -178,7 +179,6 @@ public class FightBabyRat extends Goal {
             if (directions[i] == Direction.CENTER && Globals.RC.canTurn()
                     && Globals.RC.getDirection() != myLoc.directionTo(closestEnemy)) {
                 moves.putOrGet(Turn.get(myLoc.directionTo(closestEnemy)).ID, weight);
-                Debugger.appendDebugString("turn wins " + myLoc.directionTo(closestEnemy));
             } else {
                 moves.putOrGet(PathfindMove.get(moveLoc).ID, weight);
             }
