@@ -18,7 +18,7 @@ public class FightBabyRat extends Goal {
     public static final int MAX_EXTRA_DAMAGE = 4; // = sqrt(MAX_CHEESE_FOR_ATTACK)
 
     @Override
-    public NodeDistribution getSubNodes() {
+    public NodeDistribution getSubNodes() throws GameActionException {
         if (Globals.RC.isMovementReady()) {
             // First, do a greedy check to see if we can one tap a rat before moving
             if (Globals.RC.isActionReady()) {
@@ -90,7 +90,7 @@ public class FightBabyRat extends Goal {
     }
 
     // Temporary: Emulate XSquare micro
-    private NodeDistribution getMoveMicroDistribution() {
+    private NodeDistribution getMoveMicroDistribution() throws GameActionException {
         NodeDistribution moves = new NodeDistribution();
         final int ATTACK_PLUS_MOVE_RANGE = 5;
         Direction[] directions = Direction.values();
@@ -126,29 +126,29 @@ public class FightBabyRat extends Goal {
             int enemiesInRange = enemies.getAllInRange(moveLoc, GameConstants.ATTACK_DISTANCE_SQUARED).size;
             // # enemies that are can attack us if they move
             int enemiesInMoveRange = enemies.getAllInRange(moveLoc, ATTACK_PLUS_MOVE_RANGE).size;
-  
-            if(noMoveSynchAllies < enemiesInRange || enemiesInRange > 2){
-                 weight = 0;   
-            }else if(enemiesInMoveRange>moveSynchAllies){
-                 weight = 16;
-            }else{
+
+            if (noMoveSynchAllies < enemiesInRange || enemiesInRange > 2) {
+                weight = 0;
+            } else if (enemiesInMoveRange > moveSynchAllies) {
+                weight = 16;
+            } else {
                 weight = 32;
             }
 
             // inRange calculation
-            if(enemiesInRange>0){
-                weight+=8;
+            if (enemiesInRange > 0) {
+                weight += 8;
             }
 
             // minDistanceToEnemy calculation
             int minDistanceToEnemy = enemies.getClosest(myLoc).distanceSquaredTo(myLoc);
-            if(minDistanceToEnemy<minDistanceToEnemyNoMove){
-                weight+=4;
+            if (minDistanceToEnemy < minDistanceToEnemyNoMove) {
+                weight += 4;
             }
 
             // DIRECTION.CENTER calculation
-            if(directions[i]==Direction.CENTER){
-                weight+=2;
+            if (directions[i] == Direction.CENTER) {
+                weight += 2;
             }
             moves.putOrGet(Move.get(directions[i]).ID, weight);
         }
@@ -156,7 +156,7 @@ public class FightBabyRat extends Goal {
     }
 
     // Pick enemy in attack range with lowest hp
-    private NodeDistribution getAttackMicroDistribution() {
+    private NodeDistribution getAttackMicroDistribution() throws GameActionException {
         // Manually check the 3 adjacent locations
         NodeDistribution attacks = new NodeDistribution();
         MapLocation myLoc = Globals.RC.getLocation();
