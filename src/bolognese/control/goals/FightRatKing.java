@@ -3,6 +3,7 @@ package bolognese.control.goals;
 import bolognese.control.*;
 import bolognese.control.actions.*;
 import bolognese.impl.*;
+import bolognese.util.Debugger;
 import battlecode.common.*;
 
 public class FightRatKing extends Goal {
@@ -29,7 +30,11 @@ public class FightRatKing extends Goal {
 
         // Turn to face king if we get turned around for some reason
         if (!Globals.RC.canSenseRobot(kingId)) {
-            return new NodeDistribution(Turn.get(myLoc.directionTo(kingLoc)), 1);
+            if (Globals.RC.canTurn() && myLoc.directionTo(kingLoc) != Globals.RC.getDirection()) {
+                return new NodeDistribution(Turn.get(myLoc.directionTo(kingLoc)), 1);
+            } else {
+                return NodeDistribution.EMPTY;
+            }
         }
 
         int kingHp = Globals.enemyRatKings.getHP(kingId);
@@ -66,7 +71,11 @@ public class FightRatKing extends Goal {
         // rat's center tile (which is unreachable)
         kingLoc = kingLoc.add(kingLoc.directionTo(Globals.RC.getLocation()));
 
-        return new NodeDistribution(Attack.get(kingLoc, biteCheeseAmount), 1);
+        if (Globals.RC.isActionReady()) {
+            return new NodeDistribution(Attack.get(kingLoc, biteCheeseAmount), 1);
+        } else {
+            return NodeDistribution.EMPTY;
+        }
 
     }
 
