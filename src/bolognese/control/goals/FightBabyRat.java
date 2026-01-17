@@ -15,27 +15,27 @@ public class FightBabyRat extends Goal {
 
     public static final int MAX_CHEESE_FOR_ATTACK = 16;
     public static final int MAX_EXTRA_DAMAGE = 4; // = sqrt(MAX_CHEESE_FOR_ATTACK)
+    public static final int MAX_BYTECODE = 5000;
 
     @Override
     public NodeDistribution getSubNodes() throws GameActionException {
         if (Move.canMove()) {
             // First, do a greedy check to see if we can one tap a rat before moving
             if (Globals.RC.isActionReady()) {
-                Debugger.resetClock(">>>>> greedy attacks");
+                // Debugger.resetClock(">>>>> greedy attacks");
                 NodeDistribution greedyAttacks = getGreedyAttackDistribution();
-                Debugger.showClock(">>>>> Done");
+                // Debugger.showClock(">>>>> Done");
                 // Only return the greedy attacks if it contains an op
                 if (greedyAttacks.size() > 0) {
-                    Debugger.showClock(">>>>> Returning greedy attack");
+                    // Debugger.showClock(">>>>> Returning greedy attack");
                     return greedyAttacks;
                 }
             }
-            Debugger.appendDebugString("evaluate");
-            return getMoveMicroDistribution();
+            if (Clock.getBytecodesLeft() > MAX_BYTECODE) {
+                return getMoveMicroDistribution();
+            }
         }
-        Debugger.info(">>>>> CAN'T MOVE");
         if (Globals.RC.isActionReady()) {
-            Debugger.info(">>>>> Action ready");
             return getAttackMicroDistribution();
         }
         return NodeDistribution.EMPTY;
@@ -100,11 +100,22 @@ public class FightBabyRat extends Goal {
         MapLocation myLoc = Globals.RC.getLocation();
 
         FastSpatialStorage enemies = Globals.enemyBabyRats.getSpatialStorage();
+
+        MapLocation closestEnemy = enemies.getClosest(myLoc);
+        int minDistanceToEnemyNoMove = closestEnemy.distanceSquaredTo(myLoc);
+
+        if (minDistanceToEnemyNoMove > ATTACK_PLUS_MOVE_RANGE) {
+            moves.putOrGet(new PathfindMove(closestEnemy).ID, 1);
+            return moves;
+        }
+
         FastSpatialStorage allies = Globals.allyBabyRats.getSpatialStorage();
 
-        int minDistanceToEnemyNoMove = enemies.getClosest(myLoc).distanceSquaredTo(myLoc);
+        MapLocation[] nearestAllies = allies.getNClosest(myLoc, 4);
+        MapLocation[] nearestEnemies = enemies.getNClosest(myLoc, 4);
+
         for (int i = directions.length; --i >= 0;) {
-            if (!Move.get(directions[i]).canRun() && minDistanceToEnemyNoMove<=GameConstants.ATTACK_DISTANCE_SQUARED)
+            if (!Move.get(directions[i]).canRun())
                 continue;
             // This whole for loop is for figuring out the weight of a move
             int weight;
@@ -122,25 +133,103 @@ public class FightBabyRat extends Goal {
 
             // # allies that could probably be attacking the same targets as us
             // (the extra + 1 is including self)
-            int noMoveSynchAllies = Globals.allyBabyRats.getNumInRangeSq(moveLoc, GameConstants.ATTACK_DISTANCE_SQUARED)
-                    + 1;
+            Debugger.showClock("Before num in range");
+            int noMoveSynchAllies = 1;
             // # allies that could move to be attacking the same targets as us
-            int moveSynchAllies = Globals.allyBabyRats.getNumInRangeSq(moveLoc, ATTACK_PLUS_MOVE_RANGE) + 1;
+            int moveSynchAllies = 1;
             // # enemies that are attacking us
-            int enemiesInRange = Globals.enemyBabyRats.getNumInRangeSq(moveLoc, GameConstants.ATTACK_DISTANCE_SQUARED);
+            int enemiesInRange = 0;
             // # enemies that are can attack us if they move
-            int enemiesInMoveRange = Globals.enemyBabyRats.getNumInRangeSq(moveLoc, ATTACK_PLUS_MOVE_RANGE);
-            //Debugger.setDebugString("noMoveSynchAllies: " + noMoveSynchAllies + ", moveSynchAllies: " + moveSynchAllies
-            //        + ", enemiesInRange: " + enemiesInRange + ", enemiesInMoveRange: " + enemiesInMoveRange);
+            int enemiesInMoveRange = 0;
+
+            switch (nearestAllies.length) {
+                case 4:
+                    int ally3 = nearestAllies[3].distanceSquaredTo(moveLoc);
+                    if (ally3 < GameConstants.ATTACK_DISTANCE_SQUARED) {
+                        ++noMoveSynchAllies;
+                    }
+                    if (ally3 < ATTACK_PLUS_MOVE_RANGE) {
+                        ++moveSynchAllies;
+                    }
+                case 3:
+                    int ally2 = nearestAllies[2].distanceSquaredTo(moveLoc);
+                    if (ally2 < GameConstants.ATTACK_DISTANCE_SQUARED) {
+                        ++noMoveSynchAllies;
+                    }
+                    if (ally2 < ATTACK_PLUS_MOVE_RANGE) {
+                        ++moveSynchAllies;
+                    }
+                case 2:
+                    int ally1 = nearestAllies[1].distanceSquaredTo(moveLoc);
+                    if (ally1 < GameConstants.ATTACK_DISTANCE_SQUARED) {
+                        ++noMoveSynchAllies;
+                    }
+                    if (ally1 < ATTACK_PLUS_MOVE_RANGE) {
+                        ++moveSynchAllies;
+                    }
+                case 1:
+                    int ally0 = nearestAllies[0].distanceSquaredTo(moveLoc);
+                    if (ally0 < GameConstants.ATTACK_DISTANCE_SQUARED) {
+                        ++noMoveSynchAllies;
+                    }
+                    if (ally0 < ATTACK_PLUS_MOVE_RANGE) {
+                        ++moveSynchAllies;
+                    }
+                default:
+                    break;
+            }
+
+            switch (nearestEnemies.length) {
+                case 4:
+                    int enemy3 = nearestEnemies[3].distanceSquaredTo(moveLoc);
+                    if (enemy3 < GameConstants.ATTACK_DISTANCE_SQUARED) {
+                        ++enemiesInRange;
+                    }
+                    if (enemy3 < ATTACK_PLUS_MOVE_RANGE) {
+                        ++enemiesInMoveRange;
+                    }
+                case 3:
+                    int enemy2 = nearestEnemies[2].distanceSquaredTo(moveLoc);
+                    if (enemy2 < GameConstants.ATTACK_DISTANCE_SQUARED) {
+                        ++enemiesInRange;
+                    }
+                    if (enemy2 < ATTACK_PLUS_MOVE_RANGE) {
+                        ++enemiesInMoveRange;
+                    }
+                case 2:
+                    int enemy1 = nearestEnemies[1].distanceSquaredTo(moveLoc);
+                    if (enemy1 < GameConstants.ATTACK_DISTANCE_SQUARED) {
+                        ++enemiesInRange;
+                    }
+                    if (enemy1 < ATTACK_PLUS_MOVE_RANGE) {
+                        ++enemiesInMoveRange;
+                    }
+                case 1:
+                    int enemy0 = nearestEnemies[0].distanceSquaredTo(moveLoc);
+                    if (enemy0 < GameConstants.ATTACK_DISTANCE_SQUARED) {
+                        ++enemiesInRange;
+                    }
+                    if (enemy0 < ATTACK_PLUS_MOVE_RANGE) {
+                        ++enemiesInMoveRange;
+                    }
+                default:
+                    break;
+            }
+
+            Debugger.showClock("After num in range");
+            // Debugger.setDebugString("noMoveSynchAllies: " + noMoveSynchAllies + ",
+            // moveSynchAllies: " + moveSynchAllies
+            // + ", enemiesInRange: " + enemiesInRange + ", enemiesInMoveRange: " +
+            // enemiesInMoveRange);
             if (noMoveSynchAllies < enemiesInRange || enemiesInRange > 2) {
                 weight = 0;
-                //Globals.RC.setIndicatorDot(moveLoc, 255, 0, 0);
+                // Globals.RC.setIndicatorDot(moveLoc, 255, 0, 0);
             } else if (enemiesInMoveRange > moveSynchAllies) {
                 weight = 16;
-                //Globals.RC.setIndicatorDot(moveLoc, 0, 128, 0);
+                // Globals.RC.setIndicatorDot(moveLoc, 0, 128, 0);
             } else {
                 weight = 32;
-                //Globals.RC.setIndicatorDot(moveLoc, 0, 255, 0);
+                // Globals.RC.setIndicatorDot(moveLoc, 0, 255, 0);
             }
 
             // inRange calculation
@@ -150,7 +239,6 @@ public class FightBabyRat extends Goal {
             }
 
             // ADDITION: make sure we can see the closest enemy
-            MapLocation closestEnemy = enemies.getClosest(moveLoc);
             if (Globals.canSee(moveLoc, myLoc.directionTo(moveLoc), UnitType.BABY_RAT, closestEnemy)) {
                 weight += 4;
                 // Globals.RC.setIndicatorDot(moveLoc, 0, 32, 0);
@@ -158,11 +246,12 @@ public class FightBabyRat extends Goal {
 
             // minDistanceToEnemy calculation
             int minDistanceToEnemy = closestEnemy.distanceSquaredTo(moveLoc);
-            Debugger.showClock("Attack heuristics " + noMoveSynchAllies + " " + moveSynchAllies + " " + enemiesInRange
-                    + " " + enemiesInMoveRange + " " + minDistanceToEnemy);
+            // Debugger.showClock("Attack heuristics " + noMoveSynchAllies + " " +
+            // moveSynchAllies + " " + enemiesInRange
+            // + " " + enemiesInMoveRange + " " + minDistanceToEnemy);
             if (minDistanceToEnemy < minDistanceToEnemyNoMove) {
                 weight += 2;
-                // Globals.RC.setIndicatorDot(moveLoc, 0, 16, 0);
+                Globals.RC.setIndicatorDot(moveLoc, 0, 16, 0);
             }
 
             // DIRECTION.CENTER calculation
@@ -170,13 +259,13 @@ public class FightBabyRat extends Goal {
                 weight += 1;
                 // Globals.RC.setIndicatorDot(moveLoc, 0, 8, 0);
             }
-            Debugger.showClock("Added dir " + directions[i] + " with weight " + weight);
+            // Debugger.showClock("Added dir " + directions[i] + " with weight " + weight);
 
             // If move is Direction.CENTER, try to turn to face the nearest enemy
             // TODO: if we never want to strafe, we need to move this check somewhere else
-            if (directions[i] == Direction.CENTER && Globals.RC.canTurn() && Globals.RC.getDirection() != myLoc.directionTo(closestEnemy)) {
+            if (directions[i] == Direction.CENTER && Globals.RC.canTurn()
+                    && Globals.RC.getDirection() != myLoc.directionTo(closestEnemy)) {
                 moves.putOrGet(Turn.get(myLoc.directionTo(closestEnemy)).ID, weight);
-                Debugger.appendDebugString("turn wins "+myLoc.directionTo(closestEnemy));
             } else {
                 moves.putOrGet(PathfindMove.get(moveLoc).ID, weight);
             }
@@ -187,7 +276,7 @@ public class FightBabyRat extends Goal {
 
     // Pick enemy in attack range with lowest hp
     private NodeDistribution getAttackMicroDistribution() throws GameActionException {
-        Debugger.resetClock(">>>>> attack micro");
+        // Debugger.resetClock(">>>>> attack micro");
         // Manually check the 3 adjacent locations
         NodeDistribution attacks = new NodeDistribution();
         MapLocation myLoc = Globals.RC.getLocation();
@@ -205,17 +294,17 @@ public class FightBabyRat extends Goal {
         // 3. is there a robot at the loc
         // 4. is that robot on the opponet's team
         if (Globals.RC.canAttack(attackLoc1)) {
-            Debugger.showClock("Can attack 1");
+            // Debugger.showClock("Can attack 1");
             int biteCheeseAmount = 0;
             int hp = Globals.RC.senseRobotAtLocation(attackLoc1).getHealth();
 
             // Pick cheese amount to cleanly kill
             for (int d = GameConstants.RAT_BITE_DAMAGE; d <= GameConstants.RAT_BITE_DAMAGE + MAX_EXTRA_DAMAGE; ++d) {
-                Debugger.showClock("1a: Trying damabage " + d);
+                // Debugger.showClock("1a: Trying damabage " + d);
                 if (hp % d < 2 && (d - GameConstants.RAT_BITE_DAMAGE)
                         * (d - GameConstants.RAT_BITE_DAMAGE) <= maxCheeseForAttacks) {
                     biteCheeseAmount = (d - GameConstants.RAT_BITE_DAMAGE) * (d - GameConstants.RAT_BITE_DAMAGE);
-                    Debugger.showClock("set cheese amount " + biteCheeseAmount);
+                    // Debugger.showClock("set cheese amount " + biteCheeseAmount);
                     break;
                 }
             }
@@ -240,7 +329,7 @@ public class FightBabyRat extends Goal {
             attacks.putOrGet(Attack.get(attackLoc1, biteCheeseAmount).ID, UnitType.BABY_RAT.getHealth() - hp + 1);
         }
         if (Globals.RC.canAttack(attackLoc2)) {
-            Debugger.showClock("Can attack 2");
+            // Debugger.showClock("Can attack 2");
             int biteCheeseAmount = 0;
             int hp = Globals.RC.senseRobotAtLocation(attackLoc2).getHealth();
 
@@ -270,11 +359,12 @@ public class FightBabyRat extends Goal {
                 }
             }
 
-            Debugger.showClock("Adding attack loc 2: " + Attack.get(attackLoc2, biteCheeseAmount));
+            // Debugger.showClock("Adding attack loc 2: " + Attack.get(attackLoc2,
+            // biteCheeseAmount));
             attacks.putOrGet(Attack.get(attackLoc2, biteCheeseAmount).ID, UnitType.BABY_RAT.getHealth() - hp + 1);
         }
         if (Globals.RC.canAttack(attackLoc3)) {
-            Debugger.showClock("Can attack 3");
+            // Debugger.showClock("Can attack 3");
             int biteCheeseAmount = 0;
             int hp = Globals.RC.senseRobotAtLocation(attackLoc3).getHealth();
 
@@ -304,11 +394,12 @@ public class FightBabyRat extends Goal {
                 }
             }
 
-            Debugger.showClock("Adding attack loc 3: " + Attack.get(attackLoc3, biteCheeseAmount));
+            // Debugger.showClock("Adding attack loc 3: " + Attack.get(attackLoc3,
+            // biteCheeseAmount));
             attacks.putOrGet(Attack.get(attackLoc3, biteCheeseAmount).ID, UnitType.BABY_RAT.getHealth() - hp + 1);
         }
-        Debugger.showClock("Returning " + attacks);
-        Debugger.showClock("Done");
+        // Debugger.showClock("Returning " + attacks);
+        // Debugger.showClock("Done");
         return attacks;
     }
 

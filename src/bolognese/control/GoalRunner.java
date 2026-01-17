@@ -60,11 +60,12 @@ public final class GoalRunner {
         // Pull from the queue until we run out or have a plurality
         fringe.push(root.ID, 1);
         WeightedNode item;
+        //Debugger.resetClock(">>>>> Running evaluate loop");
         while ((item = fringe.pop()) != null) {
-
+            //Debugger.showClock("Before "+item);
             // Get the sub-nodes, max-normalized by the provided input weight
             NodeDistribution subNodes = ((Goal) Node.Pool.get(item.ID)).getSubNodes().normalize(item.weight);
-
+            //Debugger.showClock("getSubNodes");
             // Iterate over the sub-nodes, add goals to fringe, add actions to map
             for (int i = subNodes.size(); --i >= 0;) {
                 WeightedNode subNode = subNodes.atIndex(i);
@@ -80,6 +81,7 @@ public final class GoalRunner {
                     }
                 }
             }
+            //Debugger.showClock("After "+subNodes.size()+" "+item);
         }
         return (Action) Node.Pool.get(actions.getBest());
     }

@@ -147,15 +147,15 @@ public class FastSpatialStorage extends FastIterableLocSet {
     }
 
     public MapLocation[] getNClosest(MapLocation l, int n) {
-        if (!validParams(l, n)) {
-            return null;
-        }
+        //if (!validParams(l, n)) {
+        //    return null;
+        //}
         // TODO: We could instead update the underlying iterable set object and just
         // return that, giving us the whole thing for free and we don't need to allocate
-        MapLocation[] closest = new MapLocation[n];
+        MapLocation[] closest = new MapLocation[Math.min(n,size)];
 
         StringBuilder sorted = getSortedString(l);
-        for (int i = n; --i >= 0;) {
+        for (int i = 0; i < Math.min(n,size); ++i) {
             closest[i] = new MapLocation(sorted.charAt(i * 4 + 1), sorted.charAt(i * 4 + 2));
         }
         return closest;
@@ -172,4 +172,14 @@ public class FastSpatialStorage extends FastIterableLocSet {
         return locsWithinRadius;
     }
 
+    public int getNumInRange(MapLocation l, int radius) {
+        MapLocation[] locs = getIterable();
+        int numInRange = 0;
+        for (int i = 0; i < size; ++i) {
+            if (l.distanceSquaredTo(locs[i]) <= radius) {
+                ++numInRange;
+            }
+        }
+        return numInRange;
+    }
 }
