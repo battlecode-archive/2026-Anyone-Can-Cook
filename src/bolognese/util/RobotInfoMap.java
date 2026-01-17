@@ -39,6 +39,10 @@ public class RobotInfoMap {
         return new SpatialStorage(sb);
     }
 
+    public int getRandom() {
+        return data.charAt(Globals.FASTMATH.nextIntBounded(size()) * 4);
+    }
+
     public int getHP(int id) {
         id &= 0b111111;
         String keyStr = new StringBuilder().append((char) id).append(Character.MAX_VALUE).toString();
