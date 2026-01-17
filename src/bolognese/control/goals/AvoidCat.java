@@ -137,8 +137,8 @@ public class AvoidCat extends Goal {
             }
         }
 
-        Move[] nodes = { Move.get(d), Move.get(d.rotateRight()), Move.get(d.rotateLeft()),
-                Move.get(d.rotateRight().rotateRight()), Move.get(d.rotateLeft().rotateLeft()) };
+        PathfindMove[] nodes = { PathfindMove.get(myLoc.add(d)), PathfindMove.get(myLoc.add(d.rotateRight())), PathfindMove.get(myLoc.add(d.rotateLeft())),
+                PathfindMove.get(myLoc.add(d.rotateRight().rotateRight())), PathfindMove.get(myLoc.add(d.rotateLeft().rotateLeft())) };
 
         Debugger.showClock("baitCat");
         return new NodeDistribution(nodes, weights);
@@ -159,7 +159,7 @@ public class AvoidCat extends Goal {
                 MAX_WEIGHT };
         // Only 8 because we want to exclude Direction.CENTER
 
-        Move[] nodes = new Move[weights.length];
+        PathfindMove[] nodes = new PathfindMove[weights.length];
         MapLocation myLoc = Globals.RC.getLocation();
         // Only take into account the nearest 2 cats (for bytecode purposes)
         MapLocation catLoc1 = convertBottomLeftCatLocToRealCatLoc(
@@ -168,7 +168,7 @@ public class AvoidCat extends Goal {
                 Globals.enemyCats.getSpatialStorage().getNthNearest(myLoc, 2), myLoc);
 
         for (int i = weights.length; --i >= 0;) {
-            nodes[i] = Move.get(directions[i]);
+            nodes[i] = PathfindMove.get(myLoc.add(directions[i]));
             if (!Move.get(directions[i]).canRun()) {
                 weights[i] = 0;
                 continue;
@@ -232,7 +232,7 @@ public class AvoidCat extends Goal {
                 MAX_WEIGHT };
         // Only 8 because we want to exclude Direction.CENTER
 
-        Move[] nodes = new Move[weights.length];
+        PathfindMove[] nodes = new PathfindMove[weights.length];
         MapLocation myLoc = Globals.RC.getLocation();
         // Only take into account the nearest 2 cats (for bytecode purposes)
         MapLocation catLoc1 = convertBottomLeftCatLocToRealCatLoc(
@@ -241,7 +241,7 @@ public class AvoidCat extends Goal {
                 Globals.enemyCats.getSpatialStorage().getNthNearest(myLoc, 2), myLoc);
 
         for (int i = weights.length; --i >= 0;) {
-            nodes[i] = Move.get(directions[i]);
+            nodes[i] = PathfindMove.get(myLoc.add(directions[i]));
             if (!Move.get(directions[i]).canRun()) {
                 weights[i] = 0;
                 continue;

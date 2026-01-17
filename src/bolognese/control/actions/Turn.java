@@ -52,12 +52,10 @@ public final class Turn extends Action {
     public boolean runUnchecked() throws GameActionException {
         // Its a no-op if we are already facing the direction, save recalculating
         // globals
-        Debugger.appendDebugString("attempting to turn "+turnDir +" vs current dir "+Globals.RC.getDirection());
         if (Globals.RC.getDirection() == turnDir) {
             turnedFacingDir = true;
             return true;
         }
-        Debugger.appendDebugString("hits the turn command");
         Globals.RC.turn(turnDir);
         Globals.Senses.nearbyMapInfos.reset();
         Globals.Senses.nearbyRobotinfos.reset();

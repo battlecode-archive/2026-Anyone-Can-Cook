@@ -30,6 +30,7 @@ public class FightBabyRat extends Goal {
                     return greedyAttacks;
                 }
             }
+            Debugger.appendDebugString("evaluate");
             return getMoveMicroDistribution();
         }
         Debugger.info(">>>>> CAN'T MOVE");
@@ -103,7 +104,7 @@ public class FightBabyRat extends Goal {
 
         int minDistanceToEnemyNoMove = enemies.getClosest(myLoc).distanceSquaredTo(myLoc);
         for (int i = directions.length; --i >= 0;) {
-            if (!Move.get(directions[i]).canRun())
+            if (!Move.get(directions[i]).canRun() && minDistanceToEnemyNoMove<=GameConstants.ATTACK_DISTANCE_SQUARED)
                 continue;
             // This whole for loop is for figuring out the weight of a move
             int weight;
@@ -177,7 +178,7 @@ public class FightBabyRat extends Goal {
                 moves.putOrGet(Turn.get(myLoc.directionTo(closestEnemy)).ID, weight);
                 Debugger.appendDebugString("turn wins "+myLoc.directionTo(closestEnemy));
             } else {
-                moves.putOrGet(Move.get(directions[i]).ID, weight);
+                moves.putOrGet(PathfindMove.get(moveLoc).ID, weight);
             }
         }
         Debugger.showClock("Done");
