@@ -6,6 +6,10 @@ import bolognese.impl.*;
 
 public class RobotInfoMap {
 
+    public int size() {
+        return data.length() / 6;
+    }
+
     public FastSpatialStorage getSpatialStorage() throws GameActionException {
         FastSpatialStorage storage = new FastSpatialStorage(data.length() / 6);
         for (int i = data.length() + 2; (i -= 6) >= 0;) {
@@ -33,6 +37,18 @@ public class RobotInfoMap {
             int y = data.charAt(i + 1);
             if (data.charAt(i + 5) <= health && Globals.FASTMATH.chebyshevDistance(loc.x, loc.y, x, y) <= radius) {
                 ++count;
+            }
+        }
+        return count;
+    }
+
+    public int getNumInRangeSq(MapLocation loc, int radiusSq) {
+        int count = 0;
+        for (int i = data.length() + 2; (i -= 6) >= 0;) {
+            int x = data.charAt(i);
+            int y = data.charAt(i + 1);
+            if ((int) (Math.pow(x - loc.x, 2) + Math.pow(y - loc.y, 2)) <= radiusSq) {
+                return ++count;
             }
         }
         return count;

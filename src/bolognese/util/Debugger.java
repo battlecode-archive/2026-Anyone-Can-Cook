@@ -10,7 +10,7 @@ public final class Debugger {
 
     // Define filters for the loggeed outputs (robot id, message contents, etc)
     public static boolean shouldLog(String msg) {
-        return true;
+        return msg.contains(">>>>>") && Globals.RC.getID() == 13905;
     }
 
     public enum Level {

@@ -92,7 +92,7 @@ public final class GoalRunner {
         Action action;
         try {
             while ((action = evaluate()) != null) {
-                Debugger.info("Executing action: " + action);
+                Debugger.info(">>>>> Executing action: " + action);
                 action.run();
             }
         } catch (Exception e) {

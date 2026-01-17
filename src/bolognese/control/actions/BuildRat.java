@@ -21,6 +21,12 @@ public final class BuildRat extends Action {
         return builder;
     }
 
+    public static int getCurrentNumRats() {
+        return (Globals.RC.getCurrentRatCost() - GameConstants.BUILD_ROBOT_BASE_COST)
+                * GameConstants.NUM_ROBOTS_FOR_COST_INCREASE
+                / GameConstants.BUILD_ROBOT_COST_INCREASE;
+    }
+
     private final MapLocation goalLoc;
 
     public BuildRat(MapLocation loc) {

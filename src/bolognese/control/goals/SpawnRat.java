@@ -23,6 +23,11 @@ public final class SpawnRat extends Goal {
         if (!Globals.RC.isActionReady() || Globals.RC.getGlobalCheese() < Globals.RC.getCurrentRatCost()) {
             return NodeDistribution.EMPTY;
         }
+
+        if (BuildRat.getCurrentNumRats() >= 8) {
+            return NodeDistribution.EMPTY;
+        }
+
         NodeDistribution retDist = new NodeDistribution();
 
         MapLocation loc = Globals.RC.getLocation();

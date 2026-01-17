@@ -19,18 +19,23 @@ public class FightBabyRat extends Goal {
 
     @Override
     public NodeDistribution getSubNodes() throws GameActionException {
-        if (Globals.RC.isMovementReady()) {
+        if (Move.canMove()) {
             // First, do a greedy check to see if we can one tap a rat before moving
             if (Globals.RC.isActionReady()) {
+                Debugger.resetClock(">>>>> greedy attacks");
                 NodeDistribution greedyAttacks = getGreedyAttackDistribution();
+                Debugger.showClock(">>>>> Done");
                 // Only return the greedy attacks if it contains an op
                 if (greedyAttacks.size() > 0) {
+                    Debugger.showClock(">>>>> Returning greedy attack");
                     return greedyAttacks;
                 }
             }
             return getMoveMicroDistribution();
         }
+        Debugger.info(">>>>> CAN'T MOVE");
         if (Globals.RC.isActionReady()) {
+            Debugger.info(">>>>> Action ready");
             return getAttackMicroDistribution();
         }
         return NodeDistribution.EMPTY;
@@ -91,6 +96,7 @@ public class FightBabyRat extends Goal {
 
     // Temporary: Emulate XSquare micro
     private NodeDistribution getMoveMicroDistribution() throws GameActionException {
+        Debugger.resetClock(">>>>> move micro");
         NodeDistribution moves = new NodeDistribution();
         final int ATTACK_PLUS_MOVE_RANGE = 5;
         Direction[] directions = Direction.values();
@@ -101,7 +107,7 @@ public class FightBabyRat extends Goal {
 
         int minDistanceToEnemyNoMove = enemies.getClosest(myLoc).distanceSquaredTo(myLoc);
         for (int i = directions.length; --i >= 0;) {
-            if (!Globals.RC.canMove(directions[i]))
+            if (!Move.get(directions[i]).canRun())
                 continue;
             // This whole for loop is for figuring out the weight of a move
             int weight;
@@ -119,14 +125,14 @@ public class FightBabyRat extends Goal {
 
             // # allies that could probably be attacking the same targets as us
             // (the extra + 1 is including self)
-            int noMoveSynchAllies = allies.getAllInRange(moveLoc, GameConstants.ATTACK_DISTANCE_SQUARED).size + 1;
+            int noMoveSynchAllies = Globals.allyBabyRats.getNumInRangeSq(moveLoc, GameConstants.ATTACK_DISTANCE_SQUARED)
+                    + 1;
             // # allies that could move to be attacking the same targets as us
-            int moveSynchAllies = allies.getAllInRange(moveLoc, ATTACK_PLUS_MOVE_RANGE).size + 1;
+            int moveSynchAllies = Globals.allyBabyRats.getNumInRangeSq(moveLoc, ATTACK_PLUS_MOVE_RANGE) + 1;
             // # enemies that are attacking us
-            int enemiesInRange = enemies.getAllInRange(moveLoc, GameConstants.ATTACK_DISTANCE_SQUARED).size;
+            int enemiesInRange = Globals.enemyBabyRats.getNumInRangeSq(moveLoc, GameConstants.ATTACK_DISTANCE_SQUARED);
             // # enemies that are can attack us if they move
-            int enemiesInMoveRange = enemies.getAllInRange(moveLoc, ATTACK_PLUS_MOVE_RANGE).size;
-
+            int enemiesInMoveRange = Globals.enemyBabyRats.getNumInRangeSq(moveLoc, ATTACK_PLUS_MOVE_RANGE);
             if (noMoveSynchAllies < enemiesInRange || enemiesInRange > 2) {
                 weight = 0;
             } else if (enemiesInMoveRange > moveSynchAllies) {
@@ -152,11 +158,13 @@ public class FightBabyRat extends Goal {
             }
             moves.putOrGet(Move.get(directions[i]).ID, weight);
         }
+        Debugger.showClock("Done");
         return moves;
     }
 
     // Pick enemy in attack range with lowest hp
     private NodeDistribution getAttackMicroDistribution() throws GameActionException {
+        Debugger.resetClock(">>>>> attack micro");
         // Manually check the 3 adjacent locations
         NodeDistribution attacks = new NodeDistribution();
         MapLocation myLoc = Globals.RC.getLocation();
@@ -174,6 +182,7 @@ public class FightBabyRat extends Goal {
         // 3. is there a robot at the loc
         // 4. is that robot on the opponet's team
         if (Globals.RC.canAttack(attackLoc1)) {
+            Debugger.showClock("Can attack 1");
             int biteCheeseAmount = 0;
             int hp = Globals.RC.senseRobotAtLocation(attackLoc1).getHealth();
 
@@ -203,9 +212,11 @@ public class FightBabyRat extends Goal {
                 }
             }
 
+            Debugger.showClock("Adding attack loc 1: " + Attack.get(attackLoc1, biteCheeseAmount));
             attacks.putOrGet(Attack.get(attackLoc1, biteCheeseAmount).ID, UnitType.BABY_RAT.getHealth() - hp);
         }
         if (Globals.RC.canAttack(attackLoc2)) {
+            Debugger.showClock("Can attack 2");
             int biteCheeseAmount = 0;
             int hp = Globals.RC.senseRobotAtLocation(attackLoc2).getHealth();
 
@@ -235,9 +246,11 @@ public class FightBabyRat extends Goal {
                 }
             }
 
+            Debugger.showClock("Adding attack loc 2: " + Attack.get(attackLoc2, biteCheeseAmount));
             attacks.putOrGet(Attack.get(attackLoc2, biteCheeseAmount).ID, UnitType.BABY_RAT.getHealth() - hp);
         }
         if (Globals.RC.canAttack(attackLoc3)) {
+            Debugger.showClock("Can attack 3");
             int biteCheeseAmount = 0;
             int hp = Globals.RC.senseRobotAtLocation(attackLoc3).getHealth();
 
@@ -267,8 +280,11 @@ public class FightBabyRat extends Goal {
                 }
             }
 
+            Debugger.showClock("Adding attack loc 3: " + Attack.get(attackLoc3, biteCheeseAmount));
             attacks.putOrGet(Attack.get(attackLoc3, biteCheeseAmount).ID, UnitType.BABY_RAT.getHealth() - hp);
         }
+        Debugger.showClock("Returning " + attacks);
+        Debugger.showClock("Done");
         return attacks;
     }
 
