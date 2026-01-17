@@ -99,17 +99,16 @@ public class FightBabyRat extends Goal {
         Direction[] directions = Direction.values();
         MapLocation myLoc = Globals.RC.getLocation();
 
-        FastSpatialStorage enemies = Globals.enemyBabyRats.getSpatialStorage();
-        FastSpatialStorage allies = Globals.allyBabyRats.getSpatialStorage();
-
-        int minDistanceToEnemyNoMove = enemies.getClosest(myLoc).distanceSquaredTo(myLoc);
+        int minDistanceToEnemyNoMove = Globals.enemyBabyRats.minDistanceSq(myLoc);
         for (int i = directions.length; --i >= 0;) {
-            if (!Move.get(directions[i]).canRun() && minDistanceToEnemyNoMove<=GameConstants.ATTACK_DISTANCE_SQUARED)
+            if (!Move.get(directions[i]).canRun() && minDistanceToEnemyNoMove <= GameConstants.ATTACK_DISTANCE_SQUARED)
                 continue;
             // This whole for loop is for figuring out the weight of a move
             int weight;
             MapLocation moveLoc = myLoc.add(directions[i]);
 
+            SpatialStorage enemies = Globals.enemyBabyRats.getSpatialStorage(moveLoc);
+            SpatialStorage allies = Globals.allyBabyRats.getSpatialStorage(moveLoc);
             // Variables XSquare takes into account (in priority order)
             // #1 Safe: quantified as having more allies within a certain range than enemies
             // #2 inRange: is an enemy in attacking range?
@@ -130,17 +129,19 @@ public class FightBabyRat extends Goal {
             int enemiesInRange = Globals.enemyBabyRats.getNumInRangeSq(moveLoc, GameConstants.ATTACK_DISTANCE_SQUARED);
             // # enemies that are can attack us if they move
             int enemiesInMoveRange = Globals.enemyBabyRats.getNumInRangeSq(moveLoc, ATTACK_PLUS_MOVE_RANGE);
-            //Debugger.setDebugString("noMoveSynchAllies: " + noMoveSynchAllies + ", moveSynchAllies: " + moveSynchAllies
-            //        + ", enemiesInRange: " + enemiesInRange + ", enemiesInMoveRange: " + enemiesInMoveRange);
+            // Debugger.setDebugString("noMoveSynchAllies: " + noMoveSynchAllies + ",
+            // moveSynchAllies: " + moveSynchAllies
+            // + ", enemiesInRange: " + enemiesInRange + ", enemiesInMoveRange: " +
+            // enemiesInMoveRange);
             if (noMoveSynchAllies < enemiesInRange || enemiesInRange > 2) {
                 weight = 0;
-                //Globals.RC.setIndicatorDot(moveLoc, 255, 0, 0);
+                // Globals.RC.setIndicatorDot(moveLoc, 255, 0, 0);
             } else if (enemiesInMoveRange > moveSynchAllies) {
                 weight = 16;
-                //Globals.RC.setIndicatorDot(moveLoc, 0, 128, 0);
+                // Globals.RC.setIndicatorDot(moveLoc, 0, 128, 0);
             } else {
                 weight = 32;
-                //Globals.RC.setIndicatorDot(moveLoc, 0, 255, 0);
+                // Globals.RC.setIndicatorDot(moveLoc, 0, 255, 0);
             }
 
             // inRange calculation
@@ -174,9 +175,10 @@ public class FightBabyRat extends Goal {
 
             // If move is Direction.CENTER, try to turn to face the nearest enemy
             // TODO: if we never want to strafe, we need to move this check somewhere else
-            if (directions[i] == Direction.CENTER && Globals.RC.canTurn() && Globals.RC.getDirection() != myLoc.directionTo(closestEnemy)) {
+            if (directions[i] == Direction.CENTER && Globals.RC.canTurn()
+                    && Globals.RC.getDirection() != myLoc.directionTo(closestEnemy)) {
                 moves.putOrGet(Turn.get(myLoc.directionTo(closestEnemy)).ID, weight);
-                Debugger.appendDebugString("turn wins "+myLoc.directionTo(closestEnemy));
+                Debugger.appendDebugString("turn wins " + myLoc.directionTo(closestEnemy));
             } else {
                 moves.putOrGet(PathfindMove.get(moveLoc).ID, weight);
             }

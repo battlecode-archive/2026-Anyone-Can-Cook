@@ -17,13 +17,20 @@ public class AvoidCat extends Goal {
     public static final int CAT_VISION_RADIUS_PLUS_ADJACENT = 20;
     public static final int CAT_VISION_RADIUS = 10;
 
+    private SpatialStorage enemyCatSpatial;
+    private SpatialStorage enemyRatKingSpatial;
+
     @Override
     public NodeDistribution getSubNodes() throws GameActionException {
+
+        enemyCatSpatial = Globals.enemyCats.getSpatialStorage(Globals.RC.getLocation());
+        enemyRatKingSpatial = Globals.enemyRatKings.getSpatialStorage(Globals.RC.getLocation());
+
         // If we are within 34 distanceSquared of a cat, we could theoretically move
         // into its vision range next turn
         MapLocation myLoc = Globals.RC.getLocation();
-        if (!Move.canMove() || Globals.enemyCats.getSpatialStorage().isEmpty()
-                || convertBottomLeftCatLocToRealCatLoc(Globals.enemyCats.getSpatialStorage().getClosest(myLoc), myLoc)
+        if (!Move.canMove() || enemyCatSpatial.isEmpty()
+                || convertBottomLeftCatLocToRealCatLoc(enemyCatSpatial.getNearest(), myLoc)
                         .distanceSquaredTo(myLoc) > CAT_VISION_RADIUS_PLUS_TWO_MOVES) {
             return NodeDistribution.EMPTY;
         }
@@ -32,7 +39,7 @@ public class AvoidCat extends Goal {
         // Doesn't handle the edge case where the closest cat is out of vision, but a
         // further cat is in vision (due to vision cone angles)
         MapLocation catLoc = convertBottomLeftCatLocToRealCatLoc(
-                Globals.enemyCats.getSpatialStorage().getClosest(myLoc), myLoc);
+                enemyCatSpatial.getNearest(), myLoc);
 
         // Is cat within our vision?
         if (Globals.RC.canSenseRobotAtLocation(catLoc)) {
@@ -48,7 +55,7 @@ public class AvoidCat extends Goal {
                     // Squeak the cat's location
                     Comms.squeakCat(catInfo, 1, 1);
 
-                    if (Globals.enemyRatKings.getSpatialStorage().isEmpty()) {
+                    if (enemyRatKingSpatial.isEmpty()) {
                         // Run away from nearest ally king
                         Debugger.appendDebugString(
                                 "baitaway" + Globals.kingLocations.get().getClosest(myLoc).directionTo(myLoc));
@@ -56,7 +63,7 @@ public class AvoidCat extends Goal {
                     } else {
                         // Run towards nearest enemy king
                         Debugger.appendDebugString("baittowards");
-                        return baitCat(myLoc.directionTo(Globals.enemyRatKings.getSpatialStorage().getClosest(myLoc)),
+                        return baitCat(myLoc.directionTo(enemyRatKingSpatial.getNearest()),
                                 catLoc);
                     }
                 }
@@ -81,7 +88,7 @@ public class AvoidCat extends Goal {
             Debugger.appendDebugString("avoid (can't see it)");
             return avoidCats();
         } else {
-            if (Globals.enemyRatKings.getSpatialStorage().isEmpty()) {
+            if (enemyRatKingSpatial.isEmpty()) {
                 // Run away from nearest ally king
                 try {
                     Debugger.appendDebugString(
@@ -92,7 +99,7 @@ public class AvoidCat extends Goal {
             } else {
                 // Run towards nearest enemy king
                 Debugger.appendDebugString("baittowards (can't see) ");
-                return baitCat(myLoc.directionTo(Globals.enemyRatKings.getSpatialStorage().getClosest(myLoc)), catLoc);
+                return baitCat(myLoc.directionTo(enemyRatKingSpatial.getNearest()), catLoc);
             }
         }
         return NodeDistribution.EMPTY;
@@ -163,9 +170,9 @@ public class AvoidCat extends Goal {
         MapLocation myLoc = Globals.RC.getLocation();
         // Only take into account the nearest 2 cats (for bytecode purposes)
         MapLocation catLoc1 = convertBottomLeftCatLocToRealCatLoc(
-                Globals.enemyCats.getSpatialStorage().getClosest(myLoc), myLoc);
+                enemyCatSpatial.getNearest(), myLoc);
         MapLocation catLoc2 = convertBottomLeftCatLocToRealCatLoc(
-                Globals.enemyCats.getSpatialStorage().getNthNearest(myLoc, 2), myLoc);
+                enemyCatSpatial.getNthNearest(2), myLoc);
 
         for (int i = weights.length; --i >= 0;) {
             nodes[i] = PathfindMove.get(myLoc.add(directions[i]));
@@ -236,9 +243,9 @@ public class AvoidCat extends Goal {
         MapLocation myLoc = Globals.RC.getLocation();
         // Only take into account the nearest 2 cats (for bytecode purposes)
         MapLocation catLoc1 = convertBottomLeftCatLocToRealCatLoc(
-                Globals.enemyCats.getSpatialStorage().getClosest(myLoc), myLoc);
+                enemyCatSpatial.getNearest(), myLoc);
         MapLocation catLoc2 = convertBottomLeftCatLocToRealCatLoc(
-                Globals.enemyCats.getSpatialStorage().getNthNearest(myLoc, 2), myLoc);
+                enemyCatSpatial.getNthNearest(2), myLoc);
 
         for (int i = weights.length; --i >= 0;) {
             nodes[i] = PathfindMove.get(myLoc.add(directions[i]));

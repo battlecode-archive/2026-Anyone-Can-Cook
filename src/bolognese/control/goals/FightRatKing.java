@@ -3,7 +3,7 @@ package bolognese.control.goals;
 import bolognese.control.*;
 import bolognese.control.actions.*;
 import bolognese.impl.*;
-import bolognese.util.Debugger;
+import bolognese.util.*;
 import battlecode.common.*;
 
 public class FightRatKing extends Goal {
@@ -11,16 +11,21 @@ public class FightRatKing extends Goal {
     public static final FightRatKing FIGHT_RAT_KING = new FightRatKing();
     public static final int MAX_EXTRA_DAMAGE = 4;
 
+    private SpatialStorage enemyRatKings;
+
     @Override
     public NodeDistribution getSubNodes() throws GameActionException {
+
+        enemyRatKings = Globals.enemyRatKings.getSpatialStorage(Globals.RC.getLocation());
+
         // Only bite for now
         // TODO: Add throwing + maybe traps
-        if (Globals.enemyRatKings.getSpatialStorage().isEmpty()) {
+        if (enemyRatKings.isEmpty()) {
             // No known king
             return NodeDistribution.EMPTY;
         }
         MapLocation myLoc = Globals.RC.getLocation();
-        MapLocation kingLoc = Globals.enemyRatKings.getSpatialStorage().getClosest(myLoc);
+        MapLocation kingLoc = enemyRatKings.getNearest();
 
         // Move to king if we are out of range
         if (myLoc.distanceSquaredTo(kingLoc) > GameConstants.RAT_KING_ATTACK_DISTANCE_SQUARED) {

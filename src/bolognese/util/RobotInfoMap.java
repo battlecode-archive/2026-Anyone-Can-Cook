@@ -10,48 +10,33 @@ public class RobotInfoMap {
         return data.length() / 6;
     }
 
-    public FastSpatialStorage getSpatialStorage() throws GameActionException {
-        FastSpatialStorage storage = new FastSpatialStorage(data.length() / 6);
-        for (int i = data.length() + 2; (i -= 6) >= 0;) {
-            storage.add(data.charAt(i), data.charAt(i + 1));
-        }
-        return storage;
+    public boolean isEmpty() {
+        return data.isEmpty();
     }
 
-    public FastSpatialStorage getInRangeUnderHealth(MapLocation loc, int radius, int health) {
-        FastSpatialStorage storage = new FastSpatialStorage(data.length() / 6);
+    /**
+     * WARNING: PREFER THE SPATIAL STORAGE WAY OF DOING THIS INSTEAD, THIS IS IF YOU
+     * ONLY NEED THE MINIMUM VALUE
+     */
+    public int minDistanceSq(MapLocation loc) throws GameActionException {
+        int minDist = Integer.MAX_VALUE;
         for (int i = data.length() + 2; (i -= 6) >= 0;) {
             int x = data.charAt(i);
             int y = data.charAt(i + 1);
-            if (data.charAt(i + 5) <= health && Globals.FASTMATH.chebyshevDistance(loc.x, loc.y, x, y) <= radius) {
-                storage.add(x, y);
-            }
+            minDist = Math.min((int) (Math.pow(loc.x - x, 2) + Math.pow(loc.y - y, 2)), minDist);
         }
-        return storage;
+        return minDist;
     }
 
-    public int getNumInRangeUnderHealth(MapLocation loc, int radius, int health) {
-        int count = 0;
+    public SpatialStorage getSpatialStorage(MapLocation loc) throws GameActionException {
+        StringBuilder sb = new StringBuilder();
         for (int i = data.length() + 2; (i -= 6) >= 0;) {
             int x = data.charAt(i);
             int y = data.charAt(i + 1);
-            if (data.charAt(i + 5) <= health && Globals.FASTMATH.chebyshevDistance(loc.x, loc.y, x, y) <= radius) {
-                ++count;
-            }
+            sb.append((char) x).append((char) y).append(Character.MAX_VALUE)
+                    .append((char) Globals.FASTMATH.chebyshevDistance(loc.x, loc.y, x, y));
         }
-        return count;
-    }
-
-    public int getNumInRangeSq(MapLocation loc, int radiusSq) {
-        int count = 0;
-        for (int i = data.length() + 2; (i -= 6) >= 0;) {
-            int x = data.charAt(i);
-            int y = data.charAt(i + 1);
-            if ((int) (Math.pow(x - loc.x, 2) + Math.pow(y - loc.y, 2)) <= radiusSq) {
-                ++count;
-            }
-        }
-        return count;
+        return new SpatialStorage(sb);
     }
 
     public int getHP(int id) {

@@ -12,10 +12,10 @@ public class Rush extends Goal {
 
     @Override
     public NodeDistribution getSubNodes() throws GameActionException {
-        if (Globals.enemyRatKings.getSpatialStorage().isEmpty() && SymmetryManager.bestTarget != null) {
+        if (Globals.enemyRatKings.isEmpty() && SymmetryManager.bestTarget != null) {
             return new NodeDistribution(ExploreRush.EXPLORE, 1);
         }
-        if (Globals.enemyRatKings.getSpatialStorage().isEmpty() && SymmetryManager.bestTarget == null) {
+        if (Globals.enemyRatKings.isEmpty() && SymmetryManager.bestTarget == null) {
             // Explore random if we don't have a symmetry target
             return new NodeDistribution(ExploreRandom.EXPLORE, 1);
         }
