@@ -3,25 +3,27 @@ package bolognese.util;
 import battlecode.common.*;
 
 import bolognese.impl.*;
-import bolognese.impl.cached.*;
 
 public class RobotInfoMap {
 
-    private SimpleCached<FastSpatialStorage> enemyRatKings = new SimpleCached<FastSpatialStorage>() {
-        public final void reload() {
-            instance = new FastSpatialStorage(data.length() / 6);
-            for (int i = data.length() + 2; (i -= 6) >= 0;) {
-                instance.add(data.charAt(i), data.charAt(i + 1));
-            }
-        }
-    };
-
     public FastSpatialStorage getSpatialStorage() throws GameActionException {
-        return enemyRatKings.get();
+        FastSpatialStorage storage = new FastSpatialStorage(data.length() / 6);
+        for (int i = data.length() + 2; (i -= 6) >= 0;) {
+            storage.add(data.charAt(i), data.charAt(i + 1));
+        }
+        return storage;
     }
 
-    public void reset() {
-        enemyRatKings.reset();
+    public FastSpatialStorage getNumInRange(MapLocation loc, int radius, int health) {
+        FastSpatialStorage storage = new FastSpatialStorage(data.length() / 6);
+        for (int i = data.length() + 2; (i -= 6) >= 0;) {
+            int x = data.charAt(i);
+            int y = data.charAt(i + 1);
+            if (data.charAt(i + 5) <= health && Globals.FASTMATH.chebyshevDistance(loc.x, loc.y, x, y) <= radius) {
+                storage.add(x, y);
+            }
+        }
+        return storage;
     }
 
     public int getHP(int id) {

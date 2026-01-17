@@ -74,6 +74,10 @@ public class FastMath {
         return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
     }
 
+    public int chebyshevDistance(int ax, int ay, int bx, int by) {
+        return Math.max(Math.abs(ax - bx), Math.abs(ay - by));
+    }
+
     // Given an array of MapLocations, bytecode efficiently finds an approximate
     // shortest path
     // Returns String where each char is the index of point in the approximate

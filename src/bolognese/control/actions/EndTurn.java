@@ -34,8 +34,6 @@ public final class EndTurn extends Action {
         Globals.Senses.nearbyRobotinfos.reset();
         Comms.readSqueaks();
         Globals.nearbyCheese.reset();
-        Globals.enemyRatKings.reset();
-        Globals.enemyCats.reset();
 
         return true;
     }
