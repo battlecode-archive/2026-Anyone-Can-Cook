@@ -10,7 +10,7 @@ public final class BabyRat extends Goal {
     private NodeDistribution distribution = new NodeDistribution(Rush.RUSH, 1);
 
     public NodeDistribution getSubNodes() {
-        if (Globals.enemyBabyRats.size() > 1) {
+        if (Globals.enemyBabyRats.size() > 0) {
             return new NodeDistribution(FightBabyRat.FIGHT_BABY_RAT, 1);
         }
         distribution = new NodeDistribution(Rush.RUSH, 1);
