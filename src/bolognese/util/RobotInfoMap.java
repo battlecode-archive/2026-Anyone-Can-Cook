@@ -14,7 +14,7 @@ public class RobotInfoMap {
         return storage;
     }
 
-    public FastSpatialStorage getNumInRange(MapLocation loc, int radius, int health) {
+    public FastSpatialStorage getInRangeUnderHealth(MapLocation loc, int radius, int health) {
         FastSpatialStorage storage = new FastSpatialStorage(data.length() / 6);
         for (int i = data.length() + 2; (i -= 6) >= 0;) {
             int x = data.charAt(i);
@@ -24,6 +24,18 @@ public class RobotInfoMap {
             }
         }
         return storage;
+    }
+
+    public int getNumInRangeUnderHealth(MapLocation loc, int radius, int health) {
+        int count = 0;
+        for (int i = data.length() + 2; (i -= 6) >= 0;) {
+            int x = data.charAt(i);
+            int y = data.charAt(i + 1);
+            if (data.charAt(i + 5) <= health && Globals.FASTMATH.chebyshevDistance(loc.x, loc.y, x, y) <= radius) {
+                ++count;
+            }
+        }
+        return count;
     }
 
     public int getHP(int id) {
