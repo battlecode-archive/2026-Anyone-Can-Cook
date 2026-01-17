@@ -27,20 +27,7 @@ public final class SpawnRat extends Goal {
 
         MapLocation loc = Globals.RC.getLocation();
 
-        BuildRat builder = BuildRat.get(loc.translate(-1, 3));
-        if (builder.canRun()) {
-            retDist.putOrGet(builder.ID, 1);
-        }
-        builder = BuildRat.get(loc.translate(0, 3));
-        if (builder.canRun()) {
-            retDist.putOrGet(builder.ID, 1);
-        }
-        builder = BuildRat.get(loc.translate(1, 3));
-        if (builder.canRun()) {
-            retDist.putOrGet(builder.ID, 1);
-        }
-
-        builder = BuildRat.get(loc.translate(-2, 2));
+        BuildRat builder = BuildRat.get(loc.translate(-2, 2));
         if (builder.canRun()) {
             retDist.putOrGet(builder.ID, 1);
         }
@@ -61,10 +48,6 @@ public final class SpawnRat extends Goal {
             retDist.putOrGet(builder.ID, 1);
         }
 
-        builder = BuildRat.get(loc.translate(-3, 1));
-        if (builder.canRun()) {
-            retDist.putOrGet(builder.ID, 1);
-        }
         builder = BuildRat.get(loc.translate(-2, 1));
         if (builder.canRun()) {
             retDist.putOrGet(builder.ID, 1);
@@ -73,15 +56,7 @@ public final class SpawnRat extends Goal {
         if (builder.canRun()) {
             retDist.putOrGet(builder.ID, 1);
         }
-        builder = BuildRat.get(loc.translate(3, 1));
-        if (builder.canRun()) {
-            retDist.putOrGet(builder.ID, 1);
-        }
 
-        builder = BuildRat.get(loc.translate(-3, 0));
-        if (builder.canRun()) {
-            retDist.putOrGet(builder.ID, 1);
-        }
         builder = BuildRat.get(loc.translate(-2, 0));
         if (builder.canRun()) {
             retDist.putOrGet(builder.ID, 1);
@@ -90,24 +65,12 @@ public final class SpawnRat extends Goal {
         if (builder.canRun()) {
             retDist.putOrGet(builder.ID, 1);
         }
-        builder = BuildRat.get(loc.translate(3, 0));
-        if (builder.canRun()) {
-            retDist.putOrGet(builder.ID, 1);
-        }
 
-        builder = BuildRat.get(loc.translate(-3, -1));
-        if (builder.canRun()) {
-            retDist.putOrGet(builder.ID, 1);
-        }
         builder = BuildRat.get(loc.translate(-2, -1));
         if (builder.canRun()) {
             retDist.putOrGet(builder.ID, 1);
         }
         builder = BuildRat.get(loc.translate(2, -1));
-        if (builder.canRun()) {
-            retDist.putOrGet(builder.ID, 1);
-        }
-        builder = BuildRat.get(loc.translate(3, -1));
         if (builder.canRun()) {
             retDist.putOrGet(builder.ID, 1);
         }
@@ -129,19 +92,6 @@ public final class SpawnRat extends Goal {
             retDist.putOrGet(builder.ID, 1);
         }
         builder = BuildRat.get(loc.translate(2, -2));
-        if (builder.canRun()) {
-            retDist.putOrGet(builder.ID, 1);
-        }
-
-        builder = BuildRat.get(loc.translate(-1, -3));
-        if (builder.canRun()) {
-            retDist.putOrGet(builder.ID, 1);
-        }
-        builder = BuildRat.get(loc.translate(0, -3));
-        if (builder.canRun()) {
-            retDist.putOrGet(builder.ID, 1);
-        }
-        builder = BuildRat.get(loc.translate(1, -3));
         if (builder.canRun()) {
             retDist.putOrGet(builder.ID, 1);
         }
