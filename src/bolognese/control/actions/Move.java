@@ -34,16 +34,19 @@ public final class Move extends Action {
 
     private final Direction goalDir;
 
+    public static boolean movedCenter = false;
+
     public Move(Direction dir) {
         goalDir = dir;
     }
 
     public boolean canRun() {
-        return Globals.RC.canMove(goalDir);
+        return !movedCenter && Globals.RC.canMove(goalDir);
     }
 
     public boolean runUnchecked() throws GameActionException {
         if (goalDir == Direction.CENTER) {
+            movedCenter = true;
             return true;
         }
         if (Globals.RC.getDirection() != goalDir && Globals.RC.canTurn(goalDir)) {

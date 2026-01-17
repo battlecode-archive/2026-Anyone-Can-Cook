@@ -25,6 +25,7 @@ public final class EndTurn extends Action {
         }
         Comms.flushCache();
         Clock.yield();
+        Move.movedCenter = false;
         if (Globals.RC.getType() == UnitType.RAT_KING) {
             Comms.heartbeat();
         }
