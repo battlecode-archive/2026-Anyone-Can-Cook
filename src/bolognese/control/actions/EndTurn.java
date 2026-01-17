@@ -26,6 +26,7 @@ public final class EndTurn extends Action {
         Comms.flushCache();
         Clock.yield();
         Move.movedCenter = false;
+        Turn.turnedFacingDir = false;
         if (Globals.RC.getType() == UnitType.RAT_KING) {
             Comms.heartbeat();
         }

@@ -34,18 +34,25 @@ public final class Turn extends Action {
 
     private final Direction turnDir;
 
+    public static boolean turnedFacingDir = false;
+
     public Turn(Direction dir) {
         turnDir = dir;
     }
 
+    public static boolean canTurn() {
+        return !turnedFacingDir && Globals.RC.canTurn();
+    }
+
     public boolean canRun() {
-        return Globals.RC.canTurn(turnDir);
+        return !turnedFacingDir && Globals.RC.canTurn(turnDir);
     }
 
     public boolean runUnchecked() throws GameActionException {
         // Its a no-op if we are already facing the direction, save recalculating
         // globals
         if (Globals.RC.getDirection() == turnDir) {
+            turnedFacingDir = true;
             return true;
         }
         Globals.RC.turn(turnDir);

@@ -31,7 +31,7 @@ public class FightRatKing extends Goal {
 
         // Turn to face king if we get turned around for some reason
         if (!Globals.RC.canSenseRobot(kingId)) {
-            if (Globals.RC.canTurn() && myLoc.directionTo(kingLoc) != Globals.RC.getDirection()) {
+            if (Turn.canTurn() && myLoc.directionTo(kingLoc) != Globals.RC.getDirection()) {
                 return new NodeDistribution(Turn.get(myLoc.directionTo(kingLoc)), 1);
             } else {
                 return NodeDistribution.EMPTY;
@@ -46,7 +46,7 @@ public class FightRatKing extends Goal {
 
         // Pick cheese amount to cleanly kill
         for (int d = GameConstants.RAT_BITE_DAMAGE; d <= GameConstants.RAT_BITE_DAMAGE + MAX_EXTRA_DAMAGE; ++d) {
-            if (kingHp % d < 2 && (d - GameConstants.RAT_BITE_DAMAGE)<=MAX_EXTRA_DAMAGE) {
+            if (kingHp % d < 2 && (d - GameConstants.RAT_BITE_DAMAGE) <= MAX_EXTRA_DAMAGE) {
                 biteCheeseAmount = (d - GameConstants.RAT_BITE_DAMAGE) * (d - GameConstants.RAT_BITE_DAMAGE);
                 break;
             }

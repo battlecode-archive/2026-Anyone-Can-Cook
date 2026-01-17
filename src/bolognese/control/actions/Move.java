@@ -53,7 +53,7 @@ public final class Move extends Action {
             movedCenter = true;
             return true;
         }
-        if (Globals.RC.getDirection() != goalDir && Globals.RC.canTurn(goalDir)) {
+        if (Globals.RC.getDirection() != goalDir && Turn.get(goalDir).canRun()) {
             Globals.RC.turn(goalDir);
             // TODO: consider run a round of sensing between turning and moving (maybe
             // senses 1-2 extra tiles)
