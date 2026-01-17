@@ -67,10 +67,10 @@ public final class Globals {
         }
     };
 
-    public static EnemyInfoMap enemyBabyRats = new EnemyInfoMap();
-    public static EnemyInfoMap allyBabyRats = new EnemyInfoMap();
-    public static EnemyInfoMap enemyRatKings = new EnemyInfoMap();
-    public static EnemyInfoMap enemyCats = new EnemyInfoMap();
+    public static RobotInfoMap enemyBabyRats = new RobotInfoMap();
+    public static RobotInfoMap allyBabyRats = new RobotInfoMap();
+    public static RobotInfoMap enemyRatKings = new RobotInfoMap();
+    public static RobotInfoMap enemyCats = new RobotInfoMap();
 
     public static void updateRobotKnowledge() {
         RobotInfo[] nearbyRobots = Senses.nearbyRobotinfos.get();

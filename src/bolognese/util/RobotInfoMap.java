@@ -5,7 +5,7 @@ import battlecode.common.*;
 import bolognese.impl.*;
 import bolognese.impl.cached.*;
 
-public class EnemyInfoMap {
+public class RobotInfoMap {
 
     private SimpleCached<FastSpatialStorage> enemyRatKings = new SimpleCached<FastSpatialStorage>() {
         public final void reload() {
