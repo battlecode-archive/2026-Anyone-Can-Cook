@@ -31,7 +31,11 @@ public class SpatialStorage {
     }
 
     public int getNumInRange(int chebyschev) {
-        // TODO: I'm filling this out rn
+        for (int i = data.length(); (i -= 4) >= 0;) {
+            if (chebyschev <= data.charAt(i + 3)) {
+                return i / 4;
+            }
+        }
         return 0;
     }
 
