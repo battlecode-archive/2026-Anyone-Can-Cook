@@ -67,21 +67,33 @@ public final class Globals {
         }
     };
 
+    public static EnemyInfoMap enemyBabyRats = new EnemyInfoMap();
+    public static EnemyInfoMap allyBabyRats = new EnemyInfoMap();
     public static EnemyInfoMap enemyRatKings = new EnemyInfoMap();
     public static EnemyInfoMap enemyCats = new EnemyInfoMap();
 
-    public static void updateEnemyRatKingsAndCats() {
+    public static void updateRobotKnowledge() {
         RobotInfo[] nearbyRobots = Senses.nearbyRobotinfos.get();
         for (int i = nearbyRobots.length; --i >= 0;) {
             RobotInfo info = nearbyRobots[i];
             if (info == null) {
                 continue;
             }
-            if (info.getType().equals(UnitType.CAT)) {
-                enemyCats.update(info);
-            } else if (info.getType().equals(UnitType.RAT_KING)
-                    && RC.getTeam().opponent().equals(info.getTeam())) {
-                enemyRatKings.update(info);
+            switch (info.getType()) {
+                case CAT:
+                    enemyCats.update(info);
+                    break;
+                case RAT_KING:
+                    if (!info.getTeam().equals(Globals.RC.getTeam())) {
+                        enemyRatKings.update(info);
+                    }
+                    break;
+                case BABY_RAT:
+                    if (info.getTeam().equals(Globals.RC.getTeam())) {
+                        allyBabyRats.update(info);
+                    } else {
+                        enemyBabyRats.update(info);
+                    }
             }
         }
     }

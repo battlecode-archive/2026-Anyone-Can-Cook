@@ -15,7 +15,7 @@ public final class CachedRobotInfoArray implements Cached<RobotInfo[]> {
     public RobotInfo[] get() {
         if (robotInfos == null) {
             robotInfos = Globals.RC.senseNearbyRobots();
-            Globals.updateEnemyRatKingsAndCats();
+            Globals.updateRobotKnowledge();
         }
         return robotInfos;
     }
