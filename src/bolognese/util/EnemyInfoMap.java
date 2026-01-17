@@ -10,8 +10,8 @@ public class EnemyInfoMap {
     private SimpleCached<FastSpatialStorage> enemyRatKings = new SimpleCached<FastSpatialStorage>() {
         public final void reload() {
             instance = new FastSpatialStorage(data.length() / 6);
-            for (int i = data.length() - 3; (i -= 6) >= 0;) {
-                instance.add((char) i + 2, (char) i + 3);
+            for (int i = data.length() + 2; (i -= 6) >= 0;) {
+                instance.add(data.charAt(i), data.charAt(i + 1));
             }
         }
     };
@@ -67,7 +67,7 @@ public class EnemyInfoMap {
     private final StringBuilder data = new StringBuilder();
 
     public void update(RobotInfo info) {
-        update(info.getID(), info.getLocation(), info.getHealth());
+        update(info.getID(), info.getLocation(), Globals.RC.getRoundNum(), info.getHealth());
     }
 
     public void update(int id, MapLocation loc, int round, int hp) {
@@ -80,7 +80,7 @@ public class EnemyInfoMap {
         } else {
             data.replace(index + 2, index + 6,
                     new StringBuilder().append((char) loc.x).append((char) loc.y)
-                            .append(round).append((char) hp).toString());
+                            .append((char) round).append((char) hp).toString());
         }
     }
 
@@ -90,12 +90,12 @@ public class EnemyInfoMap {
         String keyStr = new StringBuilder().append((char) id).append(Character.MAX_VALUE).toString();
         int index = data.indexOf(keyStr);
         if (index == -1) {
-            data.append(keyStr).append((char) loc.x).append((char) loc.y).append(round)
-                    .append((char) 500); // Assume a health of 500
+            data.append(keyStr).append((char) loc.x).append((char) loc.y).append((char) round)
+                    .append((char) 500); // Assume a health of 500 TODO: Account for king vs cat
         } else {
             data.replace(index + 2, index + 5,
                     new StringBuilder().append((char) loc.x).append((char) loc.y)
-                            .append(round).toString());
+                            .append((char) round).toString());
         }
     }
 

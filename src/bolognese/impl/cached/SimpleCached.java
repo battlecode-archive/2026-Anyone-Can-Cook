@@ -2,6 +2,8 @@ package bolognese.impl.cached;
 
 import battlecode.common.GameActionException;
 
+import bolognese.util.*;
+
 public abstract class SimpleCached<T> implements Cached<T> {
     protected T instance;
 
