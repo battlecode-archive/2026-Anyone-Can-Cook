@@ -9,6 +9,7 @@ import battlecode.common.*;
 public class FightRatKing extends Goal {
 
     public static final FightRatKing FIGHT_RAT_KING = new FightRatKing();
+    public static final int MAX_EXTRA_DAMAGE = 4;
 
     @Override
     public NodeDistribution getSubNodes() throws GameActionException {
@@ -44,8 +45,8 @@ public class FightRatKing extends Goal {
         int globalCheese = Globals.RC.getAllCheese();
 
         // Pick cheese amount to cleanly kill
-        for (int d = GameConstants.RAT_BITE_DAMAGE; d <= GameConstants.RAT_BITE_DAMAGE + 4; ++d) {
-            if (kingHp % d < 2) {
+        for (int d = GameConstants.RAT_BITE_DAMAGE; d <= GameConstants.RAT_BITE_DAMAGE + MAX_EXTRA_DAMAGE; ++d) {
+            if (kingHp % d < 2 && (d - GameConstants.RAT_BITE_DAMAGE)<=MAX_EXTRA_DAMAGE) {
                 biteCheeseAmount = (d - GameConstants.RAT_BITE_DAMAGE) * (d - GameConstants.RAT_BITE_DAMAGE);
                 break;
             }
@@ -53,12 +54,14 @@ public class FightRatKing extends Goal {
 
         // Pick cheese amount to get king rat to exactly 50 health (1 shot by trap)
         if (kingHp > TrapType.RAT_TRAP.damage + GameConstants.RAT_BITE_DAMAGE
-                && kingHp < TrapType.RAT_TRAP.damage + GameConstants.RAT_BITE_DAMAGE + 5) {
-            biteCheeseAmount = (kingHp - 60) * (kingHp - 60);
+                && kingHp <= TrapType.RAT_TRAP.damage + GameConstants.RAT_BITE_DAMAGE + MAX_EXTRA_DAMAGE
+                && (kingHp - (TrapType.RAT_TRAP.damage + GameConstants.RAT_BITE_DAMAGE)) <= MAX_EXTRA_DAMAGE) {
+            biteCheeseAmount = (kingHp - (TrapType.RAT_TRAP.damage + GameConstants.RAT_BITE_DAMAGE))
+                    * (kingHp - (TrapType.RAT_TRAP.damage + GameConstants.RAT_BITE_DAMAGE));
         }
 
         // Pick a cheese amount to 1-shot, 2-shot, etc
-        for (int i = 1; i < 4; ++i) {
+        for (int i = 1; i < MAX_EXTRA_DAMAGE; ++i) {
             if ((kingHp / i - GameConstants.RAT_BITE_DAMAGE) * (kingHp / i - GameConstants.RAT_BITE_DAMAGE)
                     * i <= globalCheese) {
                 biteCheeseAmount = (kingHp / i - GameConstants.RAT_BITE_DAMAGE)
