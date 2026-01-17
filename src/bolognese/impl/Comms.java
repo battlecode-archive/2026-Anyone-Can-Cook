@@ -48,7 +48,7 @@ public class Comms {
 
         static MapLocation decodeLoc(Message message) {
             int encoding = (message.getBytes() >> SQUEAK_TYPE_BITLENGTH) & 0b1111111;
-            MapLocation loc = new MapLocation(encoding / 9, encoding % 9);
+            MapLocation loc = new MapLocation(encoding / 11, encoding % 11);
             MapLocation senderLoc = message.getSource();
             return loc.translate(senderLoc.x - 5, senderLoc.y - 5);
         }
@@ -58,7 +58,7 @@ public class Comms {
             MapLocation kingLoc = robot.getLocation();
 
             int squeakId = getSqueakID(); // 3 bits
-            int offsetEncoding = (kingLoc.x - myLoc.x + 5) * 9 + (kingLoc.y - myLoc.y + 5); // 7 bits
+            int offsetEncoding = (kingLoc.x - myLoc.x + 5) * 11 + (kingLoc.y - myLoc.y + 5); // 7 bits
             int lowIDbits = robot.getID() & 0b111111; // 6 bits
 
             return squeakId | (offsetEncoding << SQUEAK_TYPE_BITLENGTH) | (lowIDbits << (SQUEAK_TYPE_BITLENGTH + 7));

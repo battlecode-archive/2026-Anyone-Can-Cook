@@ -2,6 +2,8 @@ package bolognese.util;
 
 import battlecode.common.*;
 
+import bolognese.impl.*;
+
 // Inspired by 4 Musketeers
 public class FastIterableLocSet {
     public int maxlen;
@@ -29,7 +31,7 @@ public class FastIterableLocSet {
     }
 
     public void add(MapLocation loc) {
-        if (loc.x > 90) {
+        if (loc.x >= Globals.RC.getMapWidth() || loc.y >= Globals.RC.getMapHeight()) {
             Debugger.exception(new Exception("OFF THE MAP: " + loc));
         }
         String key = locToStr(loc);
@@ -41,8 +43,8 @@ public class FastIterableLocSet {
     }
 
     public void add(int x, int y) {
-        if (x > 90) {
-            Debugger.exception(new Exception("OFF THE MAP: " + x));
+        if (x >= Globals.RC.getMapWidth() || y >= Globals.RC.getMapHeight()) {
+            Debugger.exception(new Exception("OFF THE MAP: " + x + ", " + y));
         }
         String key = "^" + (char) x + (char) y;
         if (keys.indexOf(key) == -1) {
