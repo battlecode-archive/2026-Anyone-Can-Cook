@@ -99,45 +99,61 @@ public final class Globals {
     }
 
     /**
-     * 
-     * @param myLoc the location of the robot who's vision we are testing
+     * @param myLoc     the location of the robot who's vision we are testing
      * @param facingDir which direction the robot is facing
-     * @param robotType what type the robot is
      * @param location  the location we are testing to see if the robot can see
-     * @return  true if the robot can see the location, false if it can't
+     * @return true if the robot can see the location, false if it can't
      */
-    public static boolean canSee(MapLocation myLoc, Direction facingDir, UnitType robotType, MapLocation location) {
-        //MapLocation myLoc = robot.getLocation();
-        //MapLocation location = RC.getLocation();
-        int distanceSquared = robotType.getVisionRadiusSquared();
-        //Direction facingDir = robot.getDirection();
-        double theta = robotType.getVisionAngle();
-        boolean useBottomLeft = robotType.isCatType();
-        // prevent division by 0 error
-        if (myLoc.equals(location)) {
+    //Bytecode efficient canSee for baby rats
+    public static boolean canSee90(MapLocation myLoc,
+            Direction facingDir,
+            MapLocation location) {
+
+        int dx = location.x - myLoc.x;
+        int dy = location.y - myLoc.y;
+
+        // Distance check
+        if (dx * dx + dy * dy > UnitType.BABY_RAT.getVisionRadiusSquared())
+            return false;
+
+        // CENTER sees everything
+        if (facingDir == Direction.CENTER)
             return true;
-        }
 
-        double adjustment = 1e-3;
+        int dot = facingDir.dx * dx + facingDir.dy * dy;
 
-        boolean isValidDistance = useBottomLeft ? myLoc.bottomLeftDistanceSquaredTo(location) <= distanceSquared
-                : myLoc.distanceSquaredTo(location) <= distanceSquared;
+        // Behind robot
+        if (dot <= 0)
+            return false;
 
-        // calculate angle (degrees) between facingDir and direction to location
-        double dx = location.x - (useBottomLeft ? (myLoc.x + 0.5) : myLoc.x);
-        double dy = location.y - (useBottomLeft ? (myLoc.y + 0.5) : myLoc.y);
+        // 90° cone check: 2 * dot^2 >= dx^2 + dy^2
+        return (dot * dot * 2) >= (dx * dx + dy * dy);
+    }
 
-        boolean isValidAngle;
-        if (facingDir == Direction.CENTER) { //
-            isValidAngle = true;
-        } else {
-            double cosSim = (facingDir.dx * dx + facingDir.dy * dy)
-                    / (Math.sqrt(
-                            (dx * dx + dy * dy) * (facingDir.dx * facingDir.dx + facingDir.dy * facingDir.dy)));
-            double halfAngle = Math.toDegrees(Math.abs(Math.acos(cosSim)));
-            isValidAngle = halfAngle - adjustment <= theta / 2;
-        }
-        return isValidDistance && isValidAngle;
+    /**
+     * @param myLoc     the location of the robot who's vision we are testing
+     * @param facingDir which direction the robot is facing
+     * @param location  the location we are testing to see if the robot can see
+     * @return true if the robot can see the location, false if it can't
+     */
+    //Bytecode efficient canSee for cats
+    public static boolean canSee180(MapLocation myLoc,
+            Direction facingDir,
+            MapLocation location) {
+
+        double dx = location.x - (myLoc.x + 0.5);
+        double dy = location.y - (myLoc.y + 0.5);
+
+        // Distance check
+        if (dx * dx + dy * dy > UnitType.CAT.getVisionRadiusSquared())
+            return false;
+
+        // CENTER sees everything
+        if (facingDir == Direction.CENTER)
+            return true;
+
+        // 180° cone: anything in front
+        return (facingDir.dx * dx + facingDir.dy * dy) >= 0;
     }
 
     public static void init(RobotController rc) throws GameActionException {
