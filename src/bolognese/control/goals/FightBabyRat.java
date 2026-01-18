@@ -49,6 +49,9 @@ public class FightBabyRat extends Goal {
 
     // Attack a rat only if we can one tap it
     private NodeDistribution getGreedyAttackDistribution() throws GameActionException {
+        Debugger.info("getting greedy attack");
+
+        boolean attackFound = false;
 
         attackWeights[0] = 0;
         attackWeights[1] = 0;
@@ -80,6 +83,7 @@ public class FightBabyRat extends Goal {
             if (cheeseToOneTap <= maxCheeseForAttacks) {
                 attacks[0] = Attack.get(attackLoc1, cheeseToOneTap);
                 attackWeights[0] = 1;
+                attackFound = true;
             }
         }
         if (Globals.RC.canAttack(attackLoc2)) {
@@ -89,6 +93,7 @@ public class FightBabyRat extends Goal {
             if (cheeseToOneTap <= maxCheeseForAttacks) {
                 attacks[1] = Attack.get(attackLoc2, cheeseToOneTap);
                 attackWeights[0] = 1;
+                attackFound = true;
             }
         }
         if (Globals.RC.canAttack(attackLoc3)) {
@@ -98,10 +103,15 @@ public class FightBabyRat extends Goal {
             if (cheeseToOneTap <= maxCheeseForAttacks) {
                 attacks[1] = Attack.get(attackLoc3, cheeseToOneTap);
                 attackWeights[0] = 1;
+                attackFound = true;
             }
         }
 
-        return new NodeDistribution(attacks, attackWeights);
+        if (attackFound) {
+            return new NodeDistribution(attacks, attackWeights);
+        } else {
+            return NodeDistribution.EMPTY;
+        }
     }
 
     // Temporary: Emulate XSquare micro
