@@ -33,6 +33,7 @@ public final class CarryRat extends Action {
     public boolean runUnchecked() throws GameActionException {
         Globals.RC.carryRat(ratLoc);
         Globals.Senses.nearbyRobotinfos.updateRobotInfo(ratLoc); // Sets the loc to null
+        Comms.squeakPickedUpEnemy(1, 1);
         return true;
     }
 

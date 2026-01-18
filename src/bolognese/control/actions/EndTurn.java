@@ -10,7 +10,9 @@ public final class EndTurn extends Action {
 
     public static final EndTurn END_TURN = new EndTurn();
 
-    public static int expectedRound;
+    public int expectedRound;
+
+    public boolean wasBeingCarried = false;
 
     public boolean canRun() {
         return true;
@@ -26,6 +28,13 @@ public final class EndTurn extends Action {
         Comms.flushCache();
         Clock.yield();
         expectedRound = Globals.RC.getRoundNum();
+        boolean isBeingCarried = Globals.RC.isBeingCarried();
+        if (wasBeingCarried != isBeingCarried) {
+            if (isBeingCarried) {
+                Comms.squeakGotPickedUp(1, 1);
+            }
+            wasBeingCarried = isBeingCarried;
+        }
         Move.movedCenter = false;
         Turn.turnedFacingDir = false;
         if (Globals.RC.getType() == UnitType.RAT_KING) {
