@@ -56,14 +56,13 @@ public class Comms {
             this.robot = robot;
         }
 
-        static int decodeID(Message message) {
-            return message.getBytes() >> (SQUEAK_TYPE_BITLENGTH + 7);
+        static int decodeID(int bits) {
+            return bits >> (SQUEAK_TYPE_BITLENGTH + 7);
         }
 
-        static MapLocation decodeLoc(Message message) {
-            int encoding = (message.getBytes() >> SQUEAK_TYPE_BITLENGTH) & 0b1111111;
+        static MapLocation decodeLoc(int bits, MapLocation senderLoc) {
+            int encoding = (bits >> SQUEAK_TYPE_BITLENGTH) & 0b1111111;
             MapLocation loc = new MapLocation(encoding / 11, encoding % 11);
-            MapLocation senderLoc = message.getSource();
             return loc.translate(senderLoc.x - 5, senderLoc.y - 5);
         }
 
@@ -105,34 +104,77 @@ public class Comms {
     //
     // For simplicity, just reading from the last round
     public static void readSqueaks() {
-        Message[] msgs = Globals.RC.readSqueaks(Globals.RC.getRoundNum() - 1);
         Globals.carrying.reset();
         Globals.beingCarried.reset();
+
+        // Current round has squeaks from only those who executed before us
+        Message[] msgs = Globals.RC.readSqueaks(Globals.RC.getRoundNum());
         for (int i = msgs.length; --i >= 0;) {
             Message msg = msgs[i];
-            int bytes = msg.getBytes();
-            switch (bytes & SQUEAK_TYPE_BITMSAK) {
-                case SqueakID.EMPTY_SQUEAK:
-                    continue;
-                case SqueakID.CAT:
-                    int catID = RobotSqueakValue.decodeID(msg);
-                    MapLocation catLoc = RobotSqueakValue.decodeLoc(msg);
-                    Globals.enemyCats.update(catID, catLoc, msg.getRound());
-                    break;
-                case SqueakID.ENEMY_KING:
-                    int kingID = RobotSqueakValue.decodeID(msg);
-                    MapLocation kingLoc = RobotSqueakValue.decodeLoc(msg);
-                    Globals.enemyRatKings.update(kingID, kingLoc, msg.getRound());
-                    break;
-                case SqueakID.CARRYING_RAT:
-                    Globals.carrying.put(msg.getSource(), msg.getSenderID());
-                    break;
-                case SqueakID.BEING_CARRIED:
-                    Globals.beingCarried.put(msg.getSource(), msg.getSenderID());
-                    break;
-                default:
-                    Debugger.error("Received unknown squeak type: " + (bytes & SQUEAK_TYPE_BITMSAK));
+            Globals.spawnedBeforeMe.put(msg.getSenderID());
+            handleSqueak(msg);
+        }
+
+        // Last round has mix of before and after, we already handled before last turn
+        msgs = Globals.RC.readSqueaks(Globals.RC.getRoundNum() - 1);
+        for (int i = msgs.length; --i >= 0;) {
+            Message msg = msgs[i];
+            if (!Globals.spawnedBeforeMe.contains(msg.getSenderID())) {
+                Globals.spawnedAfterMe.put(msg.getSenderID());
+                handleSqueak(msg);
             }
+        }
+    }
+
+    public static void handleSqueak(Message msg) {
+        int bytes = msg.getBytes();
+        int lowBytes = bytes & 0xFFFF;
+        int highBytes = bytes >> 16;
+
+        switch (lowBytes & SQUEAK_TYPE_BITMSAK) {
+            case SqueakID.EMPTY_SQUEAK:
+                break;
+            case SqueakID.CAT:
+                int catID = RobotSqueakValue.decodeID(lowBytes);
+                MapLocation catLoc = RobotSqueakValue.decodeLoc(lowBytes, msg.getSource());
+                Globals.enemyCats.update(catID, catLoc, msg.getRound());
+                break;
+            case SqueakID.ENEMY_KING:
+                int kingID = RobotSqueakValue.decodeID(lowBytes);
+                MapLocation kingLoc = RobotSqueakValue.decodeLoc(lowBytes, msg.getSource());
+                Globals.enemyRatKings.update(kingID, kingLoc, msg.getRound());
+                break;
+            case SqueakID.CARRYING_RAT:
+                Globals.carrying.put(msg.getSource(), msg.getSenderID());
+                break;
+            case SqueakID.BEING_CARRIED:
+                Globals.beingCarried.put(msg.getSource(), msg.getSenderID());
+                break;
+            default:
+                Debugger.error("Received unknown squeak type: " + (lowBytes & SQUEAK_TYPE_BITMSAK));
+        }
+
+        switch (highBytes & SQUEAK_TYPE_BITMSAK) {
+            case SqueakID.EMPTY_SQUEAK:
+                break;
+            case SqueakID.CAT:
+                int catID = RobotSqueakValue.decodeID(highBytes);
+                MapLocation catLoc = RobotSqueakValue.decodeLoc(highBytes, msg.getSource());
+                Globals.enemyCats.update(catID, catLoc, msg.getRound());
+                break;
+            case SqueakID.ENEMY_KING:
+                int kingID = RobotSqueakValue.decodeID(highBytes);
+                MapLocation kingLoc = RobotSqueakValue.decodeLoc(highBytes, msg.getSource());
+                Globals.enemyRatKings.update(kingID, kingLoc, msg.getRound());
+                break;
+            case SqueakID.CARRYING_RAT:
+                Globals.carrying.put(msg.getSource(), msg.getSenderID());
+                break;
+            case SqueakID.BEING_CARRIED:
+                Globals.beingCarried.put(msg.getSource(), msg.getSenderID());
+                break;
+            default:
+                Debugger.error("Received unknown squeak type: " + (highBytes & SQUEAK_TYPE_BITMSAK));
         }
     }
 
