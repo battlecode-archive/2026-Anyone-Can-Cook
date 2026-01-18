@@ -162,7 +162,7 @@ public final class Globals {
 
     public static void init(RobotController rc) throws GameActionException {
         RC = rc;
-        EndTurn.expectedRound = RC.getRoundNum();
+        EndTurn.END_TURN.expectedRound = RC.getRoundNum();
 
         FASTMATH = new FastMath();
         FASTMATH.initRand();
