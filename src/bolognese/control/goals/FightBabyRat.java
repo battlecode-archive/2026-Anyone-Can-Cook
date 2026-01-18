@@ -133,7 +133,6 @@ public class FightBabyRat extends Goal {
 
             // # allies that could probably be attacking the same targets as us
             // (the extra + 1 is including self)
-            Debugger.showClock("Before num in range");
             int noMoveSynchAllies = 1;
             // # allies that could move to be attacking the same targets as us
             int moveSynchAllies = 1;
@@ -142,6 +141,7 @@ public class FightBabyRat extends Goal {
             // # enemies that are can attack us if they move
             int enemiesInMoveRange = 0;
 
+            // This massive ugly switch statement is to take bytecode usage from ~500 to ~85 per iteration
             switch (nearestAllies.length) {
                 case 4:
                     int ally3 = nearestAllies[3].distanceSquaredTo(moveLoc);
@@ -215,8 +215,6 @@ public class FightBabyRat extends Goal {
                 default:
                     break;
             }
-
-            Debugger.showClock("After num in range");
             // Debugger.setDebugString("noMoveSynchAllies: " + noMoveSynchAllies + ",
             // moveSynchAllies: " + moveSynchAllies
             // + ", enemiesInRange: " + enemiesInRange + ", enemiesInMoveRange: " +
@@ -239,7 +237,11 @@ public class FightBabyRat extends Goal {
             }
 
             // ADDITION: make sure we can see the closest enemy
-            if (Globals.canSee(moveLoc, myLoc.directionTo(moveLoc), UnitType.BABY_RAT, closestEnemy)) {
+            Direction newDirection = myLoc.directionTo(moveLoc);
+            if(directions[i]==Direction.CENTER){
+                newDirection = Globals.RC.getDirection();
+            }
+            if (Globals.canSee90(moveLoc, newDirection, closestEnemy)) {
                 weight += 4;
                 // Globals.RC.setIndicatorDot(moveLoc, 0, 32, 0);
             }
@@ -251,7 +253,7 @@ public class FightBabyRat extends Goal {
             // + " " + enemiesInMoveRange + " " + minDistanceToEnemy);
             if (minDistanceToEnemy < minDistanceToEnemyNoMove) {
                 weight += 2;
-                Globals.RC.setIndicatorDot(moveLoc, 0, 16, 0);
+                //Globals.RC.setIndicatorDot(moveLoc, 0, 16, 0);
             }
 
             // DIRECTION.CENTER calculation

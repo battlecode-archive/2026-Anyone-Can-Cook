@@ -42,7 +42,7 @@ public class AvoidCat extends Goal {
                 RobotInfo catInfo = Globals.RC.senseRobotAtLocation(catLoc);
 
                 // Can cat see us?
-                if (Globals.canSee(catInfo.getLocation(), catInfo.getDirection(), UnitType.CAT, myLoc)) {
+                if (Globals.canSee180(catInfo.getLocation(), catInfo.getDirection(), myLoc)) {
                     // Chances are, cat is locked onto us
 
                     // Squeak the cat's location
@@ -137,8 +137,10 @@ public class AvoidCat extends Goal {
             }
         }
 
-        PathfindMove[] nodes = { PathfindMove.get(myLoc.add(d)), PathfindMove.get(myLoc.add(d.rotateRight())), PathfindMove.get(myLoc.add(d.rotateLeft())),
-                PathfindMove.get(myLoc.add(d.rotateRight().rotateRight())), PathfindMove.get(myLoc.add(d.rotateLeft().rotateLeft())) };
+        PathfindMove[] nodes = { PathfindMove.get(myLoc.add(d)), PathfindMove.get(myLoc.add(d.rotateRight())),
+                PathfindMove.get(myLoc.add(d.rotateLeft())),
+                PathfindMove.get(myLoc.add(d.rotateRight().rotateRight())),
+                PathfindMove.get(myLoc.add(d.rotateLeft().rotateLeft())) };
 
         Debugger.showClock("baitCat");
         return new NodeDistribution(nodes, weights);
