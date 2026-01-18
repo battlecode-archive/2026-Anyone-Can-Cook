@@ -1,5 +1,6 @@
 package bolognese.control.goals;
 
+import battlecode.common.GameActionException;
 import bolognese.control.*;
 import bolognese.impl.Globals;
 
@@ -10,9 +11,9 @@ public final class BabyRat extends Goal {
     private NodeDistribution distribution = new NodeDistribution(new Node[] { Rush.RUSH, AvoidCat.AVOIDCAT },
             new int[] { 1, 1 });
 
-    public NodeDistribution getSubNodes() {
+    public NodeDistribution getSubNodes() throws GameActionException {
         if (Globals.enemyBabyRats.size() > 0) {
-            return new NodeDistribution(FightBabyRat.FIGHT_BABY_RAT, 1);
+            return FightBabyRat.FIGHT_BABY_RAT.getSubNodes();
         }
         return distribution;
     }

@@ -1,5 +1,6 @@
 package bolognese.control.goals;
 
+import battlecode.common.GameActionException;
 import bolognese.control.*;
 import bolognese.impl.*;
 
@@ -7,16 +8,10 @@ public final class Play extends Goal {
 
     public static final Play PLAY = new Play();
 
-    private final Node[] robotTypes = new Node[] { BabyRat.BABY_RAT, RatKing.RAT_KING };
-
-    private final int[] babyWeights = new int[] { 1, 0 };
-    private final int[] kingWeights = new int[] { 0, 1 };
-
-    public NodeDistribution getSubNodes() {
-        return new NodeDistribution(robotTypes,
-                switch (Globals.RC.getType()) {
-                    case RAT_KING -> kingWeights;
-                    default -> babyWeights;
-                });
+    public NodeDistribution getSubNodes() throws GameActionException {
+        return switch (Globals.RC.getType()) {
+            case RAT_KING -> RatKing.RAT_KING.getSubNodes();
+            default -> BabyRat.BABY_RAT.getSubNodes();
+        };
     }
 }
