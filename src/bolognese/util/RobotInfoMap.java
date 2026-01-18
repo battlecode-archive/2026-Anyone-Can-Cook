@@ -129,12 +129,21 @@ public class RobotInfoMap {
         }
     }
 
+    public void remove(MapLocation loc) {
+        String locStr = new StringBuilder().append(Character.MAX_VALUE).append((char) loc.x).append((char) loc.y)
+                .toString();
+        int index;
+        while ((index = data.indexOf(locStr)) != -1) {
+            data.delete(index - 1, index + 5);
+        }
+    }
+
     public void remove(int id) {
         id &= 0b111111;
         String keyStr = new StringBuilder().append((char) id).append(Character.MAX_VALUE).toString();
         int index = data.indexOf(keyStr);
         if (index != -1) {
-            data.delete(index, index + 5);
+            data.delete(index, index + 6);
         }
     }
 }

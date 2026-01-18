@@ -15,6 +15,15 @@ public final class CachedMapInfoArray implements Cached<MapInfo[]> {
     public MapInfo[] get() {
         if (mapInfos == null) {
             mapInfos = Globals.RC.senseNearbyMapInfos();
+            if (Globals.RC.getType().isBabyRatType()) {
+                for (int i = mapInfos.length; --i >= 0;) {
+                    MapLocation loc = mapInfos[i].getMapLocation();
+                    Globals.enemyRatKings.remove(loc);
+                    Globals.allyBabyRats.remove(loc);
+                    Globals.enemyBabyRats.remove(loc);
+                    Globals.enemyCats.remove(loc);
+                }
+            }
         }
         return mapInfos;
     }

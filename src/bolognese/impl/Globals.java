@@ -104,7 +104,7 @@ public final class Globals {
      * @param location  the location we are testing to see if the robot can see
      * @return true if the robot can see the location, false if it can't
      */
-    //Bytecode efficient canSee for baby rats
+    // Bytecode efficient canSee for baby rats
     public static boolean canSee90(MapLocation myLoc,
             Direction facingDir,
             MapLocation location) {
@@ -136,7 +136,7 @@ public final class Globals {
      * @param location  the location we are testing to see if the robot can see
      * @return true if the robot can see the location, false if it can't
      */
-    //Bytecode efficient canSee for cats
+    // Bytecode efficient canSee for cats
     public static boolean canSee180(MapLocation myLoc,
             Direction facingDir,
             MapLocation location) {
