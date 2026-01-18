@@ -50,7 +50,7 @@ public class FightBabyRat extends Goal {
 
     // Attack a rat only if we can one tap it
     private NodeDistribution getGreedyAttackDistribution() throws GameActionException {
-        Debugger.info("getting greedy attack");
+        // Debugger.info("getting greedy attack");
 
         boolean attackFound = false;
 
@@ -117,7 +117,7 @@ public class FightBabyRat extends Goal {
 
     // Temporary: Emulate XSquare micro
     private NodeDistribution getMoveMicroDistribution() throws GameActionException {
-        Debugger.resetClock(">>>>> move micro");
+        // Debugger.resetClock(">>>>> move micro");
         Direction[] directions = Direction.values();
         final int ATTACK_PLUS_MOVE_RANGE = 5;
         MapLocation myLoc = Globals.RC.getLocation();
@@ -137,8 +137,10 @@ public class FightBabyRat extends Goal {
         MapLocation[] nearestEnemies = enemies.getNClosest(myLoc, 4);
 
         for (int i = directions.length; --i >= 0;) {
-            if (!Move.get(directions[i]).canRun())
+            if (!Move.get(directions[i]).canRun()) {
+                moveWeights[i] = 0;
                 continue;
+            }
             // This whole for loop is for figuring out the weight of a move
             int weight;
             MapLocation moveLoc = myLoc.add(directions[i]);
@@ -163,7 +165,8 @@ public class FightBabyRat extends Goal {
             // # enemies that are can attack us if they move
             int enemiesInMoveRange = 0;
 
-            // This massive ugly switch statement is to take bytecode usage from ~500 to ~85 per iteration
+            // This massive ugly switch statement is to take bytecode usage from ~500 to ~85
+            // per iteration
             switch (nearestAllies.length) {
                 case 4:
                     int ally3 = nearestAllies[3].distanceSquaredTo(moveLoc);
@@ -260,7 +263,7 @@ public class FightBabyRat extends Goal {
 
             // ADDITION: make sure we can see the closest enemy
             Direction newDirection = myLoc.directionTo(moveLoc);
-            if(directions[i]==Direction.CENTER){
+            if (directions[i] == Direction.CENTER) {
                 newDirection = Globals.RC.getDirection();
             }
             if (Globals.canSee90(moveLoc, newDirection, closestEnemy)) {
@@ -275,7 +278,7 @@ public class FightBabyRat extends Goal {
             // + " " + enemiesInMoveRange + " " + minDistanceToEnemy);
             if (minDistanceToEnemy < minDistanceToEnemyNoMove) {
                 weight += 2;
-                //Globals.RC.setIndicatorDot(moveLoc, 0, 16, 0);
+                // Globals.RC.setIndicatorDot(moveLoc, 0, 16, 0);
             }
 
             // DIRECTION.CENTER calculation
@@ -296,7 +299,7 @@ public class FightBabyRat extends Goal {
                 moveWeights[i] = weight;
             }
         }
-        Debugger.showClock("Done");
+        // Debugger.showClock("Done");
         return new NodeDistribution(moves, moveWeights);
     }
 

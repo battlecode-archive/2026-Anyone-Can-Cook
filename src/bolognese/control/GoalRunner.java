@@ -62,14 +62,14 @@ public final class GoalRunner {
         WeightedNode item;
         // Debugger.resetClock(">>>>> Running evaluate loop");
         while ((item = fringe.pop()) != null) {
-            Debugger.info("Before " + item);
+            Debugger.showClock("Evaluating " + item);
             // Get the sub-nodes, max-normalized by the provided input weight
             NodeDistribution subNodes = ((Goal) item.node).getSubNodes().normalize(item.weight);
+            Debugger.showClock("Evaluated " + item);
             // Debugger.showClock("getSubNodes");
             // Iterate over the sub-nodes, add goals to fringe, add actions to map
             for (int i = subNodes.size(); --i >= 0;) {
                 WeightedNode subNode = subNodes.atIndex(i);
-                Debugger.info("Subnode " + subNode);
                 if (subNode.weight == 0) {
                     continue;
                 }
@@ -82,6 +82,7 @@ public final class GoalRunner {
                     }
                 }
             }
+            Debugger.showClock("Processed " + subNodes.size() + " subNodes");
             // Debugger.showClock("After "+subNodes.size()+" "+item);
         }
         return (Action) Node.Pool.get(actions.getBest());
@@ -94,9 +95,14 @@ public final class GoalRunner {
     public static void run() {
         Action action;
         try {
+            Debugger.resetClock("Eval loop");
             while ((action = evaluate()) != null) {
-                Debugger.info(">>>>> Executing action: " + action);
+                Debugger.showClock("Executing action: " + action);
+                if (!action.canRun()) {
+                    Debugger.error("RETURNED ACTION THAT WE CAN'T DO");
+                }
                 action.run();
+                Debugger.resetClock("Eval loop");
             }
         } catch (Exception e) {
             Debugger.exception(e);

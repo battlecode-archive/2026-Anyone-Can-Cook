@@ -282,7 +282,7 @@ public class AvoidCat extends Goal {
                 weights[i] /= Math.max(MAX_WEIGHT + 1 - age, 1);
             }
         }
-        Debugger.showClock("sneakAway");
+        // Debugger.showClock("sneakAway");
         return new NodeDistribution(nodes, weights);
     }
 
