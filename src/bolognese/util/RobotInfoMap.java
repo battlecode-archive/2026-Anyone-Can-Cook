@@ -11,11 +11,6 @@ public class RobotInfoMap {
     }
 
     public FastSpatialStorage getSpatialStorage() throws GameActionException {
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < data.length(); i++) {
-            sb.append((int) data.charAt(i)).append(" ");
-        }
-        Debugger.info(sb.toString());
         FastSpatialStorage storage = new FastSpatialStorage(size());
         for (int i = data.length() + 2; (i -= 7) >= 0;) {
             storage.add(data.charAt(i), data.charAt(i + 1));
