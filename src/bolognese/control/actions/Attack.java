@@ -20,26 +20,26 @@ public final class Attack extends Action {
         return (Attack) Node.Pool.get(id);
     }
 
-    private final MapLocation goalLoc;
+    public final MapLocation target;
     private final int cheeseAmt;
 
     public Attack(MapLocation loc, int cheese) {
-        goalLoc = loc;
+        target = loc;
         cheeseAmt = cheese;
     }
 
     public boolean canRun() {
-        return Globals.RC.canAttack(goalLoc, cheeseAmt);
+        return Globals.RC.canAttack(target, cheeseAmt);
     }
 
     public boolean runUnchecked() throws GameActionException {
-        Globals.RC.attack(goalLoc, cheeseAmt);
-        Globals.Senses.nearbyRobotinfos.updateRobotInfo(goalLoc);
+        Globals.RC.attack(target, cheeseAmt);
+        Globals.Senses.nearbyRobotinfos.updateRobotInfo(target);
         return true;
     }
 
     @Override
     protected String paramString() {
-        return new StringBuilder().append(goalLoc).append(", ").append(cheeseAmt).toString();
+        return new StringBuilder().append(target).append(", ").append(cheeseAmt).toString();
     }
 }

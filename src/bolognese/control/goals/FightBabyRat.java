@@ -43,6 +43,7 @@ public class FightBabyRat extends Goal {
             }
         }
         if (Globals.RC.isActionReady()) {
+            Debugger.info("Returning regular attack");
             return getAttackMicroDistribution();
         }
         return NodeDistribution.EMPTY;
@@ -309,6 +310,10 @@ public class FightBabyRat extends Goal {
         // Manually check the 3 adjacent locations
         MapLocation myLoc = Globals.RC.getLocation();
         Direction myDir = Globals.RC.getDirection();
+
+        attackWeights[0] = 0;
+        attackWeights[1] = 0;
+        attackWeights[2] = 0;
 
         MapLocation attackLoc1 = myLoc.add(myDir);
         MapLocation attackLoc2 = myLoc.add(myDir.rotateLeft());
