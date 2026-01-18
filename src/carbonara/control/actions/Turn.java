@@ -1,6 +1,6 @@
 package carbonara.control.actions;
 
-import alfredo.util.SymmetryManager;
+import carbonara.util.SymmetryManager;
 import battlecode.common.*;
 
 import carbonara.control.*;

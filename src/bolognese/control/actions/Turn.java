@@ -1,6 +1,6 @@
 package bolognese.control.actions;
 
-import alfredo.util.SymmetryManager;
+import bolognese.util.SymmetryManager;
 import battlecode.common.*;
 
 import bolognese.control.*;
