@@ -44,7 +44,6 @@ public final class GoalRunner {
      * Something like A* but for goal weights.
      */
     public static void evaluate(Goal goal, int weight) throws GameActionException {
-
         NodeDistribution subNodes = goal.getSubNodes().normalize(weight);
 
         for (int i = subNodes.size(); --i >= 0;) {
@@ -75,9 +74,6 @@ public final class GoalRunner {
                 Action action = (Action) Node.Pool.get(actions.getBest());
                 actions.reset();
                 Debugger.info("Executing action: " + action);
-                if (!action.canRun()) {
-                    Debugger.error("RETURNED ACTION THAT WE CAN'T DO");
-                }
                 action.run();
                 // Debugger.resetClock("Eval loop");
             }

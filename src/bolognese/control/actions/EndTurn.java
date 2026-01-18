@@ -32,7 +32,6 @@ public final class EndTurn extends Action {
         }
         Clock.yield();
         expectedRound = Globals.RC.getRoundNum();
-        boolean isBeingCarried = Globals.RC.isBeingCarried();
         Move.movedCenter = false;
         Turn.turnedFacingDir = false;
         if (Globals.RC.getType() == UnitType.RAT_KING) {
