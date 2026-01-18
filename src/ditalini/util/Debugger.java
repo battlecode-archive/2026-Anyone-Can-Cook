@@ -6,11 +6,11 @@ import ditalini.impl.*;
 public final class Debugger {
 
     // Supreme setting. If false, nothing here will matter
-    private static final boolean ENABLED = true;
+    private static final boolean ENABLED = false;
 
     // Define filters for the loggeed outputs (robot id, message contents, etc)
     public static boolean shouldLog(String msg) {
-        return true;
+        return false;
     }
 
     public enum Level {
