@@ -1,5 +1,7 @@
 package bolognese.control;
 
+import bolognese.util.Debugger;
+
 public class NodeDistribution {
 
     public final Node[] nodes;
@@ -47,7 +49,7 @@ public class NodeDistribution {
             return NodeDistribution.EMPTY;
         }
         for (int i = weights.length; --i >= 0;) {
-            weights[i] = weights[i] * newMax / maxValue;
+            weights[i] = (int) ((long) weights[i] * (long) newMax / maxValue);
         }
         return this;
     }
