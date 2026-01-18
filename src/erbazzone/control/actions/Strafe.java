@@ -2,7 +2,7 @@ package erbazzone.control.actions;
 
 import erbazzone.util.SymmetryManager;
 import battlecode.common.*;
-
+import ditalini.util.Debugger;
 import erbazzone.control.*;
 import erbazzone.impl.*;
 
@@ -107,8 +107,7 @@ public class Strafe extends Action {
                     case WEST -> STRAFE_N_W;
                     case NORTHWEST -> STRAFE_N_NW;
                     case CENTER -> null;
-                }
-                break;
+                };
             case NORTHEAST:
                 yield switch (turnDir) {
                     case NORTH -> STRAFE_NE_N;
@@ -120,8 +119,7 @@ public class Strafe extends Action {
                     case WEST -> STRAFE_NE_W;
                     case NORTHWEST -> STRAFE_NE_NW;
                     case CENTER -> null;
-                }
-                break;
+                };
             case EAST:
                 yield switch (turnDir) {
                     case NORTH -> STRAFE_E_N;
@@ -133,8 +131,7 @@ public class Strafe extends Action {
                     case WEST -> STRAFE_E_W;
                     case NORTHWEST -> STRAFE_E_NW;
                     case CENTER -> null;
-                }
-                break;
+                };
             case SOUTHEAST:
                 yield switch (turnDir) {
                     case NORTH -> STRAFE_SE_N;
@@ -146,8 +143,7 @@ public class Strafe extends Action {
                     case WEST -> STRAFE_SE_W;
                     case NORTHWEST -> STRAFE_SE_NW;
                     case CENTER -> null;
-                }
-                break;
+                };
             case SOUTH:
                 yield switch (turnDir) {
                     case NORTH -> STRAFE_S_N;
@@ -159,8 +155,7 @@ public class Strafe extends Action {
                     case WEST -> STRAFE_S_W;
                     case NORTHWEST -> STRAFE_S_NW;
                     case CENTER -> null;
-                }
-                break;
+                };
             case SOUTHWEST:
                 yield switch (turnDir) {
                     case NORTH -> STRAFE_SW_N;
@@ -172,8 +167,7 @@ public class Strafe extends Action {
                     case WEST -> STRAFE_SW_W;
                     case NORTHWEST -> STRAFE_SW_NW;
                     case CENTER -> null;
-                }
-                break;
+                };
             case WEST:
                 yield switch (turnDir) {
                     case NORTH -> STRAFE_W_N;
@@ -185,8 +179,7 @@ public class Strafe extends Action {
                     case WEST -> STRAFE_W_W;
                     case NORTHWEST -> STRAFE_W_NW;
                     case CENTER -> null;
-                }
-                break;
+                };
             case NORTHWEST:
                 yield switch (turnDir) {
                     case NORTH -> STRAFE_NW_N;
@@ -198,23 +191,22 @@ public class Strafe extends Action {
                     case WEST -> STRAFE_NW_W;
                     case NORTHWEST -> STRAFE_NW_NW;
                     case CENTER -> null;
-                }
-                break;
-            case CENTER -> null;
+                };
+            case CENTER: yield null;
         };
     }
 
     public final Direction moveDir;
     public final Direction turnDir;
 
-    public Move(Direction dir1, Direction dir2) {
+    public Strafe(Direction dir1, Direction dir2) {
         moveDir = dir1;
         turnDir = dir2;
     }
 
     @Override
     public boolean canRun() {
-        return !Move.canMove && Globals.RC.canMove(moveDir) && (moveDir == turnDir || Globals.RC.canTurn(turnDir));
+        return Move.canMove() && Globals.RC.canMove(moveDir) && (moveDir == turnDir || Globals.RC.canTurn(turnDir));
     }
 
     @Override

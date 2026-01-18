@@ -247,7 +247,7 @@ public class FightBabyRat extends Goal {
         FastSpatialStorage enemies = Globals.enemyBabyRats.getSpatialStorage();
 
         MapLocation closestEnemy = enemies.getClosest(myLoc);
-        int minDistanceToEnemyNoMove = FastMath.chebyshevDistance(closestEnemy, myLoc);
+        int minDistanceToEnemyNoMove = Globals.FASTMATH.chebyshevDistance(closestEnemy, myLoc);
 
         if (minDistanceToEnemyNoMove > ATTACK_PLUS_MOVE_RANGE) {
             return new NodeDistribution(PathfindMove.get(closestEnemy), 1);
@@ -255,9 +255,9 @@ public class FightBabyRat extends Goal {
 
         FastSpatialStorage allies = Globals.allyBabyRats.getSpatialStorage();
 
-        // Only consider the 4 nearest enemies (for bytecode reasons)
-        MapLocation[] nearestAllies = allies.getNClosest(myLoc, 4);
-        MapLocation[] nearestEnemies = enemies.getNClosest(myLoc, 4);
+        // Only consider the 3 nearest enemies (for bytecode reasons)
+        //MapLocation[] nearestAllies = allies.getNClosest(myLoc, 3);
+        MapLocation[] nearestEnemies = enemies.getNClosest(myLoc, 3);
 
         for (int i = directions.length; --i >= 0;) {
             if (!Move.get(directions[i]).canRun()) {
@@ -265,63 +265,87 @@ public class FightBabyRat extends Goal {
                 continue;
             }
             // This whole for loop is for figuring out the weight of a move
-            int weight;
+            int weight = 257;
             MapLocation moveLoc = myLoc.add(directions[i]);
             Direction turnDir = Globals.RC.getDirection();
             StringBuilder goodTurns = new StringBuilder();
             StringBuilder badTurns = new StringBuilder();
 
-            // # allies that would be attacking enemies
-            //int alliesInRange = 1;
-            // # enemies that are attacking us
-            int enemiesInRange = 0;
+            boolean enemiesCanGrab = false;
+            boolean canGrabEnemies = false;
 
             // This massive ugly switch statement is to take bytecode usage from ~500 to ~85
             // per iteration
+            
+            Debugger.showClock("before grab checks "+directions[i]);
             switch (nearestEnemies.length) {
-                case 4:
-                    int enemy3 = FastMath.chebyshevDistance(nearestEnemies[3], moveLoc);
-                    if (enemy3 < ATTACK_RANGE) {
-                        ++enemiesInRange;
+                case 3:
+                    int enemy2 = Globals.FASTMATH.chebyshevDistance(nearestEnemies[2], moveLoc);
+                    int enemyHP = Globals.enemyBabyRats.getHP(nearestEnemies[2]);
+                    if (enemy2 <= ATTACK_RANGE) {
+                        canGrabEnemies = (enemyHP < Globals.RC.getHealth()) || canGrabEnemies;
+                        enemiesCanGrab = (enemyHP > Globals.RC.getHealth()) || enemiesCanGrab;
+                        
                         // TODO: add ally-in range counter that looks through the 4 nearby allies and
                         // checks if they are within ATTACK_PLUS_MOVE_RANGE of nearestEnemies[i]
-                    }
-                    if (enemy3 < ATTACK_PLUS_MOVE_RANGE) {
-                        int hp = Globals.enemyBabyRats.getHP(Globals.enemyBabyRats.getID(nearestEnemies[3]));
-                    }
-                case 3:
-                    int enemy2 = FastMath.chebyshevDistance(nearestEnemies[2], moveLoc);
-                    if (enemy2 < ATTACK_RANGE) {
-                        ++enemiesInRange;
-                    }
-                    if (enemy2 < ATTACK_PLUS_MOVE_RANGE) {
-                        
+                    } else if (enemy2 <= ATTACK_PLUS_MOVE_RANGE) {
+                        enemiesCanGrab = (enemyHP > Globals.RC.getHealth()) || enemiesCanGrab;
                     }
                 case 2:
-                    int enemy1 = FastMath.chebyshevDistance(nearestEnemies[1], moveLoc);
-                    if (enemy1 < ATTACK_RANGE) {
-                        ++enemiesInRange;
-                    }
-                    if (enemy1 < ATTACK_PLUS_MOVE_RANGE) {
-                        
+                    int enemy1 = Globals.FASTMATH.chebyshevDistance(nearestEnemies[1], moveLoc);
+                    enemyHP = Globals.enemyBabyRats.getHP(nearestEnemies[1]);
+                    if (enemy1 <= ATTACK_RANGE) {
+                        canGrabEnemies = (enemyHP < Globals.RC.getHealth()) || canGrabEnemies;
+                        enemiesCanGrab = (enemyHP > Globals.RC.getHealth()) || enemiesCanGrab;
+                    } else if (enemy1 <= ATTACK_PLUS_MOVE_RANGE) {
+                        enemiesCanGrab = (enemyHP > Globals.RC.getHealth()) || enemiesCanGrab;
                     }
                 case 1:
-                    int enemy0 = FastMath.chebyshevDistance(nearestEnemies[0], moveLoc);
-                    if (enemy0 < ATTACK_RANGE) {
-                        ++enemiesInRange;
-                    }
-                    if (enemy0 < ATTACK_PLUS_MOVE_RANGE) {
-                        
+                    int enemy0 = Globals.FASTMATH.chebyshevDistance(nearestEnemies[0], moveLoc);
+                    enemyHP = Globals.enemyBabyRats.getHP(nearestEnemies[0]);
+                    if (enemy0 <= ATTACK_RANGE) {
+                        canGrabEnemies = (enemyHP < Globals.RC.getHealth()) || canGrabEnemies;
+                        enemiesCanGrab = (enemyHP > Globals.RC.getHealth()) || enemiesCanGrab;
+                    } else if (enemy0 <= ATTACK_PLUS_MOVE_RANGE) {
+                        enemiesCanGrab = (enemyHP > Globals.RC.getHealth()) || enemiesCanGrab;
                     }
                 default:
                     break;
             }
+            Debugger.showClock("after grab checks "+directions[i]);
+
+            // Bias towards moving towards enemies
+            Globals.RC.setIndicatorDot(moveLoc, 0, 0, 0);
+            if (Globals.FASTMATH.chebyshevDistance(moveLoc, closestEnemy) < minDistanceToEnemyNoMove) {
+                weight += 64;
+                Globals.RC.setIndicatorDot(moveLoc, 0, 128, 0);
+            }
+            if (canGrabEnemies) {
+                weight += 128;
+                Globals.RC.setIndicatorDot(moveLoc, 0, 255, 0);
+            }
+            if (enemiesCanGrab) {
+                weight -= 256;
+                Globals.RC.setIndicatorDot(moveLoc, 255, 0, 0);
+            }
+
+            if (directions[i] == Direction.CENTER || myLoc.directionTo(closestEnemy) == Direction.CENTER) {
+                if (Globals.RC.canTurn()) {
+                    moves[i] = Turn.get(myLoc.directionTo(closestEnemy));
+                } else {
+                    moves[i] = Move.get(Direction.CENTER);
+                }
+            } else {
+                moves[i] = Strafe.get(directions[i], myLoc.directionTo(closestEnemy));
+            }
+            moveWeights[i] = weight;
         }
         int bytecodeAfter = Clock.getBytecodeNum();
         if (bytecodeAfter < bytecodeBefore) {
             bytecodeAfter += 17500;
         }
         Debugger.setDebugString("*BYTECODE* move micro:" + (bytecodeAfter - bytecodeBefore));
+        Debugger.showClock("After moveMicro");
         return new NodeDistribution(moves, moveWeights);
     }
 
