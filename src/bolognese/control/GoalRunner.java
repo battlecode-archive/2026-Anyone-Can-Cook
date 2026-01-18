@@ -74,7 +74,9 @@ public final class GoalRunner {
                 Action action = (Action) Node.Pool.get(actions.getBest());
                 actions.reset();
                 Debugger.info("Executing action: " + action);
-                action.run();
+                if (!action.run()) {
+                    Debugger.error("RETURNED ACTION WE CAN'T PERFORM");
+                }
                 // Debugger.resetClock("Eval loop");
             }
         } catch (Exception e) {
