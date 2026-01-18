@@ -1,99 +1,53 @@
 package bolognese.control;
 
-import bolognese.control.actions.EndTurn;
-
 public class NodeDistribution {
 
-    public NodeDistribution() {
-    }
+    public final Node[] nodes;
+    public final int[] weights;
 
-    public NodeDistribution(int id, int weight) {
-        putOrGet(id, weight);
+    public NodeDistribution(int size) {
+        this.nodes = new Node[size];
+        this.weights = new int[size];
     }
 
     public NodeDistribution(Node node, int weight) {
-        putOrGet(node.ID, weight);
+        this.nodes = new Node[] { node };
+        this.weights = new int[] { weight };
     }
 
-    /**
-     * Prefer not to use this one, it is needlessly more expensive
-     */
-    @Deprecated
     public NodeDistribution(Node[] nodes, int[] weights) {
-        for (int i = nodes.length; --i >= 0;) {
-            putOrGet(nodes[i].ID, weights[i]);
-        }
+        this.nodes = nodes;
+        this.weights = weights;
+    }
+
+    private NodeDistribution() {
+        this.nodes = new Node[0];
+        this.weights = new int[0];
     }
 
     public static final NodeDistribution EMPTY = new NodeDistribution();
 
-    private final StringBuilder data = new StringBuilder();
-    private int maxValue = 0;
-
-    public final int putOrIncrement(int key, int value) {
-        String keyStr = new StringBuilder().append((char) key).append(Character.MAX_VALUE).toString();
-        int index = data.indexOf(keyStr);
-        if (index == -1) {
-            data.append(keyStr).append((char) value);
-        } else {
-            value = data.charAt(index + 2) + value;
-            data.setCharAt(index + 2, (char) value);
-        }
-        maxValue = Math.max(value, maxValue);
-        return value;
-    }
-
-    public final int putOrGet(int key, int defaultVal) {
-        String keyStr = new StringBuilder().append((char) key).append(Character.MAX_VALUE).toString();
-        int index = data.indexOf(keyStr);
-        if (index == -1) {
-            data.append(keyStr).append((char) defaultVal);
-            maxValue = Math.max(defaultVal, maxValue);
-            return defaultVal;
-        }
-        return data.charAt(index + 2);
-    }
-
-    public final void swapKeyAtIndex(int index, int newKey) {
-        data.setCharAt(index * 3, (char) newKey);
-    }
-
-    public final int getInverse(int val, int defaultKey) {
-        String valStr = new StringBuilder().append(Character.MAX_VALUE).append((char) val).toString();
-        int index = data.indexOf(valStr);
-        if (index == -1) {
-            return defaultKey;
-        }
-        return data.charAt(index - 1);
-    }
-
     public final WeightedNode atIndex(int index) {
-        index *= 3;
-        return new WeightedNode(data.charAt(index), data.charAt(index + 2));
+        return new WeightedNode(nodes[index].ID, weights[index]);
     }
 
     public final int size() {
-        return data.length() / 3;
-    }
-
-    public final void reset() {
-        data.setLength(0);
-        maxValue = 0;
-    }
-
-    public final int getBest() {
-        return getInverse(maxValue, EndTurn.END_TURN.ID);
+        return nodes.length;
     }
 
     /**
      * Applies max-normalization to the weihts, setting the max value to newMax
      */
     public final NodeDistribution normalize(int newMax) {
-        if (maxValue == 0) {
+        int maxValue = Integer.MIN_VALUE;
+        for (int i = weights.length; --i >= 0;) {
+            maxValue = Math.max(maxValue, weights[i]);
+        }
+        if (maxValue <= 0) {
             return NodeDistribution.EMPTY;
         }
-        for (int i = data.length() - 1; i > 0; i -= 3) {
-            data.setCharAt(i, (char) ((long) data.charAt(i) * (long) newMax / maxValue));
+        for (int i = weights.length; --i >= 0;) {
+            weights[i] = weights[i] * newMax / maxValue;
         }
         return this;
     }

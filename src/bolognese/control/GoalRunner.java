@@ -55,17 +55,17 @@ public final class GoalRunner {
         final WeightedNodeQueue fringe = new WeightedNodeQueue();
 
         // Map of actions to their masses
-        final NodeDistribution actions = new NodeDistribution();
+        final OldNodeDistribution actions = new OldNodeDistribution();
 
         // Pull from the queue until we run out or have a plurality
         fringe.push(root.ID, 1);
         WeightedNode item;
-        //Debugger.resetClock(">>>>> Running evaluate loop");
+        // Debugger.resetClock(">>>>> Running evaluate loop");
         while ((item = fringe.pop()) != null) {
-            //Debugger.showClock("Before "+item);
+            // Debugger.showClock("Before "+item);
             // Get the sub-nodes, max-normalized by the provided input weight
             NodeDistribution subNodes = ((Goal) Node.Pool.get(item.ID)).getSubNodes().normalize(item.weight);
-            //Debugger.showClock("getSubNodes");
+            // Debugger.showClock("getSubNodes");
             // Iterate over the sub-nodes, add goals to fringe, add actions to map
             for (int i = subNodes.size(); --i >= 0;) {
                 WeightedNode subNode = subNodes.atIndex(i);
@@ -81,7 +81,7 @@ public final class GoalRunner {
                     }
                 }
             }
-            //Debugger.showClock("After "+subNodes.size()+" "+item);
+            // Debugger.showClock("After "+subNodes.size()+" "+item);
         }
         return (Action) Node.Pool.get(actions.getBest());
     }

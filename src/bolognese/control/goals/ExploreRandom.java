@@ -23,17 +23,14 @@ public final class ExploreRandom extends Goal {
 
     public MapLocation target = null;
 
-    private NodeDistribution nodeDist = new NodeDistribution(CollectVisibleCheese.COLLECT_VISIBLE_CHEESE.ID, 5);
+    private NodeDistribution nodeDist = new NodeDistribution(
+            new Node[] { CollectVisibleCheese.COLLECT_VISIBLE_CHEESE, null }, new int[] { 5, 1 });
 
     public NodeDistribution getSubNodes() {
         if (target == null
                 || Globals.RC.getLocation().isWithinDistanceSquared(target, EXPLORE_TARGET_DONE_DISTANCE_SQ)) {
             target = getNextTarget();
-            if (nodeDist.size() == 1) {
-                nodeDist.putOrGet(PathfindMove.get(target).ID, 1);
-            } else {
-                nodeDist.swapKeyAtIndex(1, PathfindMove.get(target).ID);
-            }
+            nodeDist.nodes[1] = PathfindMove.get(target);
         }
 
         return nodeDist;

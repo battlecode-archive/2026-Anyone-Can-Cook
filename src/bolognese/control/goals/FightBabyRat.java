@@ -17,6 +17,12 @@ public class FightBabyRat extends Goal {
     public static final int MAX_EXTRA_DAMAGE = 4; // = sqrt(MAX_CHEESE_FOR_ATTACK)
     public static final int MAX_BYTECODE = 5000;
 
+    private final Attack[] attacks = new Attack[3];
+    private final int[] attackWeights = new int[3];
+
+    private final Node[] moves = new Action[9];
+    private final int[] moveWeights = new int[9];
+
     @Override
     public NodeDistribution getSubNodes() throws GameActionException {
         if (Move.canMove()) {
@@ -43,8 +49,12 @@ public class FightBabyRat extends Goal {
 
     // Attack a rat only if we can one tap it
     private NodeDistribution getGreedyAttackDistribution() throws GameActionException {
+
+        attackWeights[0] = 0;
+        attackWeights[1] = 0;
+        attackWeights[2] = 0;
+
         // Manually check the 3 adjacent locations
-        NodeDistribution greedyAttacks = new NodeDistribution();
         MapLocation myLoc = Globals.RC.getLocation();
         Direction myDir = Globals.RC.getDirection();
 
@@ -68,7 +78,8 @@ public class FightBabyRat extends Goal {
                     Globals.RC.senseRobotAtLocation(attackLoc1).getHealth() - GameConstants.RAT_BITE_DAMAGE);
             int cheeseToOneTap = extraDamageNeeded * extraDamageNeeded;
             if (cheeseToOneTap <= maxCheeseForAttacks) {
-                greedyAttacks.putOrGet(Attack.get(attackLoc1, cheeseToOneTap).ID, 1);
+                attacks[0] = Attack.get(attackLoc1, cheeseToOneTap);
+                attackWeights[0] = 1;
             }
         }
         if (Globals.RC.canAttack(attackLoc2)) {
@@ -76,7 +87,8 @@ public class FightBabyRat extends Goal {
                     Globals.RC.senseRobotAtLocation(attackLoc2).getHealth() - GameConstants.RAT_BITE_DAMAGE);
             int cheeseToOneTap = extraDamageNeeded * extraDamageNeeded;
             if (cheeseToOneTap <= maxCheeseForAttacks) {
-                greedyAttacks.putOrGet(Attack.get(attackLoc2, cheeseToOneTap).ID, 1);
+                attacks[1] = Attack.get(attackLoc2, cheeseToOneTap);
+                attackWeights[0] = 1;
             }
         }
         if (Globals.RC.canAttack(attackLoc3)) {
@@ -84,19 +96,19 @@ public class FightBabyRat extends Goal {
                     Globals.RC.senseRobotAtLocation(attackLoc3).getHealth() - GameConstants.RAT_BITE_DAMAGE);
             int cheeseToOneTap = extraDamageNeeded * extraDamageNeeded;
             if (cheeseToOneTap <= maxCheeseForAttacks) {
-                greedyAttacks.putOrGet(Attack.get(attackLoc3, cheeseToOneTap).ID, 1);
+                attacks[1] = Attack.get(attackLoc3, cheeseToOneTap);
+                attackWeights[0] = 1;
             }
         }
 
-        return greedyAttacks;
+        return new NodeDistribution(attacks, attackWeights);
     }
 
     // Temporary: Emulate XSquare micro
     private NodeDistribution getMoveMicroDistribution() throws GameActionException {
         Debugger.resetClock(">>>>> move micro");
-        NodeDistribution moves = new NodeDistribution();
-        final int ATTACK_PLUS_MOVE_RANGE = 5;
         Direction[] directions = Direction.values();
+        final int ATTACK_PLUS_MOVE_RANGE = 5;
         MapLocation myLoc = Globals.RC.getLocation();
 
         FastSpatialStorage enemies = Globals.enemyBabyRats.getSpatialStorage();
@@ -105,8 +117,7 @@ public class FightBabyRat extends Goal {
         int minDistanceToEnemyNoMove = closestEnemy.distanceSquaredTo(myLoc);
 
         if (minDistanceToEnemyNoMove > ATTACK_PLUS_MOVE_RANGE) {
-            moves.putOrGet(new PathfindMove(closestEnemy).ID, 1);
-            return moves;
+            return new NodeDistribution(PathfindMove.get(closestEnemy), 1);
         }
 
         FastSpatialStorage allies = Globals.allyBabyRats.getSpatialStorage();
@@ -257,7 +268,7 @@ public class FightBabyRat extends Goal {
             }
 
             // DIRECTION.CENTER calculation
-            if (directions[i] == Direction.CENTER) {
+            if (Move.MOVES[i].goalDir == Direction.CENTER) {
                 weight += 1;
                 // Globals.RC.setIndicatorDot(moveLoc, 0, 8, 0);
             }
@@ -265,22 +276,23 @@ public class FightBabyRat extends Goal {
 
             // If move is Direction.CENTER, try to turn to face the nearest enemy
             // TODO: if we never want to strafe, we need to move this check somewhere else
-            if (directions[i] == Direction.CENTER && Globals.RC.canTurn()
+            if (Move.MOVES[i].goalDir == Direction.CENTER && Globals.RC.canTurn()
                     && Globals.RC.getDirection() != myLoc.directionTo(closestEnemy)) {
-                moves.putOrGet(Turn.get(myLoc.directionTo(closestEnemy)).ID, weight);
+                moves[i] = Turn.get(myLoc.directionTo(closestEnemy));
+                moveWeights[i] = weight;
             } else {
-                moves.putOrGet(PathfindMove.get(moveLoc).ID, weight);
+                moves[i] = PathfindMove.get(moveLoc);
+                moveWeights[i] = weight;
             }
         }
         Debugger.showClock("Done");
-        return moves;
+        return new NodeDistribution(moves, moveWeights);
     }
 
     // Pick enemy in attack range with lowest hp
     private NodeDistribution getAttackMicroDistribution() throws GameActionException {
         // Debugger.resetClock(">>>>> attack micro");
         // Manually check the 3 adjacent locations
-        NodeDistribution attacks = new NodeDistribution();
         MapLocation myLoc = Globals.RC.getLocation();
         Direction myDir = Globals.RC.getDirection();
 
@@ -328,7 +340,8 @@ public class FightBabyRat extends Goal {
                 }
             }
 
-            attacks.putOrGet(Attack.get(attackLoc1, biteCheeseAmount).ID, UnitType.BABY_RAT.getHealth() - hp + 1);
+            attacks[0] = Attack.get(attackLoc1, biteCheeseAmount);
+            attackWeights[0] = UnitType.BABY_RAT.getHealth() - hp + 1;
         }
         if (Globals.RC.canAttack(attackLoc2)) {
             // Debugger.showClock("Can attack 2");
@@ -363,7 +376,8 @@ public class FightBabyRat extends Goal {
 
             // Debugger.showClock("Adding attack loc 2: " + Attack.get(attackLoc2,
             // biteCheeseAmount));
-            attacks.putOrGet(Attack.get(attackLoc2, biteCheeseAmount).ID, UnitType.BABY_RAT.getHealth() - hp + 1);
+            attacks[1] = Attack.get(attackLoc2, biteCheeseAmount);
+            attackWeights[1] = UnitType.BABY_RAT.getHealth() - hp + 1;
         }
         if (Globals.RC.canAttack(attackLoc3)) {
             // Debugger.showClock("Can attack 3");
@@ -398,11 +412,12 @@ public class FightBabyRat extends Goal {
 
             // Debugger.showClock("Adding attack loc 3: " + Attack.get(attackLoc3,
             // biteCheeseAmount));
-            attacks.putOrGet(Attack.get(attackLoc3, biteCheeseAmount).ID, UnitType.BABY_RAT.getHealth() - hp + 1);
+            attacks[2] = Attack.get(attackLoc3, biteCheeseAmount);
+            attackWeights[2] = UnitType.BABY_RAT.getHealth() - hp + 1;
         }
         // Debugger.showClock("Returning " + attacks);
         // Debugger.showClock("Done");
-        return attacks;
+        return new NodeDistribution(attacks, attackWeights);
     }
 
 }

@@ -18,6 +18,10 @@ public final class Move extends Action {
     public static final Move MOVE_NW = new Move(Direction.NORTHWEST);
     public static final Move MOVE_C = new Move(Direction.CENTER);
 
+    public static final Move[] MOVES = new Move[] {
+            MOVE_N, MOVE_NE, MOVE_E, MOVE_SE, MOVE_S, MOVE_SW, MOVE_W, MOVE_NW, MOVE_C
+    };
+
     public static Move get(Direction dir) {
         return switch (dir) {
             case NORTH -> MOVE_N;
@@ -32,7 +36,7 @@ public final class Move extends Action {
         };
     }
 
-    private final Direction goalDir;
+    public final Direction goalDir;
 
     public static boolean movedCenter = false;
 
