@@ -25,6 +25,8 @@ public final class Globals {
 
     public static int MAX_NUM_CHEESE_MINES;
 
+    public static int SPAWN_ROUND;
+
     // Wraps the sense methods into sensed types
     public final static class Senses {
         public static CachedMapInfoArray nearbyMapInfos = new CachedMapInfoArray();
@@ -172,6 +174,8 @@ public final class Globals {
         MAP_CENTER = new MapLocation(RC.getMapWidth() >> 1, RC.getMapHeight() >> 1);
 
         MAX_NUM_CHEESE_MINES = RC.getMapWidth() * RC.getMapHeight() / GameConstants.MIN_CHEESE_MINE_SPACING_SQUARED;
+
+        SPAWN_ROUND = RC.getRoundNum();
         cheeseMineLocations = new FastSpatialStorage(MAX_NUM_CHEESE_MINES);
         updateCheeseMineLocations();
 
@@ -186,6 +190,17 @@ public final class Globals {
                 Debugger.ASSERT(false, "We are somehow a cat");
                 // We shouldn't be a cat?
         }
+
+        Move.movedCenter = false;
+        Turn.turnedFacingDir = false;
+        if (Globals.RC.getType() == UnitType.RAT_KING) {
+            Comms.heartbeat();
+        }
+        Globals.kingLocations.reset();
+        Globals.Senses.nearbyMapInfos.reset();
+        Globals.Senses.nearbyRobotinfos.reset();
+        Comms.readSqueaks();
+        Globals.nearbyCheese.reset();
     }
 
     // Rat king only globals

@@ -74,7 +74,7 @@ public final class GoalRunner {
                 evaluate(root, Character.MAX_VALUE);
                 Action action = (Action) Node.Pool.get(actions.getBest());
                 actions.reset();
-                Debugger.showClock("Executing action: " + action);
+                Debugger.info("Executing action: " + action);
                 if (!action.canRun()) {
                     Debugger.error("RETURNED ACTION THAT WE CAN'T DO");
                 }

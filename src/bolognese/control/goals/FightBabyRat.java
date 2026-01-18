@@ -15,7 +15,7 @@ public class FightBabyRat extends Goal {
 
     public static final int MAX_CHEESE_FOR_ATTACK = 16;
     public static final int MAX_EXTRA_DAMAGE = 4; // = sqrt(MAX_CHEESE_FOR_ATTACK)
-    public static final int MAX_BYTECODE = 5000;
+    public static final int MAX_BYTECODE = 8000;
 
     private final Attack[] attacks = new Attack[3];
     private final int[] attackWeights = new int[3];
@@ -33,7 +33,6 @@ public class FightBabyRat extends Goal {
                 // Debugger.showClock(">>>>> Done");
                 // Only return the greedy attacks if it contains an op
                 if (greedyAttacks.size() > 0) {
-                    Debugger.info("Returning greedy attack");
                     // Debugger.showClock(">>>>> Returning greedy attack");
                     return greedyAttacks;
                 }
@@ -43,7 +42,6 @@ public class FightBabyRat extends Goal {
             }
         }
         if (Globals.RC.isActionReady()) {
-            Debugger.info("Returning regular attack");
             return getAttackMicroDistribution();
         }
         return NodeDistribution.EMPTY;

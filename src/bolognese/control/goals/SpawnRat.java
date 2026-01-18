@@ -29,10 +29,6 @@ public final class SpawnRat extends Goal {
             return NodeDistribution.EMPTY;
         }
 
-        if (BuildRat.getCurrentNumRats() >= 8) {
-            return NodeDistribution.EMPTY;
-        }
-
         if (!Globals.RC.getLocation().equals(lastLoc)) {
             lastLoc = Globals.RC.getLocation();
             actions[0] = BuildRat.get(lastLoc.translate(-2, 2));
