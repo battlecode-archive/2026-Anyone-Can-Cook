@@ -35,6 +35,9 @@ public class PathfindMove extends Goal {
 
     @Override
     public NodeDistribution getSubNodes() {
+        return BugnavMove.get(target).getSubNodes();
+
+        /*
         // TO IMPLEMENT A DIFFERENT PATHFINDING ALGORITHM:
         // replace the type of pathfindingMove with one of your making
         // requirements:
@@ -65,6 +68,7 @@ public class PathfindMove extends Goal {
         }
         return new NodeDistribution(new Node[] { pathfindingMove, Move.get(diagonalRight), Move.get(diagonalLeft) },
                 new int[] { 2, 1, 1 });
+        */
     }
 
     @Override
