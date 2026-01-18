@@ -3,6 +3,7 @@ package ditalini.control;
 import java.util.PriorityQueue;
 
 import battlecode.common.GameActionException;
+import bolognese.control.actions.EndTurn;
 import ditalini.control.actions.*;
 import ditalini.control.goals.*;
 import ditalini.impl.Globals;
@@ -68,21 +69,24 @@ public final class GoalRunner {
      * evaluate function forever.
      */
     public static void run() {
-        try {
-            // Debugger.resetClock("Eval loop");
-            while (true) {
-                evaluate(root, Character.MAX_VALUE);
-                Action action = (Action) Node.Pool.get(actions.getBest());
-                actions.reset();
-                Debugger.info("Executing action: " + action);
-                if (!action.canRun()) {
-                    Debugger.error("RETURNED ACTION THAT WE CAN'T DO");
-                }
-                action.run();
+        while (true) {
+            try {
                 // Debugger.resetClock("Eval loop");
+                while (true) {
+                    evaluate(root, Character.MAX_VALUE);
+                    Action action = (Action) Node.Pool.get(actions.getBest());
+                    actions.reset();
+                    Debugger.info("Executing action: " + action);
+                    if (!action.canRun()) {
+                        Debugger.error("RETURNED ACTION THAT WE CAN'T DO");
+                    }
+                    action.run();
+                    // Debugger.resetClock("Eval loop");
+                }
+            } catch (Exception e) {
+                Debugger.exception(e);
+                EndTurn.END_TURN.runNoThrow();
             }
-        } catch (Exception e) {
-            Debugger.exception(e);
         }
     }
 }

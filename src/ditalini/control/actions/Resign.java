@@ -1,5 +1,6 @@
 package ditalini.control.actions;
 
+import battlecode.common.GameActionException;
 import ditalini.control.*;
 import ditalini.impl.*;
 
@@ -11,8 +12,8 @@ public final class Resign extends Action {
         return true;
     }
 
-    public boolean runUnchecked() {
-        Globals.RC.resign();
+    public boolean runUnchecked() throws GameActionException {
+        EndTurn.END_TURN.run();
         return true;
     }
 }
