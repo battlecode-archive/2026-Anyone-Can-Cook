@@ -20,7 +20,7 @@ public class FightBabyRat extends Goal {
     private final Attack[] attacks = new Attack[3];
     private final int[] attackWeights = new int[3];
 
-    private final Node[] moves = new Action[9];
+    private final Node[] moves = new Node[9];
     private final int[] moveWeights = new int[9];
 
     @Override

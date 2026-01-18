@@ -69,7 +69,7 @@ public class OldNodeDistribution {
 
     public final WeightedNode atIndex(int index) {
         index *= 3;
-        return new WeightedNode(data.charAt(index), data.charAt(index + 2));
+        return new WeightedNode(Node.Pool.get(data.charAt(index)), data.charAt(index + 2));
     }
 
     public final int size() {

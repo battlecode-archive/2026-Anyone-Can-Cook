@@ -30,7 +30,7 @@ public class NodeDistribution {
     public static final NodeDistribution EMPTY = new NodeDistribution();
 
     public final WeightedNode atIndex(int index) {
-        return new WeightedNode(nodes[index].ID, weights[index]);
+        return new WeightedNode(nodes[index], weights[index]);
     }
 
     public final int size() {

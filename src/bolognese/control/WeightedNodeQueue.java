@@ -13,6 +13,6 @@ public class WeightedNodeQueue {
         if (index >= data.length()) {
             return null;
         }
-        return new WeightedNode(data.charAt(index++), data.charAt(index++));
+        return new WeightedNode(Node.Pool.get(data.charAt(index++)), data.charAt(index++));
     }
 }

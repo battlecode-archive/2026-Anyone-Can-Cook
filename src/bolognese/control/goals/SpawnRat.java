@@ -4,6 +4,7 @@ import battlecode.common.*;
 
 import bolognese.control.*;
 import bolognese.impl.*;
+import bolognese.util.Debugger;
 import bolognese.control.actions.*;
 
 /**
