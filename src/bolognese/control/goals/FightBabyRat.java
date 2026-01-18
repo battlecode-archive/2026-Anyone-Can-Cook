@@ -33,6 +33,7 @@ public class FightBabyRat extends Goal {
                 // Debugger.showClock(">>>>> Done");
                 // Only return the greedy attacks if it contains an op
                 if (greedyAttacks.size() > 0) {
+                    Debugger.info("Returning greedy attack");
                     // Debugger.showClock(">>>>> Returning greedy attack");
                     return greedyAttacks;
                 }
@@ -92,7 +93,7 @@ public class FightBabyRat extends Goal {
             int cheeseToOneTap = extraDamageNeeded * extraDamageNeeded;
             if (cheeseToOneTap <= maxCheeseForAttacks) {
                 attacks[1] = Attack.get(attackLoc2, cheeseToOneTap);
-                attackWeights[0] = 1;
+                attackWeights[1] = 1;
                 attackFound = true;
             }
         }
@@ -101,8 +102,8 @@ public class FightBabyRat extends Goal {
                     Globals.RC.senseRobotAtLocation(attackLoc3).getHealth() - GameConstants.RAT_BITE_DAMAGE);
             int cheeseToOneTap = extraDamageNeeded * extraDamageNeeded;
             if (cheeseToOneTap <= maxCheeseForAttacks) {
-                attacks[1] = Attack.get(attackLoc3, cheeseToOneTap);
-                attackWeights[0] = 1;
+                attacks[2] = Attack.get(attackLoc3, cheeseToOneTap);
+                attackWeights[2] = 1;
                 attackFound = true;
             }
         }

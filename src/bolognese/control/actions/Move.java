@@ -63,7 +63,7 @@ public final class Move extends Action {
             // senses 1-2 extra tiles)
         }
 
-        Globals.RC.moveForward();
+        Globals.RC.move(goalDir);
         Globals.Senses.nearbyMapInfos.reset();
         Globals.Senses.nearbyRobotinfos.reset();
         Globals.nearbyCheese.reset();

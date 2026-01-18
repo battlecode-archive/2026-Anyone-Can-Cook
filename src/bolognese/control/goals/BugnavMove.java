@@ -39,7 +39,7 @@ public class BugnavMove extends Goal {
 
     public NodeDistribution getSubNodes() {
         Direction goalDir = getMove();
-        if(goalDir == null){
+        if (goalDir == null) {
             return NodeDistribution.EMPTY;
         }
 
