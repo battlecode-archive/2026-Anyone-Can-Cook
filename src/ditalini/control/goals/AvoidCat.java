@@ -17,6 +17,8 @@ public class AvoidCat extends Goal {
     public static final int CAT_VISION_RADIUS_PLUS_ADJACENT = 20;
     public static final int CAT_VISION_RADIUS = 10;
 
+    public static final int MAX_BYTECODE = 7000;
+
     @Override
     public NodeDistribution getSubNodes() throws GameActionException {
         // If we are within 34 distanceSquared of a cat, we could theoretically move
@@ -24,7 +26,8 @@ public class AvoidCat extends Goal {
         MapLocation myLoc = Globals.RC.getLocation();
         if (!Move.canMove() || Globals.enemyCats.getSpatialStorage().isEmpty()
                 || convertBottomLeftCatLocToRealCatLoc(Globals.enemyCats.getSpatialStorage().getClosest(myLoc), myLoc)
-                        .distanceSquaredTo(myLoc) > CAT_VISION_RADIUS_PLUS_TWO_MOVES) {
+                        .distanceSquaredTo(myLoc) > CAT_VISION_RADIUS_PLUS_TWO_MOVES
+                || Clock.getBytecodesLeft() < MAX_BYTECODE) {
             return NodeDistribution.EMPTY;
         }
         Debugger.setDebugString("cat");
