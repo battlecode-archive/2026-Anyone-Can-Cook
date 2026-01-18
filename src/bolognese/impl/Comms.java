@@ -100,9 +100,6 @@ public class Comms {
 
     private static final int SQUEEK_VALUE_BITLENGTH = 16;
 
-    // TODO: Read messages from the current round as well
-    //
-    // For simplicity, just reading from the last round
     public static void readSqueaks() {
         Globals.carrying.reset();
         Globals.beingCarried.reset();
