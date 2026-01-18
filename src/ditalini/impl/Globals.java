@@ -191,16 +191,6 @@ public final class Globals {
                 // We shouldn't be a cat?
         }
 
-        Move.movedCenter = false;
-        Turn.turnedFacingDir = false;
-        if (Globals.RC.getType() == UnitType.RAT_KING) {
-            Comms.heartbeat();
-        }
-        Globals.kingLocations.reset();
-        Globals.Senses.nearbyMapInfos.reset();
-        Globals.Senses.nearbyRobotinfos.reset();
-        Comms.readSqueaks();
-        Globals.nearbyCheese.reset();
     }
 
     // Rat king only globals

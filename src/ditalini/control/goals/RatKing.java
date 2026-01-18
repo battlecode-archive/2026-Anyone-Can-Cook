@@ -15,8 +15,9 @@ public final class RatKing extends Goal {
         }
 
         if (BuildRat.getCurrentNumRats() >= 16) {
-            return NodeDistribution.EMPTY;
+            return CollectVisibleCheese.COLLECT_VISIBLE_CHEESE.getSubNodes();
         }
+
         return SpawnRat.SPAWN_RAT.getSubNodes();
     }
 }
