@@ -49,6 +49,7 @@ public class FightBabyRat extends Goal {
                 }
             }
             if (Clock.getBytecodesLeft() > MAX_BYTECODE) {
+                Debugger.resetClock("*BYTECODE*");
                 return getMoveMicroDistribution();
             }
         }
@@ -256,7 +257,7 @@ public class FightBabyRat extends Goal {
         FastSpatialStorage allies = Globals.allyBabyRats.getSpatialStorage();
 
         // Only consider the 3 nearest enemies (for bytecode reasons)
-        //MapLocation[] nearestAllies = allies.getNClosest(myLoc, 3);
+        // MapLocation[] nearestAllies = allies.getNClosest(myLoc, 3);
         MapLocation[] nearestEnemies = enemies.getNClosest(myLoc, 3);
 
         for (int i = directions.length; --i >= 0;) {
@@ -276,8 +277,8 @@ public class FightBabyRat extends Goal {
 
             // This massive ugly switch statement is to take bytecode usage from ~500 to ~85
             // per iteration
-            
-            Debugger.showClock("before grab checks "+directions[i]);
+
+            Debugger.showClock("before grab checks " + directions[i]);
             switch (nearestEnemies.length) {
                 case 3:
                     int enemy2 = Globals.FASTMATH.chebyshevDistance(nearestEnemies[2], moveLoc);
@@ -285,7 +286,7 @@ public class FightBabyRat extends Goal {
                     if (enemy2 <= ATTACK_RANGE) {
                         canGrabEnemies = (enemyHP < Globals.RC.getHealth()) || canGrabEnemies;
                         enemiesCanGrab = (enemyHP > Globals.RC.getHealth()) || enemiesCanGrab;
-                        
+
                         // TODO: add ally-in range counter that looks through the 4 nearby allies and
                         // checks if they are within ATTACK_PLUS_MOVE_RANGE of nearestEnemies[i]
                     } else if (enemy2 <= ATTACK_PLUS_MOVE_RANGE) {
@@ -312,7 +313,7 @@ public class FightBabyRat extends Goal {
                 default:
                     break;
             }
-            Debugger.showClock("after grab checks "+directions[i]);
+            Debugger.showClock("after grab checks " + directions[i]);
 
             // Bias towards moving towards enemies
             Globals.RC.setIndicatorDot(moveLoc, 0, 0, 0);
