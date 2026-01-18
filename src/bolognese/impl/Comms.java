@@ -27,8 +27,8 @@ public class Comms {
         // 10-15: Low bits of ID
         private static final int CAT = 1;
         private static final int ENEMY_KING = 2;
-        private static final int PICKED_UP_RAT = 3;
-        private static final int GOT_PICKED_UP = 4;
+        private static final int CARRYING_RAT = 3;
+        private static final int BEING_CARRIED = 4;
     }
 
     private static abstract class SqueakValue {
@@ -106,6 +106,8 @@ public class Comms {
     // For simplicity, just reading from the last round
     public static void readSqueaks() {
         Message[] msgs = Globals.RC.readSqueaks(Globals.RC.getRoundNum() - 1);
+        Globals.carrying.reset();
+        Globals.beingCarried.reset();
         for (int i = msgs.length; --i >= 0;) {
             Message msg = msgs[i];
             int bytes = msg.getBytes();
@@ -122,11 +124,11 @@ public class Comms {
                     MapLocation kingLoc = RobotSqueakValue.decodeLoc(msg);
                     Globals.enemyRatKings.update(kingID, kingLoc, msg.getRound());
                     break;
-                case SqueakID.PICKED_UP_RAT:
-                    // TODO: How do we use this?
+                case SqueakID.CARRYING_RAT:
+                    Globals.carrying.put(msg.getSource(), msg.getSenderID());
                     break;
-                case SqueakID.GOT_PICKED_UP:
-                    // TODO: How do we use this?
+                case SqueakID.BEING_CARRIED:
+                    Globals.beingCarried.put(msg.getSource(), msg.getSenderID());
                     break;
                 default:
                     Debugger.error("Received unknown squeak type: " + (bytes & SQUEAK_TYPE_BITMSAK));
@@ -159,12 +161,12 @@ public class Comms {
         squeakQueue.add(new Squeak(new CatSqueakValue(cat), priority, expiration));
     }
 
-    public static void squeakGotPickedUp(int priority, int expiration) {
-        squeakQueue.add(new Squeak(new SimpleSqueakValue(SqueakID.GOT_PICKED_UP), priority, expiration));
+    public static void squeakBeingCarried(int priority, int expiration) {
+        squeakQueue.add(new Squeak(new SimpleSqueakValue(SqueakID.BEING_CARRIED), priority, expiration));
     }
 
-    public static void squeakPickedUpEnemy(int priority, int expiration) {
-        squeakQueue.add(new Squeak(new SimpleSqueakValue(SqueakID.PICKED_UP_RAT), priority, expiration));
+    public static void squeakCarrying(int priority, int expiration) {
+        squeakQueue.add(new Squeak(new SimpleSqueakValue(SqueakID.CARRYING_RAT), priority, expiration));
     }
 
     public static void squeak() {

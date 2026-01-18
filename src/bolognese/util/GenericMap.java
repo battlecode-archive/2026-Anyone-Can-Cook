@@ -69,4 +69,8 @@ public abstract class GenericMap {
     public final int size() {
         return data.length() / ENTRY_LENGTH;
     }
+
+    public final void reset() {
+        data.setLength(0);
+    }
 }

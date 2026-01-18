@@ -49,6 +49,9 @@ public final class Globals {
 
     public static IntSet spawnedAfterMe = new IntSet();
 
+    public static LocToIntMap beingCarried = new LocToIntMap();
+    public static LocToIntMap carrying = new LocToIntMap();
+
     // Lazy-loaded objects
 
     public static SimpleCached<FastSpatialStorage> kingLocations = new SimpleCached<FastSpatialStorage>() {
