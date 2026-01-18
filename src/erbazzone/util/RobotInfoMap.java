@@ -64,6 +64,16 @@ public class RobotInfoMap {
         return data.charAt(index + 5);
     }
 
+    public int getHP(MapLocation loc) {
+        String locStr = new StringBuilder().append(Character.MAX_VALUE).append((char) loc.x).append((char) loc.y)
+                .toString();
+        int index = data.indexOf(locStr);
+        if (index == -1) {
+            return -1;
+        }
+        return data.charAt(index + 4);
+    }
+
     public int getLastUpdate(int id) {
         id &= 0b111111;
         String keyStr = new StringBuilder().append((char) id).append(Character.MAX_VALUE).toString();
@@ -72,6 +82,16 @@ public class RobotInfoMap {
             return -1;
         }
         return data.charAt(index + 4);
+    }
+
+    public int getLastUpdate(MapLocation loc) {
+        String locStr = new StringBuilder().append(Character.MAX_VALUE).append((char) loc.x).append((char) loc.y)
+                .toString();
+        int index = data.indexOf(locStr);
+        if (index == -1) {
+            return -1;
+        }
+        return data.charAt(index + 3);
     }
 
     public MapLocation getLoc(int id) {
@@ -94,10 +114,16 @@ public class RobotInfoMap {
         return data.charAt(index - 1);
     }
 
-    public boolean contains(MapLocation loc){
+    public boolean contains(MapLocation loc) {
         String locStr = new StringBuilder().append(Character.MAX_VALUE).append((char) loc.x).append((char) loc.y)
                 .toString();
-        return data.indexOf(locStr)!=-1;
+        return data.indexOf(locStr) != -1;
+    }
+
+    public boolean contains(int id) {
+        id &= 0b111111;
+        String keyStr = new StringBuilder().append((char) id).append(Character.MAX_VALUE).toString();
+        return data.indexOf(keyStr) != -1;
     }
 
     private final StringBuilder data = new StringBuilder();
