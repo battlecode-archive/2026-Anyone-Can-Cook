@@ -1,12 +1,12 @@
-package bolognese.control;
+package carbonara.control;
 
 import java.util.PriorityQueue;
 
 import battlecode.common.GameActionException;
-import bolognese.control.actions.*;
-import bolognese.control.goals.*;
-import bolognese.impl.Globals;
-import bolognese.util.*;
+import carbonara.control.actions.*;
+import carbonara.control.goals.*;
+import carbonara.impl.Globals;
+import carbonara.util.*;
 
 /**
  * The goal runner is responsible for using the DAG created by the Nodes and

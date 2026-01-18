@@ -1,9 +1,9 @@
-package bolognese.impl;
+package carbonara.impl;
 
 import java.util.PriorityQueue;
 
 import battlecode.common.*;
-import bolognese.util.*;
+import carbonara.util.*;
 
 /*
 
@@ -165,10 +165,12 @@ public class Comms {
 
     private static class Translator {
         static int encodeLoc(MapLocation loc, int compression) {
+            Debugger.info("Encoding " + loc);
             return (((loc.x >> compression) << (Y_COORDINATE_BITLENGTH - compression)) | (loc.y >> compression)) + 1;
         }
 
         static MapLocation decodeLoc(int i, int compression) {
+            Debugger.info("Decoding " + i);
             if (i == 0) {
                 return null;
             }
@@ -310,19 +312,23 @@ public class Comms {
         for (int index = Indices.KING_LOC_RANGE_END; --index >= Indices.KING_LOC_RANGE_BEGIN; mask >>= 1) {
             if ((mask & differences) == 0 && read(index) != 0) {
                 write(index, 0);
+                Debugger.info("Writing dead king to " + index);
                 newState &= ~(mask >> 5);
             }
         }
 
         // Write the new state to the array
         write(Indices.RAT_KING_STATES, newState);
+        Debugger.info("Writing state to " + Indices.RAT_KING_STATES);
     }
 
     public static void updateKingLocation() throws GameActionException {
+        Debugger.info("Writing location " + Globals.RC.getLocation() + " to " + KING_LOC_INDEX);
         write(KING_LOC_INDEX, Translator.encodeLoc(Globals.RC.getLocation(), COMM_ARRAY_LOC_COMPRESSION));
     }
 
     public static FastSpatialStorage getKingLocations() throws GameActionException {
+        Debugger.info("Getting king locations");
         FastSpatialStorage kings = new FastSpatialStorage(GameConstants.MAX_NUMBER_OF_RAT_KINGS);
         for (int index = Indices.KING_LOC_RANGE_END; --index >= Indices.KING_LOC_RANGE_BEGIN;) {
             if (index == KING_LOC_INDEX) {
@@ -332,6 +338,7 @@ public class Comms {
             MapLocation loc = Translator.decodeLoc(read(index), COMM_ARRAY_LOC_COMPRESSION);
             if (loc != null) {
                 kings.add(loc);
+                Debugger.info("Found king at " + loc);
             }
         }
         return kings;

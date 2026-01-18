@@ -1,4 +1,4 @@
-package bolognese.control;
+package carbonara.control;
 
 public class WeightedNodeQueue {
 

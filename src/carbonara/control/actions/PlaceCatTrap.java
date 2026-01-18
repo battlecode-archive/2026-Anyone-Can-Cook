@@ -1,10 +1,10 @@
-package bolognese.control.actions;
+package carbonara.control.actions;
 
 import battlecode.common.*;
 
-import bolognese.control.*;
-import bolognese.impl.*;
-import bolognese.util.*;
+import carbonara.control.*;
+import carbonara.impl.*;
+import carbonara.util.*;
 
 public final class PlaceCatTrap extends Action {
 

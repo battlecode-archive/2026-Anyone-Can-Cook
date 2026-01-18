@@ -1,7 +1,7 @@
-package bolognese.util;
+package carbonara.util;
 
 import battlecode.common.*;
-import bolognese.impl.Globals;
+import carbonara.impl.Globals;
 
 // Stolen from 4 Musketeers
 //awful hacks for faster math

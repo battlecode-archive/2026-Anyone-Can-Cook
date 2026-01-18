@@ -1,6 +1,6 @@
-package bolognese.util;
+package carbonara.util;
 
-import bolognese.impl.Globals;
+import carbonara.impl.Globals;
 
 import battlecode.common.*;
 

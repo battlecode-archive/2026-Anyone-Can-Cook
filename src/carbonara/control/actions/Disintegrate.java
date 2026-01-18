@@ -1,7 +1,7 @@
-package bolognese.control.actions;
+package carbonara.control.actions;
 
-import bolognese.control.*;
-import bolognese.impl.*;
+import carbonara.control.*;
+import carbonara.impl.*;
 
 public final class Disintegrate extends Action {
 

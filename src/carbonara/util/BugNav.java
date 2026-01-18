@@ -1,8 +1,8 @@
-package bolognese.util;
+package carbonara.util;
 
 import battlecode.common.*;
-import bolognese.control.actions.Move;
-import bolognese.impl.Globals;
+import carbonara.control.actions.Move;
+import carbonara.impl.Globals;
 
 /**
  * Bugnav copied from XSquare's 2023 code.

@@ -1,8 +1,8 @@
-package bolognese.control;
+package carbonara.control;
 
 import battlecode.common.*;
 
-import bolognese.util.Debugger;
+import carbonara.util.Debugger;
 
 /**
  * This class represents atomic Actions that a robot can execute. Anything that

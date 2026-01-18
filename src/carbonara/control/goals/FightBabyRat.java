@@ -1,10 +1,10 @@
-package bolognese.control.goals;
+package carbonara.control.goals;
 
-import bolognese.util.*;
-import bolognese.control.*;
-import bolognese.control.actions.*;
-import bolognese.impl.Comms;
-import bolognese.impl.Globals;
+import carbonara.util.*;
+import carbonara.control.*;
+import carbonara.control.actions.*;
+import carbonara.impl.Comms;
+import carbonara.impl.Globals;
 import battlecode.common.*;
 
 // IMPORTANT: Only call for baby rats. King rats should follow different logic

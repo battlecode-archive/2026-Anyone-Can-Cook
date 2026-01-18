@@ -1,11 +1,11 @@
-package bolognese.control.goals;
+package carbonara.control.goals;
 
 import battlecode.common.*;
 
-import bolognese.control.*;
-import bolognese.impl.*;
-import bolognese.util.Debugger;
-import bolognese.control.actions.*;
+import carbonara.control.*;
+import carbonara.impl.*;
+import carbonara.util.Debugger;
+import carbonara.control.actions.*;
 
 /**
  * This goal controls robot spawning

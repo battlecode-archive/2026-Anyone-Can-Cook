@@ -1,9 +1,9 @@
-package bolognese.control.actions;
+package carbonara.control.actions;
 
 import battlecode.common.*;
 
-import bolognese.control.*;
-import bolognese.impl.*;
+import carbonara.control.*;
+import carbonara.impl.*;
 
 public final class DropRat extends Action {
 

@@ -1,6 +1,6 @@
-package bolognese.control;
+package carbonara.control;
 
-import bolognese.util.Debugger;
+import carbonara.util.Debugger;
 
 public class NodeDistribution {
 

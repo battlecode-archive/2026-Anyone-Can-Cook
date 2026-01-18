@@ -1,10 +1,10 @@
-package bolognese.control.goals;
+package carbonara.control.goals;
 
-import bolognese.util.*;
-import bolognese.control.*;
-import bolognese.control.actions.Move;
-import bolognese.impl.Comms;
-import bolognese.impl.Globals;
+import carbonara.util.*;
+import carbonara.control.*;
+import carbonara.control.actions.Move;
+import carbonara.impl.Comms;
+import carbonara.impl.Globals;
 import battlecode.common.*;
 
 public class AvoidCat extends Goal {

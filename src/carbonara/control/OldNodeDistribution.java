@@ -1,6 +1,6 @@
-package bolognese.control;
+package carbonara.control;
 
-import bolognese.control.actions.EndTurn;
+import carbonara.control.actions.EndTurn;
 
 public class OldNodeDistribution {
 

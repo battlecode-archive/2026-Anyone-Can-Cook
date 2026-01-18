@@ -1,4 +1,4 @@
-package bolognese.control;
+package carbonara.control;
 
 import battlecode.common.GameActionException;
 

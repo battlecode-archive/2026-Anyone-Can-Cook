@@ -1,10 +1,10 @@
-package bolognese.impl;
+package carbonara.impl;
 
 import battlecode.common.*;
 
-import bolognese.control.actions.*;
-import bolognese.impl.cached.*;
-import bolognese.util.*;
+import carbonara.control.actions.*;
+import carbonara.impl.cached.*;
+import carbonara.util.*;
 
 // This class must be initialized with all members before anything else is run. 
 // All members should be up to date at all times, or exceptions should be noted
@@ -193,9 +193,6 @@ public final class Globals {
 
         Move.movedCenter = false;
         Turn.turnedFacingDir = false;
-        if (Globals.RC.getType() == UnitType.RAT_KING) {
-            Comms.heartbeat();
-        }
         Globals.kingLocations.reset();
         Globals.Senses.nearbyMapInfos.reset();
         Globals.Senses.nearbyRobotinfos.reset();

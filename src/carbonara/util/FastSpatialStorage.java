@@ -1,7 +1,7 @@
-package bolognese.util;
+package carbonara.util;
 
 import battlecode.common.*;
-import bolognese.impl.Globals;
+import carbonara.impl.Globals;
 
 // TODO: Make this cache results so repeated calls don't waste computation
 

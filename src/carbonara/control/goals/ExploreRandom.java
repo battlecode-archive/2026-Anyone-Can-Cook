@@ -1,9 +1,9 @@
-package bolognese.control.goals;
+package carbonara.control.goals;
 
 import battlecode.common.*;
 
-import bolognese.control.*;
-import bolognese.impl.*;
+import carbonara.control.*;
+import carbonara.impl.*;
 
 /**
  * TODO: Implement ExploreLastSeen and ExploreUnseen

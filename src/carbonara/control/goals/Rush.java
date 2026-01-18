@@ -1,9 +1,9 @@
-package bolognese.control.goals;
+package carbonara.control.goals;
 
-import bolognese.util.Debugger;
-import bolognese.util.SymmetryManager;
-import bolognese.control.*;
-import bolognese.impl.Globals;
+import carbonara.util.Debugger;
+import carbonara.util.SymmetryManager;
+import carbonara.control.*;
+import carbonara.impl.Globals;
 import battlecode.common.*;
 
 public class Rush extends Goal {

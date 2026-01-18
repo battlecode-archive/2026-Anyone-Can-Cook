@@ -1,6 +1,6 @@
-package bolognese.control;
+package carbonara.control;
 
-import bolognese.util.Debugger;
+import carbonara.util.Debugger;
 
 /*
  * The Node interface is used to represent Nodes in the goals DAG. Nodes must be

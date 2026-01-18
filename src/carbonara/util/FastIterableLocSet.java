@@ -1,8 +1,8 @@
-package bolognese.util;
+package carbonara.util;
 
 import battlecode.common.*;
 
-import bolognese.impl.*;
+import carbonara.impl.*;
 
 // Inspired by 4 Musketeers
 public class FastIterableLocSet {
@@ -30,7 +30,7 @@ public class FastIterableLocSet {
         return "^" + (char) (loc.x) + (char) (loc.y);
     }
 
-    public void add(MapLocation loc) {
+    public boolean add(MapLocation loc) {
         if (loc.x >= Globals.RC.getMapWidth() || loc.y >= Globals.RC.getMapHeight()) {
             Debugger.exception(new Exception("OFF THE MAP: " + loc));
         }
@@ -39,7 +39,9 @@ public class FastIterableLocSet {
             keys.append(key);
             size++;
             ++version;
+            return true;
         }
+        return false;
     }
 
     public void add(int x, int y) {

@@ -1,9 +1,9 @@
-package bolognese.control.goals;
+package carbonara.control.goals;
 
-import bolognese.control.*;
-import bolognese.control.actions.*;
-import bolognese.impl.*;
-import bolognese.util.Debugger;
+import carbonara.control.*;
+import carbonara.control.actions.*;
+import carbonara.impl.*;
+import carbonara.util.Debugger;
 import battlecode.common.*;
 
 public class FightRatKing extends Goal {

@@ -1,11 +1,11 @@
-package bolognese.control.goals;
+package carbonara.control.goals;
 
 import battlecode.common.*;
 
-import bolognese.control.actions.*;
-import bolognese.control.*;
-import bolognese.impl.*;
-import bolognese.util.*;
+import carbonara.control.actions.*;
+import carbonara.control.*;
+import carbonara.impl.*;
+import carbonara.util.*;
 
 /**
  * PathfindMove is a wrapper class for whatever pathfinding algo we want to use

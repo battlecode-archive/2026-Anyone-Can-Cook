@@ -1,10 +1,10 @@
-package bolognese.control.actions;
+package carbonara.control.actions;
 
 import alfredo.util.SymmetryManager;
 import battlecode.common.*;
 
-import bolognese.control.*;
-import bolognese.impl.*;
+import carbonara.control.*;
+import carbonara.impl.*;
 
 public final class Move extends Action {
 

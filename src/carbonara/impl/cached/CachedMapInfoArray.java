@@ -1,8 +1,8 @@
-package bolognese.impl.cached;
+package carbonara.impl.cached;
 
 import battlecode.common.*;
 
-import bolognese.impl.*;
+import carbonara.impl.*;
 
 public final class CachedMapInfoArray implements Cached<MapInfo[]> {
     private MapInfo[] mapInfos;

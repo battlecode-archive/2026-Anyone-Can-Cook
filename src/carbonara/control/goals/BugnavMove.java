@@ -1,11 +1,11 @@
-package bolognese.control.goals;
+package carbonara.control.goals;
 
 import battlecode.common.*;
 
-import bolognese.control.actions.*;
-import bolognese.control.*;
-import bolognese.impl.*;
-import bolognese.util.*;
+import carbonara.control.actions.*;
+import carbonara.control.*;
+import carbonara.impl.*;
+import carbonara.util.*;
 
 public class BugnavMove extends Goal {
     private static final LocToIntMap targetIndices = new LocToIntMap();

@@ -1,6 +1,6 @@
-package bolognese.util;
+package carbonara.util;
 
-import bolognese.impl.*;
+import carbonara.impl.*;
 
 /**
  * A generic class for mapping keys to values using a stringbuilder.

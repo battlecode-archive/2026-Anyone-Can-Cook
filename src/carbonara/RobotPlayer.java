@@ -1,10 +1,10 @@
-package bolognese;
+package carbonara;
 
 import battlecode.common.*;
 
-import bolognese.control.GoalRunner;
-import bolognese.impl.*;
-import bolognese.util.Debugger;
+import carbonara.control.GoalRunner;
+import carbonara.impl.*;
+import carbonara.util.Debugger;
 
 public class RobotPlayer {
     public static void run(RobotController rc) throws GameActionException {

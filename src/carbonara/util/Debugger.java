@@ -1,7 +1,7 @@
-package bolognese.util;
+package carbonara.util;
 
 import battlecode.common.Clock;
-import bolognese.impl.*;
+import carbonara.impl.*;
 
 public final class Debugger {
 
@@ -10,7 +10,7 @@ public final class Debugger {
 
     // Define filters for the loggeed outputs (robot id, message contents, etc)
     public static boolean shouldLog(String msg) {
-        return true;
+        return Globals.RC.getID() == 3 || Globals.RC.getID() == 10611;
     }
 
     public enum Level {

@@ -1,8 +1,8 @@
-package bolognese.control.goals;
+package carbonara.control.goals;
 
 import battlecode.common.GameActionException;
-import bolognese.control.*;
-import bolognese.impl.*;
+import carbonara.control.*;
+import carbonara.impl.*;
 
 public final class Play extends Goal {
 

@@ -1,9 +1,9 @@
-package bolognese.control.goals;
+package carbonara.control.goals;
 
 
-import bolognese.control.*;
-import bolognese.impl.*;
-import bolognese.util.SymmetryManager;
+import carbonara.control.*;
+import carbonara.impl.*;
+import carbonara.util.SymmetryManager;
 import battlecode.common.*;
 
 //This goal literally only exists so it can update the SymmetryManager target before calling PathfindMove
