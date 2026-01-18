@@ -291,7 +291,7 @@ public class FightBabyRat extends Goal {
                 moves[i] = Turn.get(myLoc.directionTo(closestEnemy));
                 moveWeights[i] = weight;
             } else {
-                moves[i] = PathfindMove.get(moveLoc);
+                moves[i] = Move.get(directions[i]);
                 moveWeights[i] = weight;
             }
         }
