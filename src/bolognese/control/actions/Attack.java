@@ -37,4 +37,9 @@ public final class Attack extends Action {
         Globals.Senses.nearbyRobotinfos.updateRobotInfo(goalLoc);
         return true;
     }
+
+    @Override
+    protected String paramString() {
+        return new StringBuilder().append(goalLoc).append(", ").append(cheeseAmt).toString();
+    }
 }

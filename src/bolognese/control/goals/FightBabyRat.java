@@ -291,7 +291,7 @@ public class FightBabyRat extends Goal {
             // If move is Direction.CENTER, try to turn to face the nearest enemy
             // TODO: if we never want to strafe, we need to move this check somewhere else
             if (Move.MOVES[i].goalDir == Direction.CENTER && Globals.RC.canTurn()
-                    && Globals.RC.getDirection() != myLoc.directionTo(closestEnemy)) {
+                    && !myLoc.equals(closestEnemy) && Globals.RC.getDirection() != myLoc.directionTo(closestEnemy)) {
                 moves[i] = Turn.get(myLoc.directionTo(closestEnemy));
                 moveWeights[i] = weight;
             } else {
