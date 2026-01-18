@@ -209,6 +209,8 @@ public class Comms {
          * slot 0, MSB gets king slot 5.
          */
         static final int RAT_KING_STATES = KING_LOC_RANGE_END;
+        static final int RAT_KING_SPAWNS_BEGIN = RAT_KING_STATES + 1;
+        static final int RAT_KING_SPAWNS_END = RAT_KING_SPAWNS_BEGIN + 2 * GameConstants.MAX_NUMBER_OF_RAT_KINGS;
     }
 
     // Caches comms values to save reads / writes
@@ -316,6 +318,9 @@ public class Comms {
 
         // Write the new state to the array
         write(Indices.RAT_KING_STATES, newState);
+
+        // Reset our spawned after me fields
+        notifySpawned(0);
     }
 
     public static void updateKingLocation() throws GameActionException {
@@ -335,6 +340,20 @@ public class Comms {
             }
         }
         return kings;
+    }
+
+    public static void notifySpawned(int id) throws GameActionException {
+        write(Indices.RAT_KING_SPAWNS_BEGIN + 2 * KING_LOC_INDEX, id % 1024);
+        write(Indices.RAT_KING_SPAWNS_BEGIN + 2 * KING_LOC_INDEX + 1, id / 1024);
+    }
+
+    public static void updateSpawnedAfterMe() throws GameActionException {
+        for (int index = Indices.RAT_KING_SPAWNS_END; (index -= 2) >= Indices.RAT_KING_SPAWNS_BEGIN;) {
+            int value = read(index) + read(index + 1) * 1024;
+            if (value != 0) {
+                Globals.spawnedAfterMe.put(value);
+            }
+        }
     }
 
 }

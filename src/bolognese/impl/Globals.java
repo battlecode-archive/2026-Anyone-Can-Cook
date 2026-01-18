@@ -47,6 +47,8 @@ public final class Globals {
         }
     }
 
+    public static IntSet spawnedAfterMe = new IntSet();
+
     // Lazy-loaded objects
 
     public static SimpleCached<FastSpatialStorage> kingLocations = new SimpleCached<FastSpatialStorage>() {

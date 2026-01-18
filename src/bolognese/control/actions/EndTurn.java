@@ -25,12 +25,13 @@ public final class EndTurn extends Action {
         }
         Comms.flushCache();
         Clock.yield();
+        expectedRound = Globals.RC.getRoundNum();
         Move.movedCenter = false;
         Turn.turnedFacingDir = false;
         if (Globals.RC.getType() == UnitType.RAT_KING) {
             Comms.heartbeat();
         }
-        expectedRound = Globals.RC.getRoundNum();
+        Comms.updateSpawnedAfterMe();
         Globals.kingLocations.reset();
         Globals.Senses.nearbyMapInfos.reset();
         Globals.Senses.nearbyRobotinfos.reset();
