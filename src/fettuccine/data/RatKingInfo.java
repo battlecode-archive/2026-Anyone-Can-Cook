@@ -2,6 +2,8 @@ package fettuccine.data;
 
 import battlecode.common.*;
 
+import fettuccine.*;
+
 public class RatKingInfo {
 
     private MapLocation loc1;
@@ -20,6 +22,33 @@ public class RatKingInfo {
 
     public boolean isEmpty() {
         return size == 0;
+    }
+
+    public void removeNotSensed() {
+        switch (size) {
+            case 5:
+                if (Globals.RC.canSenseLocation(loc5) && !Globals.RC.canSenseRobotAtLocation(loc5)) {
+                    remove(id5);
+                }
+            case 4:
+                if (Globals.RC.canSenseLocation(loc4) && !Globals.RC.canSenseRobotAtLocation(loc4)) {
+                    remove(id4);
+                }
+            case 3:
+                if (Globals.RC.canSenseLocation(loc3) && !Globals.RC.canSenseRobotAtLocation(loc3)) {
+                    remove(id3);
+                }
+            case 2:
+                if (Globals.RC.canSenseLocation(loc2) && !Globals.RC.canSenseRobotAtLocation(loc2)) {
+                    remove(id2);
+                }
+            case 1:
+                if (Globals.RC.canSenseLocation(loc1) && !Globals.RC.canSenseRobotAtLocation(loc1)) {
+                    remove(id1);
+                }
+            default:
+                break;
+        }
     }
 
     public void remove(int id) {

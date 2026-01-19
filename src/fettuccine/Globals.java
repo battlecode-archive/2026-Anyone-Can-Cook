@@ -34,6 +34,7 @@ public final class Globals {
                     data.update(robot.getID(), robot.getLocation());
                 }
             }
+            data.removeNotSensed();
         }
     };
 
