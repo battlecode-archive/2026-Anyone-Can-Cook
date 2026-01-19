@@ -1,5 +1,7 @@
 package fettuccine.data;
 
+import battlecode.common.GameActionException;
+
 public abstract class LazyLoaded<T> {
 
     public LazyLoaded() {
@@ -11,13 +13,13 @@ public abstract class LazyLoaded<T> {
 
     protected T data;
 
-    protected abstract void reload();
+    protected abstract void reload() throws GameActionException;
 
     public abstract void reset();
 
     protected abstract boolean needsReload();
 
-    public T get() {
+    public T get() throws GameActionException {
         if (needsReload()) {
             reload();
         }

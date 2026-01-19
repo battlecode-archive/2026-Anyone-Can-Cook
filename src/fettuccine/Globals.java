@@ -24,7 +24,7 @@ public final class Globals {
     };
 
     public static LazyLoaded<RatKingInfo> enemyRatKings = new FlagBasedLazyLoaded<RatKingInfo>(new RatKingInfo()) {
-        protected void reload() {
+        protected void reloadImpl() throws GameActionException {
             RobotInfo[] nearbyRobots = nearbyRobotInfos.get();
             Team opponent = Globals.RC.getTeam().opponent();
             // TODO: Unroll this loop
@@ -36,13 +36,15 @@ public final class Globals {
             }
         }
     };
-    public static LazyLoaded<RatKingInfo> allyRatKings = new FlagBasedLazyLoaded<RatKingInfo>() {
-        protected void reload() {
-            // TODO
+
+    // NOTE: This does not use actual IDs, it instead uses index in the comm array
+    public static LazyLoaded<RatKingInfo> allyRatKings = new FlagBasedLazyLoaded<RatKingInfo>(new RatKingInfo()) {
+        protected void reloadImpl() throws GameActionException {
+            ArrayComms.updateAllyKingLocations(data);
         }
     };
 
-    public static void init(RobotController rc) {
+    public static void init(RobotController rc) throws GameActionException {
         RC = rc;
 
         BUG_NAV = new BugNav();
@@ -56,11 +58,13 @@ public final class Globals {
             case BABY_RAT:
                 babyRatInit();
                 break;
+            default:
+                throw new RuntimeException("We are somehow a cat");
         }
     }
 
-    public static void ratKingInit() {
-
+    public static void ratKingInit() throws GameActionException {
+        ArrayComms.registerKing();
     }
 
     public static void babyRatInit() {

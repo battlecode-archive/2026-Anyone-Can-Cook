@@ -48,7 +48,7 @@ public class SymmetryManager {
         };
     }
 
-    public static void checkSym() {
+    public static void checkSym() throws GameActionException {
         if (base == null)
             return;
         if (Clock.getBytecodesLeft() < 400)

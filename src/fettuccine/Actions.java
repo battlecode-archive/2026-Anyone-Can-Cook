@@ -274,6 +274,7 @@ public class Actions {
         Globals.nearbyMapInfos.reset();
         Globals.nearbyRobotInfos.reset();
         Globals.enemyRatKings.reset();
+        Globals.allyRatKings.reset();
     }
 
     public static void buildRat(MapLocation loc) throws GameActionException {
@@ -295,12 +296,16 @@ public class Actions {
         Globals.nearbyRobotInfos.reset();
     }
 
-    public static void endTurn() {
+    public static void endTurn() throws GameActionException {
         Clock.yield();
+        if (Globals.RC.getType().isRatKingType()) {
+            ArrayComms.heartbeat();
+        }
         movedCenter = false;
         Globals.nearbyMapInfos.reset();
         Globals.nearbyRobotInfos.reset();
         Globals.enemyRatKings.reset();
+        Globals.allyRatKings.reset();
     }
 
     private static boolean movedCenter = false;
@@ -332,6 +337,10 @@ public class Actions {
             Globals.RC.turn(dir);
         }
         Globals.RC.move(dir);
+        if (Globals.RC.getType().isRatKingType()) {
+            ArrayComms.updateKingLocation();
+            Globals.allyRatKings.reset();
+        }
         Globals.nearbyMapInfos.reset();
         Globals.nearbyRobotInfos.reset();
         Globals.enemyRatKings.reset();

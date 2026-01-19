@@ -49,13 +49,18 @@ public class RatKingInfo {
                 lastID = id1;
                 break;
             case 0:
-                throw new RuntimeException("Cannot remove " + id + " from empty king info");
+                return; // We are empty, nothing to remove
         }
 
         // If the last entry isn't the one removed,
         // Swap with the entry of the location
         if (id != lastID) {
-            switch (size - 1) {
+            switch (size) {
+                case 5:
+                    if (id == id5) {
+                        // No need to update, size decrement will handle it
+                        break;
+                    }
                 case 4:
                     if (id == id4) {
                         loc4 = lastLoc;
@@ -81,9 +86,7 @@ public class RatKingInfo {
                         break;
                     }
                 default:
-                    if (id != lastID) {
-                        throw new RuntimeException("Did not find entry " + id + " in king info");
-                    }
+                    return; // We didn't find the entry we are trying to remove
             }
         }
 
@@ -118,13 +121,18 @@ public class RatKingInfo {
                 lastID = id1;
                 break;
             case 0:
-                throw new RuntimeException("Cannot remove " + loc + " from empty king info");
+                return; // We are empty, nothing to remove
         }
 
         // If the last entry isn't the one removed,
         // Swap with the entry of the location
         if (!loc.equals(lastLoc)) {
-            switch (size - 1) {
+            switch (size) {
+                case 5:
+                    if (loc.equals(loc5)) {
+                        // No need to update, size decrement will handle it
+                        break;
+                    }
                 case 4:
                     if (loc.equals(loc4)) {
                         loc4 = lastLoc;
@@ -150,9 +158,7 @@ public class RatKingInfo {
                         break;
                     }
                 default:
-                    if (!loc.equals(lastLoc)) {
-                        throw new RuntimeException("Did not find entry " + loc + " in king info");
-                    }
+                    return; // We didn't find the entry we are trying to remove
             }
         }
 

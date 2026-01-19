@@ -1,9 +1,12 @@
 package fettuccine.goals;
 
+import battlecode.common.Clock;
+import battlecode.common.GameActionException;
+
 import fettuccine.*;
 
 public class Play {
-    public static void evaluate(int weight) {
+    public static void evaluate(int weight) throws GameActionException {
         switch (Globals.RC.getType()) {
             case RAT_KING:
                 RatKing.evaluate(weight);
