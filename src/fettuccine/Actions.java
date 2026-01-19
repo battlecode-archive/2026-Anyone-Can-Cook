@@ -6,7 +6,7 @@ public class Actions {
 
     // This is used as the starter value for the action, making END_TURN the default
     // behavior, but with weight 0 so it will be overridden by any non-zero choice
-    private static char[] starterValues = { Character.MAX_VALUE, ID.END_TURN, 0 };
+    private static char[] starterValues = { 0, Character.MAX_VALUE, ID.END_TURN };
 
     // The stringbuilder used to store actions and their associated weights
     //
@@ -14,6 +14,16 @@ public class Actions {
     //
     // This allows us to perform lookups by weight or action
     private static StringBuilder actionWeights = new StringBuilder().append(starterValues);
+
+    // FIXME: Remove this method, it is expensive and should only be for debugging
+    private static void printActionString() {
+        StringBuilder sb = new StringBuilder().append("Action string: { ");
+        for (int i = 0; i < actionWeights.length(); i++) {
+            sb.append((int) actionWeights.charAt(i)).append(" ");
+        }
+        sb.append("}");
+        System.out.println(sb);
+    }
 
     // We track the maximum weight so we can quickly identify the chosen action
     private static int maxWeight = 0;
@@ -68,18 +78,19 @@ public class Actions {
     }
 
     // If the action is new, adds it to the list. Othwerise, increses the weight
-    private void putOrIncremnt(char weight, String actionStr) {
+    private static void putOrIncremnt(char weight, String actionStr) {
         int index = actionWeights.indexOf(actionStr);
         if (index == -1) {
             actionWeights.append(weight).append(actionStr);
-        } else {
-            int newWeight = actionWeights.charAt(index - 1) + weight;
-            actionWeights.setCharAt(index - 1, (char) newWeight);
-            maxWeight = Math.max(maxWeight, newWeight);
+            maxWeight = Math.max(maxWeight, weight);
+            return;
         }
+        int newWeight = actionWeights.charAt(index - 1) + weight;
+        actionWeights.setCharAt(index - 1, (char) newWeight);
+        maxWeight = Math.max(maxWeight, newWeight);
     }
 
-    public void pushAction(char weight, char id) {
+    public static void pushAction(char weight, char id) {
         // FIXME: Remove this check for final submission, it uses bytecode
         switch (id) {
             case ID.BECOME_RAT_KING:
@@ -89,13 +100,13 @@ public class Actions {
             case ID.THROW_RAT:
                 break;
             default:
-                throw new RuntimeException("Action ID encountered with wrong arguments () - " + id);
+                throw new RuntimeException("Action ID encountered with wrong arguments () - " + (int) id);
         }
         StringBuilder sb = Encode.id(id);
         putOrIncremnt(weight, sb.toString());
     }
 
-    public void pushAction(char weight, char id, MapLocation loc) {
+    public static void pushAction(char weight, char id, MapLocation loc) {
         // FIXME: Remove this check for final submission, it uses bytecode
         switch (id) {
             case ID.BUILD_RAT:
@@ -109,14 +120,14 @@ public class Actions {
             case ID.REMOVE_DIRT:
                 break;
             default:
-                throw new RuntimeException("Action ID encountered with wrong arguments (loc) - " + id);
+                throw new RuntimeException("Action ID encountered with wrong arguments (loc) - " + (int) id);
         }
         StringBuilder sb = Encode.id(id);
         Encode.loc(sb, loc);
         putOrIncremnt(weight, sb.toString());
     }
 
-    public void pushAction(char weight, char id, Direction dir) {
+    public static void pushAction(char weight, char id, Direction dir) {
         // FIXME: Remove this check for final submission, it uses bytecode
         switch (id) {
             case ID.DROP_RAT:
@@ -124,21 +135,21 @@ public class Actions {
             case ID.TURN:
                 break;
             default:
-                throw new RuntimeException("Action ID encountered with wrong arguments (dir) - " + id);
+                throw new RuntimeException("Action ID encountered with wrong arguments (dir) - " + (int) id);
         }
         StringBuilder sb = Encode.id(id);
         Encode.dir(sb, dir);
         putOrIncremnt(weight, sb.toString());
     }
 
-    public void pushAction(char weight, char id, MapLocation loc, int cheese) {
+    public static void pushAction(char weight, char id, MapLocation loc, int cheese) {
         // FIXME: Remove this check for final submission, it uses bytecode
         switch (id) {
             case ID.ATTACK:
             case ID.TRANSFER_CHEESE:
                 break;
             default:
-                throw new RuntimeException("Action ID encountered with wrong arguments (loc, cheese) - " + id);
+                throw new RuntimeException("Action ID encountered with wrong arguments (loc, cheese) - " + (int) id);
         }
         StringBuilder sb = Encode.id(id);
         Encode.loc(sb, loc);
@@ -225,7 +236,7 @@ public class Actions {
                 break;
             default:
                 // FIXME: This case should be impossible, for final submission handle gracefully
-                throw new RuntimeException("Unknown action ID encountered: " + actionWeights.charAt(maxIndex));
+                throw new RuntimeException("Unknown action ID encountered: " + (int) actionWeights.charAt(maxIndex));
         }
         actionWeights.setLength(0);
         actionWeights.append(starterValues);

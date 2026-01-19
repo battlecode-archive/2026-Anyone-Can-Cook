@@ -12,7 +12,7 @@ public class RobotPlayer {
         // FIXME: Wrap this in an exception catcher
         while (true) {
             // Set the action weights
-            Play.evaluate(Character.MAX_VALUE);
+            Play.evaluate(Character.MAX_VALUE - 1);
 
             // Execute the best action and update our state
             Actions.executeChoice();
