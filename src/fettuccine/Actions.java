@@ -247,18 +247,23 @@ public class Actions {
 
     public static void attack(MapLocation loc, int cheese) throws GameActionException {
         Globals.RC.attack(loc, cheese);
+        Globals.nearbyRobotInfos.reset();
     }
 
     public static void becomeRatKing() throws GameActionException {
         Globals.RC.becomeRatKing();
+        Globals.nearbyMapInfos.reset();
+        Globals.nearbyMapInfos.reset();
     }
 
     public static void buildRat(MapLocation loc) throws GameActionException {
         Globals.RC.buildRat(loc);
+        Globals.nearbyRobotInfos.reset();
     }
 
     public static void carryRat(MapLocation loc) throws GameActionException {
         Globals.RC.carryRat(loc);
+        Globals.nearbyRobotInfos.reset();
     }
 
     public static void disintegrate() {
@@ -267,42 +272,54 @@ public class Actions {
 
     public static void dropRat(Direction dir) throws GameActionException {
         Globals.RC.dropRat(dir);
+        Globals.nearbyRobotInfos.reset();
     }
 
     public static void endTurn() {
         Clock.yield();
+        Globals.nearbyMapInfos.reset();
+        Globals.nearbyRobotInfos.reset();
     }
 
     public static void move(Direction dir) throws GameActionException {
         Globals.RC.move(dir);
+        Globals.nearbyMapInfos.reset();
+        Globals.nearbyRobotInfos.reset();
     }
 
     public static void pickUpCheese(MapLocation loc) throws GameActionException {
         Globals.RC.pickUpCheese(loc);
+        Globals.nearbyMapInfos.reset();
     }
 
     public static void placeCatTrap(MapLocation loc) throws GameActionException {
         Globals.RC.placeCatTrap(loc);
+        Globals.nearbyMapInfos.reset();
     }
 
     public static void placeRatTrap(MapLocation loc) throws GameActionException {
         Globals.RC.placeRatTrap(loc);
+        Globals.nearbyMapInfos.reset();
     }
 
     public static void placeDirt(MapLocation loc) throws GameActionException {
         Globals.RC.placeDirt(loc);
+        Globals.nearbyMapInfos.reset();
     }
 
     public static void removeCatTrap(MapLocation loc) throws GameActionException {
         Globals.RC.removeCatTrap(loc);
+        Globals.nearbyMapInfos.reset();
     }
 
     public static void removeRatTrap(MapLocation loc) throws GameActionException {
         Globals.RC.removeRatTrap(loc);
+        Globals.nearbyMapInfos.reset();
     }
 
     public static void removeDirt(MapLocation loc) throws GameActionException {
         Globals.RC.removeDirt(loc);
+        Globals.nearbyMapInfos.reset();
     }
 
     public static void resign() {
@@ -311,6 +328,7 @@ public class Actions {
 
     public static void throwRat() throws GameActionException {
         Globals.RC.throwRat();
+        Globals.nearbyRobotInfos.reset();
     }
 
     public static void transferCheese(MapLocation loc, int amount) throws GameActionException {
@@ -319,5 +337,7 @@ public class Actions {
 
     public static void turn(Direction dir) throws GameActionException {
         Globals.RC.turn(dir);
+        Globals.nearbyMapInfos.reset();
+        Globals.nearbyRobotInfos.reset();
     }
 }
