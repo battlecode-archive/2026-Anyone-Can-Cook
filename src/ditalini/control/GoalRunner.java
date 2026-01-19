@@ -3,7 +3,7 @@ package ditalini.control;
 import java.util.PriorityQueue;
 
 import battlecode.common.GameActionException;
-import bolognese.control.actions.EndTurn;
+import ditalini.control.actions.EndTurn;
 import ditalini.control.actions.*;
 import ditalini.control.goals.*;
 import ditalini.impl.Globals;
