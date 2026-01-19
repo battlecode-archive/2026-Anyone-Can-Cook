@@ -4,15 +4,19 @@ import battlecode.common.*;
 
 public class Actions {
 
+    // This is used as the starter value for the action, making END_TURN the default
+    // behavior, but with weight 0 so it will be overridden by any non-zero choice
+    private static char[] starterValues = { Character.MAX_VALUE, ID.END_TURN, 0 };
+
     // The stringbuilder used to store actions and their associated weights
     //
     // Each action has the format: Weight | Char Max | Action ID | Args...
     //
     // This allows us to perform lookups by weight or action
-    private static StringBuilder actionWeights = new StringBuilder();
+    private static StringBuilder actionWeights = new StringBuilder().append(starterValues);
 
     // We track the maximum weight so we can quickly identify the chosen action
-    private static int maxWeight = Integer.MIN_VALUE;
+    private static int maxWeight = 0;
 
     // Action identifiers to be used in the string builder
     public static class ID {
@@ -158,7 +162,7 @@ public class Actions {
     }
 
     // Executes the highest weighted action in the list
-    public void executeChoice() throws GameActionException {
+    public static void executeChoice() throws GameActionException {
         // Retrieve the max value. +2 to get the offset of the action ID
         int maxIndex = actionWeights.indexOf(Encode.weight(maxWeight).toString()) + 2;
         switch (actionWeights.charAt(maxIndex)) {
@@ -224,7 +228,8 @@ public class Actions {
                 throw new RuntimeException("Unknown action ID encountered: " + actionWeights.charAt(maxIndex));
         }
         actionWeights.setLength(0);
-        maxWeight = Integer.MIN_VALUE;
+        actionWeights.append(starterValues);
+        maxWeight = 0;
     }
 
     // Remaining are actual action wrappers that are responsible for updating state
