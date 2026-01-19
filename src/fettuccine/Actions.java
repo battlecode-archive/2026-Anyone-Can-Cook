@@ -50,6 +50,7 @@ public class Actions {
         public static final char THROW_RAT = 17;
         public static final char TRANSFER_CHEESE = 18;
         public static final char TURN = 19;
+        public static final char STRAFE = 20;
     }
 
     private static class Encode {
@@ -139,6 +140,20 @@ public class Actions {
         }
         StringBuilder sb = Encode.id(id);
         Encode.dir(sb, dir);
+        putOrIncremnt(weight, sb.toString());
+    }
+
+    public static void pushAction(char weight, char id, Direction dir1, Direction dir2) {
+        // FIXME: Remove this check for final submission, it uses bytecode
+        switch (id) {
+            case ID.STRAFE:
+                break;
+            default:
+                throw new RuntimeException("Action ID encountered with wrong arguments (dir, dir) - " + (int) id);
+        }
+        StringBuilder sb = Encode.id(id);
+        Encode.dir(sb, dir1);
+        Encode.dir(sb, dir2);
         putOrIncremnt(weight, sb.toString());
     }
 
@@ -252,6 +267,7 @@ public class Actions {
 
     public static void becomeRatKing() throws GameActionException {
         Globals.RC.becomeRatKing();
+        Globals.ratKingInit();
         Globals.nearbyMapInfos.reset();
         Globals.nearbyRobotInfos.reset();
         Globals.enemyRatKings.reset();
@@ -358,6 +374,14 @@ public class Actions {
 
     public static void turn(Direction dir) throws GameActionException {
         Globals.RC.turn(dir);
+        Globals.nearbyMapInfos.reset();
+        Globals.nearbyRobotInfos.reset();
+        Globals.enemyRatKings.reset();
+    }
+
+    public static void strafe(Direction turnDir, Direction moveDir) throws GameActionException {
+        Globals.RC.turn(turnDir);
+        Globals.RC.move(moveDir);
         Globals.nearbyMapInfos.reset();
         Globals.nearbyRobotInfos.reset();
         Globals.enemyRatKings.reset();

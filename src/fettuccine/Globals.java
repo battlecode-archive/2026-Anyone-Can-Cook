@@ -48,5 +48,23 @@ public final class Globals {
         BUG_NAV = new BugNav();
 
         SymmetryManager.setBase(RC.getLocation());
+
+        switch (RC.getType()) {
+            case RAT_KING:
+                ratKingInit();
+                break;
+            case BABY_RAT:
+                babyRatInit();
+                break;
+        }
     }
+
+    public static void ratKingInit() {
+
+    }
+
+    public static void babyRatInit() {
+
+    }
+
 }
