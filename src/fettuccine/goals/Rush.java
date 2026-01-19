@@ -14,6 +14,7 @@ public class Rush {
         // If we know about an enemy rat, fight it
         if (!Globals.enemyRatKings.get().isEmpty()) {
             FightRatKing.evaluate(weight);
+            return;
         }
 
         // If we moved, check if we need to update our target

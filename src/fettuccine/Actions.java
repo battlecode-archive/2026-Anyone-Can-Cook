@@ -253,7 +253,8 @@ public class Actions {
     public static void becomeRatKing() throws GameActionException {
         Globals.RC.becomeRatKing();
         Globals.nearbyMapInfos.reset();
-        Globals.nearbyMapInfos.reset();
+        Globals.nearbyRobotInfos.reset();
+        Globals.enemyRatKings.reset();
     }
 
     public static void buildRat(MapLocation loc) throws GameActionException {
@@ -280,6 +281,7 @@ public class Actions {
         movedCenter = false;
         Globals.nearbyMapInfos.reset();
         Globals.nearbyRobotInfos.reset();
+        Globals.enemyRatKings.reset();
     }
 
     private static boolean movedCenter = false;
@@ -303,6 +305,7 @@ public class Actions {
         Globals.RC.move(dir);
         Globals.nearbyMapInfos.reset();
         Globals.nearbyRobotInfos.reset();
+        Globals.enemyRatKings.reset();
     }
 
     public static void pickUpCheese(MapLocation loc) throws GameActionException {
@@ -357,5 +360,6 @@ public class Actions {
         Globals.RC.turn(dir);
         Globals.nearbyMapInfos.reset();
         Globals.nearbyRobotInfos.reset();
+        Globals.enemyRatKings.reset();
     }
 }

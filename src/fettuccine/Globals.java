@@ -23,7 +23,7 @@ public final class Globals {
         }
     };
 
-    public static LazyLoaded<RatKingInfo> enemyRatKings = new FlagBasedLazyLoaded<RatKingInfo>() {
+    public static LazyLoaded<RatKingInfo> enemyRatKings = new FlagBasedLazyLoaded<RatKingInfo>(new RatKingInfo()) {
         protected void reload() {
             RobotInfo[] nearbyRobots = nearbyRobotInfos.get();
             Team opponent = Globals.RC.getTeam().opponent();

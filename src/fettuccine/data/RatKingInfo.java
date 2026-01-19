@@ -193,26 +193,27 @@ public class RatKingInfo {
         }
 
         // We didn't find an existing ID with that entry, so we can now add onw
+        size++;
         switch (size) {
-            case 5:
+            case 6:
                 throw new RuntimeException("More than 5 kings");
-            case 4:
+            case 5:
                 id5 = id;
                 loc5 = loc;
                 return;
-            case 3:
+            case 4:
                 id4 = id;
                 loc4 = loc;
                 return;
-            case 2:
+            case 3:
                 id3 = id;
                 loc3 = loc;
                 return;
-            case 1:
+            case 2:
                 id2 = id;
                 loc2 = loc;
                 return;
-            case 0:
+            case 1:
                 id1 = id;
                 loc1 = loc;
                 return;
