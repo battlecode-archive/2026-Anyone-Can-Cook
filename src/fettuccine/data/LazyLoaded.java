@@ -1,17 +1,17 @@
 package fettuccine.data;
 
 public abstract class LazyLoaded<T> {
-    private T data;
+    protected T data;
 
-    abstract protected T reload();
+    protected abstract void reload();
 
-    public void reset() {
-        data = null;
-    }
+    public abstract void reset();
+
+    protected abstract boolean needsReload();
 
     public T get() {
-        if (data == null) {
-            data = reload();
+        if (needsReload()) {
+            reload();
         }
         return data;
     }

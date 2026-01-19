@@ -11,6 +11,11 @@ public class Rush {
     private static MapLocation lastLoc = null;
 
     public static void evaluate(int weight) {
+        // If we know about an enemy rat, fight it
+        if (!Globals.enemyRatKings.get().isEmpty()) {
+            FightRatKing.evaluate(weight);
+        }
+
         // If we moved, check if we need to update our target
         if (Globals.RC.getLocation() != lastLoc) {
             target = SymmetryManager.getBestExpectedTarget();

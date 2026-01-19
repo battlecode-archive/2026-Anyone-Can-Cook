@@ -11,15 +11,34 @@ public final class Globals {
 
     public static BugNav BUG_NAV;
 
-    public static LazyLoaded<MapInfo[]> nearbyMapInfos = new LazyLoaded<MapInfo[]>() {
-        protected MapInfo[] reload() {
-            return RC.senseNearbyMapInfos();
+    public static LazyLoaded<MapInfo[]> nearbyMapInfos = new SimpleLazyLoaded<MapInfo[]>() {
+        protected void reload() {
+            data = RC.senseNearbyMapInfos();
         }
     };
 
-    public static LazyLoaded<MapInfo[]> nearbyRobotInfos = new LazyLoaded<MapInfo[]>() {
-        protected MapInfo[] reload() {
-            return RC.senseNearbyMapInfos();
+    public static LazyLoaded<RobotInfo[]> nearbyRobotInfos = new SimpleLazyLoaded<RobotInfo[]>() {
+        protected void reload() {
+            data = RC.senseNearbyRobots();
+        }
+    };
+
+    public static LazyLoaded<RatKingInfo> enemyRatKings = new FlagBasedLazyLoaded<RatKingInfo>() {
+        protected void reload() {
+            RobotInfo[] nearbyRobots = nearbyRobotInfos.get();
+            Team opponent = Globals.RC.getTeam().opponent();
+            // TODO: Unroll this loop
+            for (int i = nearbyRobots.length; --i >= 0;) {
+                RobotInfo robot = nearbyRobots[i];
+                if (robot.getTeam().equals(opponent) && robot.getType().isRatKingType()) {
+                    data.update(robot.getID(), robot.getLocation());
+                }
+            }
+        }
+    };
+    public static LazyLoaded<RatKingInfo> allyRatKings = new FlagBasedLazyLoaded<RatKingInfo>() {
+        protected void reload() {
+            // TODO
         }
     };
 
