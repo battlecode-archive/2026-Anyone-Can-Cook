@@ -249,6 +249,9 @@ public class Actions {
             case ID.TURN:
                 turn(Decode.dir(maxIndex + 1));
                 break;
+            case ID.STRAFE:
+                strafe(Decode.dir(maxIndex + 1), Decode.dir(maxIndex + 2));
+                break;
             default:
                 // FIXME: This case should be impossible, for final submission handle gracefully
                 throw new RuntimeException("Unknown action ID encountered: " + (int) actionWeights.charAt(maxIndex));
