@@ -11,7 +11,10 @@ public class Rush {
     private static MapLocation lastLoc = null;
 
     public static void evaluate(int weight) throws GameActionException {
-        // If we know about an enemy rat, fight it
+        // If we know about an enemy baby rat, fight it
+        
+
+        // If we know about an enemy rat king, fight it
         if (!Globals.enemyRatKings.get().isEmpty()) {
             FightRatKing.evaluate(weight);
             return;
