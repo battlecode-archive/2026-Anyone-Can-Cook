@@ -20,6 +20,68 @@ public class RatKingInfo {
 
     public int size = 0;
 
+    public int getId(MapLocation loc) {
+        switch (size) {
+            case 5:
+                if (loc.equals(loc5)) {
+                    return id5;
+                }
+            case 4:
+                if (loc.equals(loc4)) {
+                    return id4;
+                }
+            case 3:
+                if (loc.equals(loc3)) {
+                    return id3;
+                }
+            case 2:
+                if (loc.equals(loc2)) {
+                    return id2;
+                }
+            case 1:
+                if (loc.equals(loc1)) {
+                    return id1;
+                }
+            default:
+                return -1;
+        }
+    }
+
+    public MapLocation getClosest(MapLocation source) {
+        int closestDist = Integer.MAX_VALUE;
+        MapLocation closestLoc = null;
+        int dist = 0;
+        switch (size) {
+            case 5:
+                if ((dist = source.distanceSquaredTo(loc5)) < closestDist) {
+                    closestDist = dist;
+                    closestLoc = loc5;
+                }
+            case 4:
+                if ((dist = source.distanceSquaredTo(loc4)) < closestDist) {
+                    closestDist = dist;
+                    closestLoc = loc4;
+                }
+            case 3:
+                if ((dist = source.distanceSquaredTo(loc3)) < closestDist) {
+                    closestDist = dist;
+                    closestLoc = loc3;
+                }
+            case 2:
+                if ((dist = source.distanceSquaredTo(loc2)) < closestDist) {
+                    closestDist = dist;
+                    closestLoc = loc2;
+                }
+            case 1:
+                if ((dist = source.distanceSquaredTo(loc1)) < closestDist) {
+                    closestDist = dist;
+                    closestLoc = loc1;
+                }
+            default:
+                return closestLoc;
+        }
+    }
+
     public boolean isEmpty() {
         return size == 0;
     }

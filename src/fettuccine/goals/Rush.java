@@ -16,6 +16,7 @@ public class Rush {
 
         // If we know about an enemy rat king, fight it
         if (!Globals.enemyRatKings.get().isEmpty()) {
+            Globals.RC.setIndicatorString("Fighting rat king");
             FightRatKing.evaluate(weight);
             return;
         }
