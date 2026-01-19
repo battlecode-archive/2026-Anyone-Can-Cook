@@ -67,8 +67,8 @@ public class Actions {
         }
 
         public static void dir(StringBuilder sb, Direction dir) {
-            // Direction ordinals are [0-9), no need to cast
-            sb.append(dir.ordinal());
+            // Direction ordinals are [0-9)
+            sb.append((char) dir.ordinal());
         }
 
         public static void cheese(StringBuilder sb, int cheese) {
@@ -277,11 +277,29 @@ public class Actions {
 
     public static void endTurn() {
         Clock.yield();
+        movedCenter = false;
         Globals.nearbyMapInfos.reset();
         Globals.nearbyRobotInfos.reset();
     }
 
+    private static boolean movedCenter = false;
+
+    public static boolean canMove() {
+        return !movedCenter && Globals.RC.isMovementReady();
+    }
+
+    public static boolean canMove(Direction dir) {
+        return !movedCenter && Globals.RC.canMove(dir);
+    }
+
     public static void move(Direction dir) throws GameActionException {
+        if (dir.equals(Direction.CENTER)) {
+            movedCenter = true;
+            return;
+        }
+        if (Globals.RC.canTurn(dir)) {
+            Globals.RC.turn(dir);
+        }
         Globals.RC.move(dir);
         Globals.nearbyMapInfos.reset();
         Globals.nearbyRobotInfos.reset();

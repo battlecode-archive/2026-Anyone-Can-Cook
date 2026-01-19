@@ -1,0 +1,21 @@
+package fettuccine.goals;
+
+import fettuccine.util.SymmetryManager;
+import battlecode.common.*;
+
+import fettuccine.*;
+
+public class Rush {
+
+    private static MapLocation target = null;
+    private static MapLocation lastLoc = null;
+
+    public static void evaluate(int weight) {
+        // If we moved, check if we need to update our target
+        if (Globals.RC.getLocation() != lastLoc) {
+            target = SymmetryManager.getBestExpectedTarget();
+        }
+
+        BugNavGoal.evaluate(weight, target);
+    }
+}
