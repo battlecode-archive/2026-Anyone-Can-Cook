@@ -313,6 +313,16 @@ public class Actions {
         return !movedCenter && Globals.RC.canMove(dir);
     }
 
+    private static boolean turnedCenter = false;
+
+    public static boolean canTurn() {
+        return !turnedCenter && Globals.RC.isTurningReady();
+    }
+
+    public static boolean canTurn(Direction dir) {
+        return !turnedCenter && Globals.RC.canTurn(dir);
+    }
+
     public static void move(Direction dir) throws GameActionException {
         if (dir.equals(Direction.CENTER)) {
             movedCenter = true;
@@ -376,15 +386,42 @@ public class Actions {
     }
 
     public static void turn(Direction dir) throws GameActionException {
+        if (dir == Direction.CENTER || dir == Globals.RC.getDirection()) {
+            turnedCenter = true;
+            return;
+        }
         Globals.RC.turn(dir);
         Globals.nearbyMapInfos.reset();
         Globals.nearbyRobotInfos.reset();
         Globals.enemyRatKings.reset();
     }
 
+    // FIXME: strafe really shouldn't have to check for turnedCenter or movedCenter. We do it for now for safety purposes
     public static void strafe(Direction turnDir, Direction moveDir) throws GameActionException {
-        Globals.RC.turn(turnDir);
-        Globals.RC.move(moveDir);
+        if (moveDir == turnDir) {
+            // if we can avoid the additional cooldown, we do
+            if (turnDir == Direction.CENTER || turnDir == Globals.RC.getDirection()) {
+                turnedCenter = true;
+            } else {
+                Globals.RC.turn(turnDir);
+            }
+            if (moveDir == Direction.CENTER) {
+                movedCenter = true;
+            } else if (canMove(moveDir)) {
+                Globals.RC.move(moveDir);
+            }
+        } else {
+            if (moveDir == Direction.CENTER) {
+                movedCenter = true;
+            } else if (canMove(moveDir)) {
+                Globals.RC.move(moveDir);
+            }
+            if (turnDir == Direction.CENTER || turnDir == Globals.RC.getDirection()) {
+                turnedCenter = true;
+            } else {
+                Globals.RC.turn(turnDir);
+            }
+        }
         Globals.nearbyMapInfos.reset();
         Globals.nearbyRobotInfos.reset();
         Globals.enemyRatKings.reset();
