@@ -4,6 +4,231 @@ import battlecode.common.*;
 
 public class Actions {
 
+    // The stringbuilder used to store actions and their associated weights
+    //
+    // Each action has the format: Weight | Char Max | Action ID | Args...
+    //
+    // This allows us to perform lookups by weight or action
+    private static StringBuilder actionWeights = new StringBuilder();
+
+    // We track the maximum weight so we can quickly identify the chosen action
+    private static int maxWeight = Integer.MIN_VALUE;
+
+    // Action identifiers to be used in the string builder
+    public static class ID {
+        // Intentionally not assigning 0, we could but it might hide a bug idk
+        public static final char ATTACK = 1;
+        public static final char BECOME_RAT_KING = 2;
+        public static final char BUILD_RAT = 3;
+        public static final char CARRY_RAT = 4;
+        public static final char DISINTEGRATE = 5;
+        public static final char DROP_RAT = 6;
+        public static final char END_TURN = 7;
+        public static final char MOVE = 8;
+        public static final char PICK_UP_CHEESE = 9;
+        public static final char PLACE_CAT_TRAP = 10;
+        public static final char PLACE_RAT_TRAP = 11;
+        public static final char PLACE_DIRT = 12;
+        public static final char REMOVE_CAT_TRAP = 13;
+        public static final char REMOVE_RAT_TRAP = 14;
+        public static final char REMOVE_DIRT = 15;
+        public static final char RESIGN = 16;
+        public static final char THROW_RAT = 17;
+        public static final char TRANSFER_CHEESE = 18;
+        public static final char TURN = 19;
+    }
+
+    private static class Encode {
+        public static StringBuilder weight(int weight) {
+            return new StringBuilder().append((char) weight).append(Character.MAX_VALUE);
+        }
+
+        public static StringBuilder id(char id) {
+            return new StringBuilder().append(Character.MAX_VALUE).append(id);
+        }
+
+        public static void loc(StringBuilder sb, MapLocation loc) {
+            // Loaction coords are [0-60), cast to char so only one digit
+            sb.append((char) loc.x).append((char) loc.y);
+        }
+
+        public static void dir(StringBuilder sb, Direction dir) {
+            // Direction ordinals are [0-9), no need to cast
+            sb.append(dir.ordinal());
+        }
+
+        public static void cheese(StringBuilder sb, int cheese) {
+            // Cheese amounts (hopefully) are [0-65536), otherwise we have issues
+            sb.append((char) cheese);
+        }
+    }
+
+    // If the action is new, adds it to the list. Othwerise, increses the weight
+    private void putOrIncremnt(char weight, String actionStr) {
+        int index = actionWeights.indexOf(actionStr);
+        if (index == -1) {
+            actionWeights.append(weight).append(actionStr);
+        } else {
+            int newWeight = actionWeights.charAt(index - 1) + weight;
+            actionWeights.setCharAt(index - 1, (char) newWeight);
+            maxWeight = Math.max(maxWeight, newWeight);
+        }
+    }
+
+    public void pushAction(char weight, char id) {
+        // FIXME: Remove this check for final submission, it uses bytecode
+        switch (id) {
+            case ID.BECOME_RAT_KING:
+            case ID.DISINTEGRATE:
+            case ID.END_TURN:
+            case ID.RESIGN:
+            case ID.THROW_RAT:
+                break;
+            default:
+                throw new RuntimeException("Action ID encountered with wrong arguments () - " + id);
+        }
+        StringBuilder sb = Encode.id(id);
+        putOrIncremnt(weight, sb.toString());
+    }
+
+    public void pushAction(char weight, char id, MapLocation loc) {
+        // FIXME: Remove this check for final submission, it uses bytecode
+        switch (id) {
+            case ID.BUILD_RAT:
+            case ID.CARRY_RAT:
+            case ID.PICK_UP_CHEESE:
+            case ID.PLACE_CAT_TRAP:
+            case ID.PLACE_RAT_TRAP:
+            case ID.PLACE_DIRT:
+            case ID.REMOVE_CAT_TRAP:
+            case ID.REMOVE_RAT_TRAP:
+            case ID.REMOVE_DIRT:
+                break;
+            default:
+                throw new RuntimeException("Action ID encountered with wrong arguments (loc) - " + id);
+        }
+        StringBuilder sb = Encode.id(id);
+        Encode.loc(sb, loc);
+        putOrIncremnt(weight, sb.toString());
+    }
+
+    public void pushAction(char weight, char id, Direction dir) {
+        // FIXME: Remove this check for final submission, it uses bytecode
+        switch (id) {
+            case ID.DROP_RAT:
+            case ID.MOVE:
+            case ID.TURN:
+                break;
+            default:
+                throw new RuntimeException("Action ID encountered with wrong arguments (dir) - " + id);
+        }
+        StringBuilder sb = Encode.id(id);
+        Encode.dir(sb, dir);
+        putOrIncremnt(weight, sb.toString());
+    }
+
+    public void pushAction(char weight, char id, MapLocation loc, int cheese) {
+        // FIXME: Remove this check for final submission, it uses bytecode
+        switch (id) {
+            case ID.ATTACK:
+            case ID.TRANSFER_CHEESE:
+                break;
+            default:
+                throw new RuntimeException("Action ID encountered with wrong arguments (loc, cheese) - " + id);
+        }
+        StringBuilder sb = Encode.id(id);
+        Encode.loc(sb, loc);
+        Encode.cheese(sb, cheese);
+        putOrIncremnt(weight, sb.toString());
+    }
+
+    // Functions to decode the arguments of an action
+    private static class Decode {
+        public static MapLocation loc(int index) {
+            return new MapLocation(actionWeights.charAt(index), actionWeights.charAt(index + 1));
+        }
+
+        public static Direction dir(int index) {
+            return Direction.values()[actionWeights.charAt(index)];
+        }
+
+        public static int cheese(int index) {
+            return actionWeights.charAt(index);
+        }
+    }
+
+    // Executes the highest weighted action in the list
+    public void executeChoice() throws GameActionException {
+        // Retrieve the max value. +2 to get the offset of the action ID
+        int maxIndex = actionWeights.indexOf(Encode.weight(maxWeight).toString()) + 2;
+        switch (actionWeights.charAt(maxIndex)) {
+            case ID.ATTACK:
+                attack(Decode.loc(maxIndex + 1), Decode.cheese(maxIndex + 3));
+                break;
+            case ID.BECOME_RAT_KING:
+                becomeRatKing();
+                break;
+            case ID.BUILD_RAT:
+                buildRat(Decode.loc(maxIndex + 1));
+                break;
+            case ID.CARRY_RAT:
+                carryRat(Decode.loc(maxIndex + 1));
+                break;
+            case ID.DISINTEGRATE:
+                disintegrate();
+                break;
+            case ID.DROP_RAT:
+                dropRat(Decode.dir(maxIndex + 1));
+                break;
+            case ID.END_TURN:
+                endTurn();
+                break;
+            case ID.MOVE:
+                move(Decode.dir(maxIndex + 1));
+                break;
+            case ID.PICK_UP_CHEESE:
+                pickUpCheese(Decode.loc(maxIndex + 1));
+                break;
+            case ID.PLACE_CAT_TRAP:
+                placeCatTrap(Decode.loc(maxIndex + 1));
+                break;
+            case ID.PLACE_RAT_TRAP:
+                placeRatTrap(Decode.loc(maxIndex + 1));
+                break;
+            case ID.PLACE_DIRT:
+                placeDirt(Decode.loc(maxIndex + 1));
+                break;
+            case ID.REMOVE_CAT_TRAP:
+                removeCatTrap(Decode.loc(maxIndex + 1));
+                break;
+            case ID.REMOVE_RAT_TRAP:
+                removeRatTrap(Decode.loc(maxIndex + 1));
+                break;
+            case ID.REMOVE_DIRT:
+                removeDirt(Decode.loc(maxIndex + 1));
+                break;
+            case ID.RESIGN:
+                resign();
+                break;
+            case ID.THROW_RAT:
+                throwRat();
+                break;
+            case ID.TRANSFER_CHEESE:
+                transferCheese(Decode.loc(maxIndex + 1), Decode.cheese(maxIndex + 3));
+                break;
+            case ID.TURN:
+                turn(Decode.dir(maxIndex + 1));
+                break;
+            default:
+                // FIXME: This case should be impossible, for final submission handle gracefully
+                throw new RuntimeException("Unknown action ID encountered: " + actionWeights.charAt(maxIndex));
+        }
+        actionWeights.setLength(0);
+        maxWeight = Integer.MIN_VALUE;
+    }
+
+    // Remaining are actual action wrappers that are responsible for updating state
+
     public static void attack(MapLocation loc, int cheese) throws GameActionException {
         Globals.RC.attack(loc, cheese);
     }
