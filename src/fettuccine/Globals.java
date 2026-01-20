@@ -69,6 +69,7 @@ public final class Globals {
                 RobotInfo robot = nearbyRobots[i];
                 if (robot.getType().isBabyRatType() && !robot.getTeam().equals(myTeam)) {
                     data.add(robot.getLocation());
+                    SqueakComms.squeakEnemy(robot.getLocation());
                 }
             }
         }

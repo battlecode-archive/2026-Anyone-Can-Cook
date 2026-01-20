@@ -305,6 +305,7 @@ public class Actions {
     }
 
     public static void endTurn() throws GameActionException {
+        SqueakComms.sendSqueak();
         MapLocation lastLoc = Globals.RC.getLocation();
         Clock.yield();
         MapLocation myLoc = Globals.RC.getLocation();

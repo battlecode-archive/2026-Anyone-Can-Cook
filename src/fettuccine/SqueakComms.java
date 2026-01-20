@@ -5,7 +5,12 @@ import battlecode.common.*;
 public class SqueakComms {
 
     // Low 4 bits of every messae go to messae type
+    //
+    // These should be in order of increasing importance. Squeaks are cached until
+    // the end of the turn, and the highest importance squeak that is tried will be
+    // sent at that point.
     public static class ID {
+        public static final int NONE = -1;
         public static final int EMPTY = 0;
 
         // 4 bits for Squeak ID
@@ -14,17 +19,25 @@ public class SqueakComms {
         // 8 bits to spare (chaining?)
         public static final int ENEMY_RAT_KING = 1;
         public static final int CAT = 2;
+
+        // 4 bits for Squeak ID
+        // 4 x 7 bits for relative location
+        public static final int ENEMY_BABY = 3;
     }
 
     private static class Encode {
         // 7 bits
         static int relativeLoc(MapLocation origin, MapLocation loc) {
-            return (loc.x - origin.x + 5) * 11 + (loc.y - origin.y + 5);
+            return (loc.x - origin.x + 5) * 11 + (loc.y - origin.y + 5) + 1;
         }
     }
 
     private static class Decode {
         static MapLocation relativeLoc(MapLocation origin, int bytes) {
+            if (bytes == 0) {
+                return null;
+            }
+            --bytes;
             return new MapLocation(bytes / 11, bytes % 11).translate(origin.x - 5, origin.y - 5);
         }
     }
@@ -66,22 +79,75 @@ public class SqueakComms {
                 Globals.cats.getNoReload().update(id, loc);
                 break;
             }
+            case ID.ENEMY_BABY: {
+                MapLocation loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 4) & 0b1111111));
+                Globals.nearbyEnemies.getNoReload().add(loc);
+                break;
+            }
             default:
                 new RuntimeException("Received unknown squeak type");
         }
-
     }
 
-    public static boolean squeakEnemyRatKing(int id, MapLocation loc) {
-        int locBits = Encode.relativeLoc(Globals.RC.getLocation(), loc);
-        int message = ID.ENEMY_RAT_KING | (locBits << 4) | (id << 11);
-        return Globals.RC.squeak(message);
+    private static int cachedSqueak = 0;
+    private static int cachedSqueakID = ID.NONE;
+
+    public static void sendSqueak() {
+        if (cachedSqueakID != ID.NONE) {
+            Globals.RC.squeak(cachedSqueak);
+        }
+        cachedSqueak = 0;
+        cachedSqueakID = ID.NONE;
     }
 
-    public static boolean squeakCat(int id, MapLocation loc) {
+    public static void squeak() {
+        if (cachedSqueakID >= ID.EMPTY) {
+            return;
+        }
+        cachedSqueak = ID.EMPTY;
+        cachedSqueakID = ID.EMPTY;
+    }
+
+    public static void squeakEnemyRatKing(int id, MapLocation loc) {
+        if (cachedSqueakID >= ID.ENEMY_RAT_KING) {
+            return;
+        }
+        cachedSqueakID = ID.ENEMY_RAT_KING;
         int locBits = Encode.relativeLoc(Globals.RC.getLocation(), loc);
-        int message = ID.CAT | (locBits << 4) | (id << 11);
-        return Globals.RC.squeak(message);
+        cachedSqueak = ID.ENEMY_RAT_KING | (locBits << 4) | (id << 11);
+    }
+
+    public static void squeakCat(int id, MapLocation loc) {
+        if (cachedSqueakID >= ID.CAT) {
+            return;
+        }
+        cachedSqueakID = ID.CAT;
+        int locBits = Encode.relativeLoc(Globals.RC.getLocation(), loc);
+        cachedSqueak = ID.CAT | (locBits << 4) | (id << 11);
+    }
+
+    public static void squeakEnemy(MapLocation loc) {
+        if (cachedSqueakID > ID.ENEMY_BABY) {
+            return;
+        }
+        if (cachedSqueakID != ID.ENEMY_BABY) {
+            cachedSqueak = ID.ENEMY_RAT_KING;
+            cachedSqueakID = ID.ENEMY_RAT_KING;
+        }
+        int locBits = Encode.relativeLoc(Globals.RC.getLocation(), loc);
+        if ((cachedSqueak & (0b1111111 << 4)) == 0) {
+            locBits <<= 4;
+        } else if ((cachedSqueak & (0b1111111 << 11)) == 0) {
+            locBits <<= 11;
+        } else if ((cachedSqueak & (0b1111111 << 18)) == 0) {
+            locBits <<= 18;
+        } else if ((cachedSqueak & (0b1111111 << 25)) == 0) {
+            locBits <<= 25;
+        } else {
+            return;
+        }
+
+        cachedSqueak |= locBits;
     }
 
 }
