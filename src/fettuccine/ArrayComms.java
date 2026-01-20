@@ -85,9 +85,7 @@ public final class ArrayComms {
     }
 
     public static void updateAllyKingLocations(RatKingInfo kingInfo) throws GameActionException {
-        System.out.println("Updating locations " + Clock.getBytecodeNum());
         for (int index = Indices.KING_LOC_RANGE_END; --index >= Indices.KING_LOC_RANGE_BEGIN;) {
-            System.out.println(" > " + index + " " + Clock.getBytecodeNum());
             MapLocation loc = Decode.loc(Globals.RC.readSharedArray(index));
             if (loc != null) {
                 kingInfo.update(index, loc);

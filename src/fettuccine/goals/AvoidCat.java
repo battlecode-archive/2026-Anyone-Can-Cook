@@ -66,7 +66,7 @@ public class AvoidCat {
 
             // Cat can't see us, but we are within its vision radius
             // This means we are behind it
-            sneakAwayFromCats();
+            sneakAwayFromCats(weight);
             return;
         }
 
@@ -148,8 +148,6 @@ public class AvoidCat {
      */
     private static void avoidCats(int weight) throws GameActionException {
         Direction[] directions = Direction.values();
-        final int MAX_WEIGHT = 20; // TODO: adjust this value to be the age of a cat location where we start
-                                   // ignoring it
         int[] weights = { weight, weight, weight, weight, weight, weight, weight,
                 weight };
         // Only 8 because we want to exclude Direction.CENTER
@@ -159,7 +157,7 @@ public class AvoidCat {
         MapLocation catLoc1 = convertBottomLeftCatLocToRealCatLoc(
                 Globals.cats.get().getClosest(myLoc), myLoc);
         MapLocation catLoc2 = convertBottomLeftCatLocToRealCatLoc(
-                Globals.cats.get().getNthNearest(myLoc, 2), myLoc);
+                Globals.cats.get().getClosestExcluding(myLoc, catLoc1), myLoc);
 
         for (int i = weights.length; --i >= 0;) {
             if (!Actions.canMove(directions[i])) {
@@ -167,38 +165,62 @@ public class AvoidCat {
                 continue;
             }
             // age = how many rounds since the cat was last seen
-            int age = Globals.cats.getLastUpdate(catLoc1);
+            int age = Globals.cats.get().getLastUpdate(catLoc1);
             int moveLocDistanceSquaredToCat = myLoc.add(directions[i]).distanceSquaredTo(catLoc1);
             if (moveLocDistanceSquaredToCat <= CAT_VISION_RADIUS) {
                 // formula that divides weights[i] (originally set to MAX_WEIGHTS) by a value
                 // that decreases as age increases
                 // we want weights[i]=0 at age=0
                 // and we want weights[i] = MAX_WEIGHTS at age=MAX_WEIGHTS
-                weights[i] /= Math.max(MAX_WEIGHT + 1 - age, 1);
+                weights[i] /= Math.max(weight + 1 - age, 1);
             } else if (moveLocDistanceSquaredToCat <= CAT_VISION_RADIUS_PLUS_ADJACENT) {
                 // being cat vision radius-adjacent is bad, but not as bad as being within the
                 // cat vision radius
-                weights[i] /= Math.max(MAX_WEIGHT / 2 - age, 1);
+                weights[i] /= Math.max(weight / 2 - age, 1);
             }
 
             if (catLoc2 == null)
                 continue;
             // age = how many rounds since the cat was last seen
-            age = Globals.enemyCats.getLastUpdate(Globals.enemyCats.getID(catLoc2));
+            age = Globals.cats.get().getLastUpdate(catLoc2);
             moveLocDistanceSquaredToCat = myLoc.add(directions[i]).distanceSquaredTo(catLoc2);
             if (moveLocDistanceSquaredToCat <= CAT_VISION_RADIUS) {
                 // formula that divides weights[i] (originally set to MAX_WEIGHTS) by a value
                 // that decreases as age increases
                 // we want weights[i]=0 at age=0
                 // and we want weights[i] = MAX_WEIGHTS at age=MAX_WEIGHTS
-                weights[i] /= Math.max(MAX_WEIGHT + 1 - age, 1);
+                weights[i] /= Math.max(weight + 1 - age, 1);
             } else if (moveLocDistanceSquaredToCat <= CAT_VISION_RADIUS_PLUS_ADJACENT) {
                 // being cat vision radius-adjacent is bad, but not as bad as being within the
                 // cat vision radius
-                weights[i] /= Math.max(MAX_WEIGHT / 2 - age, 1);
+                weights[i] /= Math.max(weight / 2 - age, 1);
             }
         }
-        return new NodeDistribution(nodes, weights);
+
+        if (weights[0] != 0) {
+            Actions.pushAction((char) weights[0], Actions.ID.MOVE, directions[0]);
+        }
+        if (weights[1] != 0) {
+            Actions.pushAction((char) weights[1], Actions.ID.MOVE, directions[1]);
+        }
+        if (weights[2] != 0) {
+            Actions.pushAction((char) weights[2], Actions.ID.MOVE, directions[2]);
+        }
+        if (weights[3] != 0) {
+            Actions.pushAction((char) weights[3], Actions.ID.MOVE, directions[3]);
+        }
+        if (weights[4] != 0) {
+            Actions.pushAction((char) weights[4], Actions.ID.MOVE, directions[4]);
+        }
+        if (weights[5] != 0) {
+            Actions.pushAction((char) weights[5], Actions.ID.MOVE, directions[5]);
+        }
+        if (weights[6] != 0) {
+            Actions.pushAction((char) weights[6], Actions.ID.MOVE, directions[6]);
+        }
+        if (weights[7] != 0) {
+            Actions.pushAction((char) weights[7], Actions.ID.MOVE, directions[7]);
+        }
     }
 
     /**
@@ -208,30 +230,26 @@ public class AvoidCat {
      * It is possible we call this when the cat isn't in our vision
      * Takes into account the recency of the cat's location
      */
-    private static NodeDistribution sneakAwayFromCats() throws GameActionException {
+    private static void sneakAwayFromCats(int weight) throws GameActionException {
         Direction[] directions = Direction.values();
-        final int MAX_WEIGHT = 20; // TODO: adjust this value to be the age of a cat location where we start
-                                   // ignoring it
-        int[] weights = { MAX_WEIGHT, MAX_WEIGHT, MAX_WEIGHT, MAX_WEIGHT, MAX_WEIGHT, MAX_WEIGHT, MAX_WEIGHT,
-                MAX_WEIGHT };
+        int[] weights = { weight, weight, weight, weight, weight, weight, weight,
+                weight };
         // Only 8 because we want to exclude Direction.CENTER
 
-        Move[] nodes = new Move[weights.length];
         MapLocation myLoc = Globals.RC.getLocation();
         // Only take into account the nearest 2 cats (for bytecode purposes)
         MapLocation catLoc1 = convertBottomLeftCatLocToRealCatLoc(
-                Globals.enemyCats.getSpatialStorage().getClosest(myLoc), myLoc);
+                Globals.cats.get().getClosest(myLoc), myLoc);
         MapLocation catLoc2 = convertBottomLeftCatLocToRealCatLoc(
-                Globals.enemyCats.getSpatialStorage().getNthNearest(myLoc, 2), myLoc);
+                Globals.cats.get().getClosestExcluding(myLoc, catLoc1), myLoc);
 
         for (int i = weights.length; --i >= 0;) {
-            nodes[i] = Move.get(directions[i]);
-            if (!Move.get(directions[i]).canRun()) {
+            if (!Actions.canMove(directions[i])) {
                 weights[i] = 0;
                 continue;
             }
             // age = how many rounds since the cat was last seen
-            int age = Globals.enemyCats.getLastUpdate(Globals.enemyCats.getID(catLoc1));
+            int age = Globals.cats.get().getLastUpdate(catLoc1);
             int myLocDistanceSquaredToCat = myLoc.distanceSquaredTo(catLoc1);
             int moveLocDistanceSquaredToCat = myLoc.add(directions[i]).distanceSquaredTo(catLoc1);
             if (myLocDistanceSquaredToCat >= moveLocDistanceSquaredToCat) {
@@ -239,13 +257,13 @@ public class AvoidCat {
                 // that decreases as age increases
                 // we want weights[i]=0 at age=0
                 // and we want weights[i] = MAX_WEIGHTS at age=MAX_WEIGHTS
-                weights[i] /= Math.max(MAX_WEIGHT + 1 - age, 1);
+                weights[i] /= Math.max(weight + 1 - age, 1);
             }
 
             if (catLoc2 == null)
                 continue;
             // age = how many rounds since the cat was last seen
-            age = Globals.enemyCats.getLastUpdate(Globals.enemyCats.getID(catLoc2));
+            age = Globals.cats.get().getLastUpdate(catLoc2);
             myLocDistanceSquaredToCat = myLoc.distanceSquaredTo(catLoc2);
             moveLocDistanceSquaredToCat = myLoc.add(directions[i]).distanceSquaredTo(catLoc2);
             if (myLocDistanceSquaredToCat >= moveLocDistanceSquaredToCat) {
@@ -253,11 +271,34 @@ public class AvoidCat {
                 // that decreases as age increases
                 // we want weights[i]=0 at age=0
                 // and we want weights[i] = MAX_WEIGHTS at age=MAX_WEIGHTS
-                weights[i] /= Math.max(MAX_WEIGHT + 1 - age, 1);
+                weights[i] /= Math.max(weight + 1 - age, 1);
             }
         }
-        // Debugger.showClock("sneakAway");
-        return new NodeDistribution(nodes, weights);
+
+        if (weights[0] != 0) {
+            Actions.pushAction((char) weights[0], Actions.ID.MOVE, directions[0]);
+        }
+        if (weights[1] != 0) {
+            Actions.pushAction((char) weights[1], Actions.ID.MOVE, directions[1]);
+        }
+        if (weights[2] != 0) {
+            Actions.pushAction((char) weights[2], Actions.ID.MOVE, directions[2]);
+        }
+        if (weights[3] != 0) {
+            Actions.pushAction((char) weights[3], Actions.ID.MOVE, directions[3]);
+        }
+        if (weights[4] != 0) {
+            Actions.pushAction((char) weights[4], Actions.ID.MOVE, directions[4]);
+        }
+        if (weights[5] != 0) {
+            Actions.pushAction((char) weights[5], Actions.ID.MOVE, directions[5]);
+        }
+        if (weights[6] != 0) {
+            Actions.pushAction((char) weights[6], Actions.ID.MOVE, directions[6]);
+        }
+        if (weights[7] != 0) {
+            Actions.pushAction((char) weights[7], Actions.ID.MOVE, directions[7]);
+        }
     }
 
     private static MapLocation convertBottomLeftCatLocToRealCatLoc(MapLocation catLoc, MapLocation myLoc) {

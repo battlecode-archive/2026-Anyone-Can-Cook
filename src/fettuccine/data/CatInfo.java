@@ -55,6 +55,33 @@ public class CatInfo {
         }
     }
 
+    public int getLastUpdate(MapLocation loc) {
+        switch (size) {
+            case 5:
+                if (loc.equals(loc5)) {
+                    return round5;
+                }
+            case 4:
+                if (loc.equals(loc4)) {
+                    return round4;
+                }
+            case 3:
+                if (loc.equals(loc3)) {
+                    return round3;
+                }
+            case 2:
+                if (loc.equals(loc2)) {
+                    return round2;
+                }
+            case 1:
+                if (loc.equals(loc1)) {
+                    return round1;
+                }
+            default:
+                return -1;
+        }
+    }
+
     public MapLocation getClosest(MapLocation source) {
         int closestDist = Integer.MAX_VALUE;
         MapLocation closestLoc = null;
@@ -82,6 +109,41 @@ public class CatInfo {
                 }
             case 1:
                 if ((dist = source.distanceSquaredTo(loc1)) < closestDist) {
+                    closestDist = dist;
+                    closestLoc = loc1;
+                }
+            default:
+                return closestLoc;
+        }
+    }
+
+    public MapLocation getClosestExcluding(MapLocation source, MapLocation excluding) {
+        int closestDist = Integer.MAX_VALUE;
+        MapLocation closestLoc = null;
+        int dist = 0;
+        switch (size) {
+            case 5:
+                if (!excluding.equals(loc5) && (dist = source.distanceSquaredTo(loc5)) < closestDist) {
+                    closestDist = dist;
+                    closestLoc = loc5;
+                }
+            case 4:
+                if (!excluding.equals(loc4) && (dist = source.distanceSquaredTo(loc4)) < closestDist) {
+                    closestDist = dist;
+                    closestLoc = loc4;
+                }
+            case 3:
+                if (!excluding.equals(loc3) && (dist = source.distanceSquaredTo(loc3)) < closestDist) {
+                    closestDist = dist;
+                    closestLoc = loc3;
+                }
+            case 2:
+                if (!excluding.equals(loc2) && (dist = source.distanceSquaredTo(loc2)) < closestDist) {
+                    closestDist = dist;
+                    closestLoc = loc2;
+                }
+            case 1:
+                if (!excluding.equals(loc1) && (dist = source.distanceSquaredTo(loc1)) < closestDist) {
                     closestDist = dist;
                     closestLoc = loc1;
                 }
