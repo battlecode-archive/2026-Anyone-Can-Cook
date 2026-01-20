@@ -14,6 +14,10 @@ public class SqueakComms {
         public static final int EMPTY = 0;
 
         // 4 bits for Squeak ID
+        // 4 x 7 bits for relative location
+        public static final int MINE = 4;
+
+        // 4 bits for Squeak ID
         // 7 bits for relative location
         // 13 bits for king ID
         // 8 bits to spare (chaining?)
@@ -96,6 +100,22 @@ public class SqueakComms {
                 }
                 break;
             }
+            case ID.MINE: {
+                MapLocation loc;
+                if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 4) & 0b1111111))) != null) {
+                    Globals.mines.getNoReload().update(loc);
+                }
+                if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 11) & 0b1111111))) != null) {
+                    Globals.mines.getNoReload().update(loc);
+                }
+                if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 18) & 0b1111111))) != null) {
+                    Globals.mines.getNoReload().update(loc);
+                }
+                if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 25) & 0b1111111))) != null) {
+                    Globals.mines.getNoReload().update(loc);
+                }
+                break;
+            }
             default:
                 new RuntimeException("Received unknown squeak type");
         }
@@ -118,6 +138,30 @@ public class SqueakComms {
         }
         cachedSqueak = ID.EMPTY;
         cachedSqueakID = ID.EMPTY;
+    }
+
+    public static void squeakMine(MapLocation loc) {
+        if (cachedSqueakID > ID.MINE) {
+            return;
+        }
+        if (cachedSqueakID != ID.MINE) {
+            cachedSqueak = ID.MINE;
+            cachedSqueakID = ID.MINE;
+        }
+        int locBits = Encode.relativeLoc(Globals.RC.getLocation(), loc);
+        if ((cachedSqueak & (0b1111111 << 4)) == 0) {
+            locBits <<= 4;
+        } else if ((cachedSqueak & (0b1111111 << 11)) == 0) {
+            locBits <<= 11;
+        } else if ((cachedSqueak & (0b1111111 << 18)) == 0) {
+            locBits <<= 18;
+        } else if ((cachedSqueak & (0b1111111 << 25)) == 0) {
+            locBits <<= 25;
+        } else {
+            return;
+        }
+
+        cachedSqueak |= locBits;
     }
 
     public static void squeakEnemyRatKing(int id, MapLocation loc) {

@@ -86,6 +86,41 @@ public class RatKingInfo {
         return size == 0;
     }
 
+    // NOTE: Don't update IDs, for ally kings we store their IDs as their index in
+    // the array
+    public void updateFromSenses() throws GameActionException {
+        RobotInfo robot;
+        switch (size) {
+            case 5:
+                if (Globals.RC.canSenseRobotAtLocation(loc5)) {
+                    robot = Globals.RC.senseRobotAtLocation(loc5);
+                    loc5 = robot.getLocation();
+                }
+            case 4:
+                if (Globals.RC.canSenseRobotAtLocation(loc4)) {
+                    robot = Globals.RC.senseRobotAtLocation(loc4);
+                    loc4 = robot.getLocation();
+                }
+            case 3:
+                if (Globals.RC.canSenseRobotAtLocation(loc3)) {
+                    robot = Globals.RC.senseRobotAtLocation(loc3);
+                    loc3 = robot.getLocation();
+                }
+            case 2:
+                if (Globals.RC.canSenseRobotAtLocation(loc2)) {
+                    robot = Globals.RC.senseRobotAtLocation(loc2);
+                    loc2 = robot.getLocation();
+                }
+            case 1:
+                if (Globals.RC.canSenseRobotAtLocation(loc1)) {
+                    robot = Globals.RC.senseRobotAtLocation(loc1);
+                    loc1 = robot.getLocation();
+                }
+            default:
+                return;
+        }
+    }
+
     public void removeNotSensed() {
         switch (size) {
             case 5:

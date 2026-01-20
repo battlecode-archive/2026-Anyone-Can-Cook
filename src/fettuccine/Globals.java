@@ -32,6 +32,19 @@ public final class Globals {
         }
     };
 
+    public static LazyLoaded<CheeseMineInfo> mines = new FlagBasedLazyLoaded<CheeseMineInfo>(new CheeseMineInfo()) {
+        protected void reloadImpl() throws GameActionException {
+            MapInfo[] nearby = nearbyMapInfos.get();
+            for (int i = nearby.length; --i >= 0;) {
+                MapInfo info = nearby[i];
+                if (info.hasCheeseMine()) {
+                    data.update(info.getMapLocation());
+                    SqueakComms.squeakMine(info.getMapLocation());
+                }
+            }
+        }
+    };
+
     public static LazyLoaded<CatInfo> cats = new FlagBasedLazyLoaded<CatInfo>(new CatInfo()) {
         protected void reloadImpl() throws GameActionException {
             RobotInfo[] nearbyRobots = nearbyRobotInfos.get();
@@ -65,6 +78,7 @@ public final class Globals {
     public static LazyLoaded<RatKingInfo> allyRatKings = new FlagBasedLazyLoaded<RatKingInfo>(new RatKingInfo()) {
         protected void reloadImpl() throws GameActionException {
             ArrayComms.updateAllyKingLocations(data);
+            data.updateFromSenses(); // Comms arrays may be off, if we can see a unit, update its position
         }
     };
 

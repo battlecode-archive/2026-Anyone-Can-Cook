@@ -1,16 +1,12 @@
 package fettuccine.goals;
 
-import fettuccine.util.SymmetryManager;
 import battlecode.common.*;
 
 import fettuccine.*;
 
 public class Rush {
 
-    private static MapLocation target = null;
-    private static MapLocation lastLoc = null;
-
-    public static void evaluate(int weight) throws GameActionException {
+    public static void evaluate(int weight, MapLocation target) throws GameActionException {
         // If we know about a cat, avoid it
         if (!Globals.cats.get().isEmpty()) {
             AvoidCat.evaluate(weight);
@@ -24,10 +20,6 @@ public class Rush {
         }
 
         // If we moved, check if we need to update our target
-        if (Globals.RC.getLocation() != lastLoc) {
-            target = SymmetryManager.getBestExpectedTarget();
-        }
-
         BugNavGoal.evaluate(weight, target);
     }
 }
