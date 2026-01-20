@@ -16,7 +16,8 @@ public class FightBabyRat {
         if (Globals.RC.getCarrying() == null) {
             // Not carrying a rat
 
-            int chebyshevDistance = 0;
+            int chebyshevDistance = FastMath.chebyshevDistance(Globals.nearbyEnemies.get().getNearest(),
+                    Globals.RC.getLocation());
             switch (chebyshevDistance) {
                 case 0:
                     // something is majorly wrong
@@ -99,7 +100,7 @@ public class FightBabyRat {
         }
     }
 
-    private static void standardXSquareMicro(int weight) {
+    private static void standardXSquareMicro(int weight) throws GameActionException{
         // Get the best movement direction
         MicroInfo2 microCenter = new MicroInfo2(Direction.CENTER);
         MicroInfo2 microNorth = new MicroInfo2(Direction.NORTH);
@@ -153,8 +154,8 @@ public class FightBabyRat {
         int moveNumAlliesCheby1 = 1;
         int moveNumAlliesCheby2 = 1;
 
-        public MicroInfo2(Direction dir_) {
-            dir = dir;
+        public MicroInfo2(Direction dir_) throws GameActionException {
+            dir = dir_;
             myLoc = Globals.RC.getLocation();
             if (dir != Direction.CENTER && !Globals.RC.canMove(dir))
                 canMove = false;
@@ -163,50 +164,11 @@ public class FightBabyRat {
             updateAllies();
         }
 
-        void updateEnemies() {
+        void updateEnemies() throws GameActionException {
             if (!canMove)
                 return;
-            MapLocation[] enemiesCheby3 = null;
-            int numEnemiesCheby3 = 0;
-            MapLocation[] enemiesCheby2 = null;
-            int numEnemiesCheby2 = 0;
-            MapLocation[] enemiesCheby1 = null;
-            int numEnemiesCheby1 = 0;
-            if (dir == Direction.CENTER) {
-                moveNumEnemiesCheby1 = numEnemiesCheby1;
-                moveNumEnemiesCheby2 = numEnemiesCheby2;
-                return;
-            }
-            // Max iterations = 24
-            for (int i = numEnemiesCheby3; --i >= 0;) {
-                Direction d = myLoc.directionTo(enemiesCheby3[i]);
-                int dif = d.getDeltaX() * dir.getDeltaX() + d.getDeltaY() * dir.getDeltaY();
-                if (dif > 0) {
-                    ++moveNumEnemiesCheby2;
-                }
-            }
-            // Max iterations = 16
-            for (int i = numEnemiesCheby2; --i >= 0;) {
-                Direction d = myLoc.directionTo(enemiesCheby2[i]);
-                int dif = d.getDeltaX() * dir.getDeltaX() + d.getDeltaY() * dir.getDeltaY();
-                if (dif > 0) {
-                    ++moveNumEnemiesCheby1;
-                }
-                if (dif == 0) {
-                    ++moveNumEnemiesCheby2;
-                }
-            }
-            // Max iterations = 8
-            for (int i = numEnemiesCheby1; --i >= 0;) {
-                Direction d = myLoc.directionTo(enemiesCheby1[i]);
-                int dif = d.getDeltaX() * dir.getDeltaX() + d.getDeltaY() * dir.getDeltaY();
-                if (dif >= 0) {
-                    ++moveNumEnemiesCheby1;
-                }
-                if (dif < 0) {
-                    ++moveNumEnemiesCheby2;
-                }
-            }
+            moveNumEnemiesCheby2 = Globals.nearbyEnemies.get().getNumInCheby2(dir);
+            moveNumEnemiesCheby1 = Globals.nearbyEnemies.get().getNumInCheby1(dir);
 
             if (moveNumEnemiesCheby2 > 0) {
                 minDistanceToEnemy = 2;
@@ -216,46 +178,11 @@ public class FightBabyRat {
             }
         }
 
-        void updateAllies() {
+        void updateAllies() throws GameActionException {
             if (!canMove)
                 return;
-            MapLocation[] alliesCheby3 = null;
-            int numAlliesCheby3 = 0;
-            MapLocation[] alliesCheby2 = null;
-            int numAlliesCheby2 = 0;
-            MapLocation[] alliesCheby1 = null;
-            int numAlliesCheby1 = 0;
-            if (dir == Direction.CENTER) {
-                moveNumAlliesCheby1 = numAlliesCheby1 + 1;
-                moveNumAlliesCheby2 = numAlliesCheby2 + 1;
-            }
-            for (int i = numAlliesCheby3; --i >= 0;) {
-                Direction d = myLoc.directionTo(alliesCheby3[i]);
-                int dif = d.getDeltaX() * dir.getDeltaX() + d.getDeltaY() * dir.getDeltaY();
-                if (dif > 0) {
-                    ++moveNumAlliesCheby2;
-                }
-            }
-            for (int i = numAlliesCheby2; --i >= 0;) {
-                Direction d = myLoc.directionTo(alliesCheby2[i]);
-                int dif = d.getDeltaX() * dir.getDeltaX() + d.getDeltaY() * dir.getDeltaY();
-                if (dif > 0) {
-                    ++moveNumAlliesCheby1;
-                }
-                if (dif == 0) {
-                    ++moveNumAlliesCheby2;
-                }
-            }
-            for (int i = numAlliesCheby1; --i >= 0;) {
-                Direction d = myLoc.directionTo(alliesCheby1[i]);
-                int dif = d.getDeltaX() * dir.getDeltaX() + d.getDeltaY() * dir.getDeltaY();
-                if (dif >= 0) {
-                    ++moveNumAlliesCheby1;
-                }
-                if (dif < 0) {
-                    ++moveNumAlliesCheby2;
-                }
-            }
+            moveNumAlliesCheby2 = Globals.nearbyAllies.get().getNumInCheby2(dir);
+            moveNumAlliesCheby1 = Globals.nearbyEnemies.get().getNumInCheby1(dir);
         }
 
         int safe() {
@@ -313,22 +240,18 @@ public class FightBabyRat {
     }
 
     // TODO: add behavior to expand a 'wall'
-    private static void maintainTwoMoveDistance(int weight) {
+    private static void maintainTwoMoveDistance(int weight) throws GameActionException {
         // To maintain 2 move distance
         // To do this, take into account each enemy and move to favor staying
         // chebyshev-3 away from them
         // If that's not completely possible, prioritize chebyshev-4 over chebyshev-2
 
-        MapLocation enemy1 = null;
-        MapLocation enemy2 = null;
-        MapLocation enemy3 = null;
-        int numEnemies = 0;
-
         Direction[] directions = Direction.values();
         MapLocation myLoc = Globals.RC.getLocation();
 
         Direction bestDir = Direction.CENTER;
-        int bestScore = 0;
+        int bestScore = -1;
+        MapLocation nearestEnemy = Globals.nearbyEnemies.get().getNearest();
 
         // Get the best movement direction
         // TODO: unroll
@@ -337,37 +260,11 @@ public class FightBabyRat {
                 continue;
             }
             int score = 0;
-            switch (numEnemies) {
-                case 3:
-                    int distance = FastMath.chebyshevDistance(myLoc, enemy3);
-                    switch (distance) {
-                        case 3:
-                            ++score;
-                            break;
-                        case 2:
-                            --score;
-                            break;
-                    }
-                case 2:
-                    distance = FastMath.chebyshevDistance(myLoc, enemy2);
-                    switch (distance) {
-                        case 3:
-                            ++score;
-                            break;
-                        case 2:
-                            --score;
-                            break;
-                    }
-                case 1:
-                    distance = FastMath.chebyshevDistance(myLoc, enemy1);
-                    switch (distance) {
-                        case 3:
-                            ++score;
-                            break;
-                        case 2:
-                            --score;
-                            break;
-                    }
+            if (Globals.nearbyEnemies.get().getNumInCheby2(directions[i]) > 0) {
+                score = -1;
+            }
+            if (FastMath.chebyshevDistance(myLoc.add(directions[i]), nearestEnemy) == 3) {
+                ++score;
             }
             if (score > bestScore) {
                 bestScore = score;
@@ -383,10 +280,9 @@ public class FightBabyRat {
     }
 
     // This function should be pretty universal to all actions
-    private static Direction getBestTurnDir(MapLocation myLoc) {
+    private static Direction getBestTurnDir(MapLocation myLoc) throws GameActionException{
         // TODO: loop through every direction and score them (only if we have spare
         // bytecode)
-        MapLocation enemy1 = null;
-        return myLoc.directionTo(enemy1);
+        return myLoc.directionTo(Globals.nearbyEnemies.get().getNearest());
     }
 }

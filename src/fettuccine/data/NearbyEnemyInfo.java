@@ -10,6 +10,8 @@ public class NearbyEnemyInfo {
     // to each location.
     long data;
 
+    MapLocation nearest;
+
     // NOTE: These bitmasks are all inverted, because we use them to clear the
     // spaces in that direction
 
@@ -309,5 +311,13 @@ public class NearbyEnemyInfo {
 
     public int getNum() {
         return Long.bitCount(data);
+    }
+
+    public void setNearest(MapLocation m){
+        nearest = m;
+    }
+
+    public MapLocation getNearest() {
+        return nearest;
     }
 }

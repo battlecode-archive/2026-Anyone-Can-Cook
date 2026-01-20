@@ -51,9 +51,32 @@ public final class Globals {
             Team myTeam = Globals.RC.getTeam();
             data.clear(Globals.RC.getDirection());
             RobotInfo[] nearbyRobots = nearbyRobotInfos.get();
+            MapLocation nearestEnemy = null;
+            int nearestDistance = 99999;
             for (int i = nearbyRobots.length; --i >= 0;) {
                 RobotInfo robot = nearbyRobots[i];
-                if (robot.getType().isRatKingType() && !robot.getTeam().equals(myTeam)) {
+                if (robot.getType().isBabyRatType() && !robot.getTeam().equals(myTeam)) {
+                    data.add(robot.getLocation());
+                    int distance = FastMath.chebyshevDistance(robot.getLocation(), RC.getLocation());
+                    if(distance<nearestDistance){
+                        nearestEnemy = robot.getLocation();
+                        nearestDistance = distance;
+                    }
+                }
+            }
+            data.setNearest(nearestEnemy);
+        }
+    };
+
+    public static LazyLoaded<NearbyEnemyInfo> nearbyAllies = new FlagBasedLazyLoaded<NearbyEnemyInfo>(
+            new NearbyEnemyInfo()) {
+        protected void reloadImpl() throws GameActionException {
+            Team myTeam = Globals.RC.getTeam();
+            data.clear(Globals.RC.getDirection());
+            RobotInfo[] nearbyRobots = nearbyRobotInfos.get();
+            for (int i = nearbyRobots.length; --i >= 0;) {
+                RobotInfo robot = nearbyRobots[i];
+                if (robot.getType().isBabyRatType() && robot.getTeam().equals(myTeam)) {
                     data.add(robot.getLocation());
                 }
             }
