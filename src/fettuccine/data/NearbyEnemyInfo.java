@@ -111,14 +111,14 @@ public class NearbyEnemyInfo {
             case SOUTHWEST -> SW_BITMASK;
             case WEST -> W_BITMASK;
             case NORTHWEST -> NW_BITMASK;
-            default -> 0; // This shouldn't ever happen anyways
+            default -> 0b1111111_1111111_1111111_1111111_1111111_1111111_1111111L; // This shouldn't ever happen anyways
         };
     }
 
     public void add(MapLocation loc) {
         MapLocation myLoc = Globals.RC.getLocation();
         int offsetCode = ((loc.x - myLoc.x + 3) << 4) | (loc.y - myLoc.y + 3);
-        data &= switch (offsetCode) {
+        data |= switch (offsetCode) {
             case 0x00 -> 0b0000000_0000000_0000000_0000000_0000000_0000000_1000000L;
             case 0x10 -> 0b0000000_0000000_0000000_0000000_0000000_0000000_0100000L;
             case 0x20 -> 0b0000000_0000000_0000000_0000000_0000000_0000000_0010000L;
@@ -257,15 +257,15 @@ public class NearbyEnemyInfo {
 
     public int getNumInCheby2(Direction dir) {
         return Long.bitCount(data & switch (dir) {
-            case NORTH -> 0b0111110_010000_0100010_0100010_0111110_0000000_0000000L;
-            case NORTHEAST -> 0b0011111_0010001_0010001_0010001_0010001_0000000_0000000L;
-            case EAST -> 0b0000000_0011111_0010001_0010001_0010001_0010001_0000000L;
+            case NORTH -> 0b0111110_0100010_0100010_0100010_0111110_0000000_0000000L;
+            case NORTHEAST -> 0b0011111_0010001_0010001_0010001_0011111_0000000_0000000L;
+            case EAST -> 0b0000000_0011111_0010001_0010001_0010001_0011111_0000000L;
             case SOUTHEAST -> 0b0000000_0000000_0011111_0010001_0010001_0010001_0011111L;
             case SOUTH -> 0b0000000_0000000_0111110_0100010_0100010_0100010_0111110L;
             case SOUTHWEST -> 0b0000000_0000000_1111100_1000100_1000100_1000100_1111100L;
             case WEST -> 0b0000000_1111100_1000100_1000100_1000100_1111100_0000000L;
             case NORTHWEST -> 0b1111100_1000100_1000100_1000100_1111100_0000000_0000000L;
-            case CENTER -> 0b0000000_0111110_0100010_0100010_0100010_0100010_0000000L;
+            case CENTER -> 0b0000000_0111110_0100010_0100010_0100010_0111110_0000000L;
         });
     }
 
