@@ -1,6 +1,7 @@
 package fettuccine;
 
 import battlecode.common.*;
+import fettuccine.data.NearbyEnemyInfo;
 
 public class Actions {
 
@@ -266,6 +267,7 @@ public class Actions {
     public static void attack(MapLocation loc, int cheese) throws GameActionException {
         Globals.RC.attack(loc, cheese);
         Globals.nearbyRobotInfos.reset();
+        Globals.nearbyEnemies.reset();
     }
 
     public static void becomeRatKing() throws GameActionException {
@@ -286,7 +288,9 @@ public class Actions {
     public static void carryRat(MapLocation loc) throws GameActionException {
         Globals.RC.carryRat(loc);
         Globals.nearbyRobotInfos.reset();
-        Globals.nearbyEnemies.getNoReload().remove(loc);
+        // If we carry a rat from either team, it is possible it left behind a rat still
+        Globals.nearbyEnemies.reset();
+        Globals.nearbyAllies.reset();
     }
 
     public static void disintegrate() {
@@ -296,6 +300,8 @@ public class Actions {
     public static void dropRat(Direction dir) throws GameActionException {
         Globals.RC.dropRat(dir);
         Globals.nearbyRobotInfos.reset();
+        Globals.nearbyEnemies.reset();
+        Globals.nearbyAllies.reset();
     }
 
     public static void endTurn() throws GameActionException {
@@ -305,6 +311,7 @@ public class Actions {
         while (!lastLoc.equals(myLoc)) {
             Direction dir = lastLoc.directionTo(myLoc);
             Globals.nearbyEnemies.getNoReload().updateMove(dir);
+            Globals.nearbyAllies.getNoReload().updateMove(dir);
             lastLoc = lastLoc.add(dir);
         }
         if (Globals.RC.getType().isRatKingType()) {
@@ -317,6 +324,7 @@ public class Actions {
         Globals.enemyRatKings.reset();
         Globals.allyRatKings.reset();
         Globals.nearbyEnemies.reset();
+        Globals.nearbyAllies.reset();
         Globals.cats.reset();
         SqueakComms.readSqueaks();
     }
@@ -351,7 +359,9 @@ public class Actions {
         }
         Globals.RC.move(dir);
         Globals.nearbyEnemies.getNoReload().updateMove(dir);
+        Globals.nearbyAllies.getNoReload().updateMove(dir);
         Globals.nearbyEnemies.reset();
+        Globals.nearbyAllies.reset();
         if (Globals.RC.getType().isRatKingType()) {
             ArrayComms.updateKingLocation();
             Globals.allyRatKings.reset();
@@ -417,6 +427,7 @@ public class Actions {
         }
         Globals.RC.turn(dir);
         Globals.nearbyEnemies.reset();
+        Globals.nearbyAllies.reset();
         Globals.nearbyMapInfos.reset();
         Globals.nearbyRobotInfos.reset();
         Globals.enemyRatKings.reset();
@@ -452,6 +463,8 @@ public class Actions {
         }
         Globals.nearbyEnemies.getNoReload().updateMove(moveDir);
         Globals.nearbyEnemies.reset();
+        Globals.nearbyAllies.getNoReload().updateMove(moveDir);
+        Globals.nearbyAllies.reset();
         if (Globals.RC.getType().isRatKingType()) {
             ArrayComms.updateKingLocation();
             Globals.allyRatKings.reset();

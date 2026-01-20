@@ -74,6 +74,21 @@ public final class Globals {
         }
     };
 
+    public static LazyLoaded<NearbyEnemyInfo> nearbyAllies = new FlagBasedLazyLoaded<NearbyEnemyInfo>(
+            new NearbyEnemyInfo()) {
+        protected void reloadImpl() throws GameActionException {
+            Team myTeam = Globals.RC.getTeam();
+            data.clear(Globals.RC.getDirection());
+            RobotInfo[] nearbyRobots = nearbyRobotInfos.get();
+            for (int i = nearbyRobots.length; --i >= 0;) {
+                RobotInfo robot = nearbyRobots[i];
+                if (robot.getType().isBabyRatType() && robot.getTeam().equals(myTeam)) {
+                    data.add(robot.getLocation());
+                }
+            }
+        }
+    };
+
     public static IntSet runsBeforeUs = new IntSet();
 
     public static void init(RobotController rc) throws GameActionException {
