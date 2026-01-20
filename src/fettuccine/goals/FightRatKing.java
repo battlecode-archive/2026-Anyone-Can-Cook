@@ -20,11 +20,21 @@ public class FightRatKing {
         MapLocation myLoc = Globals.RC.getLocation();
         MapLocation kingLoc = enemyKings.getClosest(myLoc);
 
+        Direction dirToKing = myLoc.directionTo(kingLoc);
+
         Globals.RC.setIndicatorLine(myLoc, kingLoc, 0, 255, 0);
 
-        // If we can't see the location, pathfind to it
-        if (!Globals.RC.canSenseLocation(kingLoc)) {
+        // Move to king if we are out of range
+        if (myLoc.distanceSquaredTo(kingLoc) > GameConstants.RAT_KING_ATTACK_DISTANCE_SQUARED) {
             BugNavGoal.evaluate(weight, kingLoc);
+            return;
+        }
+
+        // If we can't see the location, turn to it
+        if (!Globals.RC.canSenseLocation(kingLoc)) {
+            if (Actions.canTurn(dirToKing)) {
+                Actions.pushAction((char) weight, Actions.ID.TURN, dirToKing);
+            }
             return;
         }
 
@@ -38,12 +48,6 @@ public class FightRatKing {
 
         // If it is not an opponent king, remove
         if (!kingInfo.getType().isRatKingType() || kingInfo.getTeam().equals(Globals.RC.getTeam())) {
-            return;
-        }
-
-        // Move to king if we are out of range
-        if (myLoc.distanceSquaredTo(kingLoc) > GameConstants.RAT_KING_ATTACK_DISTANCE_SQUARED) {
-            BugNavGoal.evaluate(weight, kingLoc);
             return;
         }
 
