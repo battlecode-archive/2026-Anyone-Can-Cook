@@ -63,6 +63,7 @@ public class SqueakComms {
     }
 
     public static void handleSqueak(Message squeak) {
+        Globals.nearbyAllies.getNoReload().add(squeak.getSource());
         int bytes = squeak.getBytes();
         switch (bytes & 0xF) {
             case ID.EMPTY:
