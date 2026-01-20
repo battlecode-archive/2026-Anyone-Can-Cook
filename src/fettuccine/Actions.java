@@ -298,11 +298,19 @@ public class Actions {
     }
 
     public static void endTurn() throws GameActionException {
+        MapLocation lastLoc = Globals.RC.getLocation();
         Clock.yield();
+        MapLocation myLoc = Globals.RC.getLocation();
+        while (!lastLoc.equals(myLoc)) {
+            Direction dir = lastLoc.directionTo(myLoc);
+            Globals.nearbyEnemies.getNoReload().updateMove(dir);
+            lastLoc = lastLoc.add(dir);
+        }
         if (Globals.RC.getType().isRatKingType()) {
             ArrayComms.heartbeat();
         }
         movedCenter = false;
+        turnedCenter = false;
         Globals.nearbyMapInfos.reset();
         Globals.nearbyRobotInfos.reset();
         Globals.enemyRatKings.reset();
