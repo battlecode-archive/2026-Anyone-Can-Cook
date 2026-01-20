@@ -142,8 +142,8 @@ public class SqueakComms {
             return;
         }
         if (cachedSqueakID != ID.ENEMY_BABY) {
-            cachedSqueak = ID.ENEMY_RAT_KING;
-            cachedSqueakID = ID.ENEMY_RAT_KING;
+            cachedSqueak = ID.ENEMY_BABY;
+            cachedSqueakID = ID.ENEMY_BABY;
         }
         int locBits = Encode.relativeLoc(Globals.RC.getLocation(), loc);
         if ((cachedSqueak & (0b1111111 << 4)) == 0) {
