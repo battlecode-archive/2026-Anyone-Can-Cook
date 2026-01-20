@@ -32,6 +32,7 @@ public final class Globals {
                 RobotInfo robot = nearbyRobots[i];
                 if (robot.getType().isRatKingType() && !robot.getTeam().equals(myTeam)) {
                     data.update(robot.getID(), robot.getLocation());
+                    SqueakComms.squeakEnemyRatKing(robot.getID(), robot.getLocation());
                 }
             }
             data.removeNotSensed();
@@ -82,6 +83,8 @@ public final class Globals {
             }
         }
     };
+
+    public static IntSet runsBeforeUs = new IntSet();
 
     public static void init(RobotController rc) throws GameActionException {
         RC = rc;

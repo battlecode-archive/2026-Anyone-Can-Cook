@@ -307,6 +307,7 @@ public class Actions {
         Globals.enemyRatKings.reset();
         Globals.allyRatKings.reset();
         Globals.nearbyEnemies.reset();
+        SqueakComms.readSqueaks();
     }
 
     private static boolean movedCenter = false;
