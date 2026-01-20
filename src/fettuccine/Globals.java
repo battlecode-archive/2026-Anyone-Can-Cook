@@ -25,12 +25,12 @@ public final class Globals {
 
     public static LazyLoaded<RatKingInfo> enemyRatKings = new FlagBasedLazyLoaded<RatKingInfo>(new RatKingInfo()) {
         protected void reloadImpl() throws GameActionException {
+            Team myTeam = Globals.RC.getTeam();
             RobotInfo[] nearbyRobots = nearbyRobotInfos.get();
-            Team opponent = Globals.RC.getTeam().opponent();
             // TODO: Unroll this loop
             for (int i = nearbyRobots.length; --i >= 0;) {
                 RobotInfo robot = nearbyRobots[i];
-                if (robot.getTeam().equals(opponent) && robot.getType().isRatKingType()) {
+                if (robot.getType().isRatKingType() && !robot.getTeam().equals(myTeam)) {
                     data.update(robot.getID(), robot.getLocation());
                 }
             }
@@ -42,6 +42,21 @@ public final class Globals {
     public static LazyLoaded<RatKingInfo> allyRatKings = new FlagBasedLazyLoaded<RatKingInfo>(new RatKingInfo()) {
         protected void reloadImpl() throws GameActionException {
             ArrayComms.updateAllyKingLocations(data);
+        }
+    };
+
+    public static LazyLoaded<NearbyEnemyInfo> nearbyEnemies = new FlagBasedLazyLoaded<NearbyEnemyInfo>(
+            new NearbyEnemyInfo()) {
+        protected void reloadImpl() throws GameActionException {
+            Team myTeam = Globals.RC.getTeam();
+            data.clear(Globals.RC.getDirection());
+            RobotInfo[] nearbyRobots = nearbyRobotInfos.get();
+            for (int i = nearbyRobots.length; --i >= 0;) {
+                RobotInfo robot = nearbyRobots[i];
+                if (robot.getType().isRatKingType() && !robot.getTeam().equals(myTeam)) {
+                    data.add(robot.getLocation());
+                }
+            }
         }
     };
 

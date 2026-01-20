@@ -306,6 +306,7 @@ public class Actions {
         Globals.nearbyRobotInfos.reset();
         Globals.enemyRatKings.reset();
         Globals.allyRatKings.reset();
+        Globals.nearbyEnemies.reset();
     }
 
     private static boolean movedCenter = false;
@@ -337,6 +338,8 @@ public class Actions {
             Globals.RC.turn(dir);
         }
         Globals.RC.move(dir);
+        Globals.nearbyEnemies.getNoReload().updateMove(dir);
+        Globals.nearbyEnemies.reset();
         if (Globals.RC.getType().isRatKingType()) {
             ArrayComms.updateKingLocation();
             Globals.allyRatKings.reset();
@@ -400,12 +403,14 @@ public class Actions {
             return;
         }
         Globals.RC.turn(dir);
+        Globals.nearbyEnemies.reset();
         Globals.nearbyMapInfos.reset();
         Globals.nearbyRobotInfos.reset();
         Globals.enemyRatKings.reset();
     }
 
-    // FIXME: strafe really shouldn't have to check for turnedCenter or movedCenter. We do it for now for safety purposes
+    // FIXME: strafe really shouldn't have to check for turnedCenter or movedCenter.
+    // We do it for now for safety purposes
     public static void strafe(Direction turnDir, Direction moveDir) throws GameActionException {
         if (moveDir == turnDir) {
             // if we can avoid the additional cooldown, we do
@@ -430,6 +435,12 @@ public class Actions {
             } else {
                 Globals.RC.turn(turnDir);
             }
+        }
+        Globals.nearbyEnemies.getNoReload().updateMove(moveDir);
+        Globals.nearbyEnemies.reset();
+        if (Globals.RC.getType().isRatKingType()) {
+            ArrayComms.updateKingLocation();
+            Globals.allyRatKings.reset();
         }
         Globals.nearbyMapInfos.reset();
         Globals.nearbyRobotInfos.reset();

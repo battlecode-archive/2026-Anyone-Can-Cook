@@ -25,4 +25,8 @@ public abstract class LazyLoaded<T> {
         }
         return data;
     }
+
+    public T getNoReload() {
+        return data;
+    }
 }

@@ -115,6 +115,44 @@ public class NearbyEnemyInfo {
         };
     }
 
+    public void updateMove(Direction dir) {
+        switch (dir) {
+            case NORTH:
+                data >>= 7;
+                break;
+            case NORTHEAST:
+                data &= 0b0111111_0111111_0111111_0111111_0111111_0111111_0111111L;
+                data >>= 6;
+                break;
+            case EAST:
+                data &= 0b0111111_0111111_0111111_0111111_0111111_0111111_0111111L;
+                data <<= 1;
+                break;
+            case SOUTHEAST:
+                data &= 0b0111111_0111111_0111111_0111111_0111111_0111111_0111111L;
+                data <<= 8;
+                break;
+            case SOUTH:
+                data <<= 7;
+                break;
+            case SOUTHWEST:
+                data &= 0b1111110_1111110_1111110_1111110_1111110_1111110_1111110L;
+                data <<= 6;
+                break;
+            case WEST:
+                data &= 0b1111110_1111110_1111110_1111110_1111110_1111110_1111110L;
+                data >>= 1;
+                break;
+            case NORTHWEST:
+                data &= 0b1111110_1111110_1111110_1111110_1111110_1111110_1111110L;
+                data >>= 8;
+                break;
+            case CENTER:
+                // Do nothing
+        }
+        data &= 0b1111111_1111111_1111111_1111111_1111111_1111111_1111111L;
+    }
+
     public void add(MapLocation loc) {
         MapLocation myLoc = Globals.RC.getLocation();
         int offsetCode = ((loc.x - myLoc.x + 3) << 4) | (loc.y - myLoc.y + 3);
