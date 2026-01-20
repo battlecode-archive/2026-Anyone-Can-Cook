@@ -9,14 +9,14 @@ public class Attack {
     private static int grabRound = 0;
 
     public static boolean canAttack() throws GameActionException {
+        MapLocation myLoc = Globals.RC.getLocation();
+        Direction myDir = Globals.RC.getDirection();
+        MapLocation attackLoc1 = myLoc.add(myDir);
+        MapLocation attackLoc2 = myLoc.add(myDir.rotateLeft());
+        MapLocation attackLoc3 = myLoc.add(myDir.rotateRight());
         if (Globals.RC.getCarrying() == null) {
             // Returns true if there's an enemy in attack range
             // Just manually check the three MapLocations
-            MapLocation myLoc = Globals.RC.getLocation();
-            Direction myDir = Globals.RC.getDirection();
-            MapLocation attackLoc1 = myLoc.add(myDir);
-            MapLocation attackLoc2 = myLoc.add(myDir.rotateLeft());
-            MapLocation attackLoc3 = myLoc.add(myDir.rotateRight());
             return (Globals.RC.isActionReady() && (Globals.RC.canAttack(attackLoc1) || Globals.RC.canAttack(attackLoc2)
                     || Globals.RC.canAttack(attackLoc3)));
         } else {
@@ -32,8 +32,14 @@ public class Attack {
             }
 
             // If we are about to drop a rat, throw it instead
-            return (Globals.RC.getRoundNum() - grabRound >= GameConstants.MAX_CARRY_DURATION
-                    && Globals.RC.canThrowRat());
+            if (Globals.RC.getRoundNum() - grabRound >= GameConstants.MAX_CARRY_DURATION
+                    && Globals.RC.canThrowRat()) {
+                return true;
+            }
+
+            // Remember, we can still attack if we are carrying an enemy lol
+            return (Globals.RC.isActionReady() && (Globals.RC.canAttack(attackLoc1) || Globals.RC.canAttack(attackLoc2)
+                    || Globals.RC.canAttack(attackLoc3)));
         }
     }
 
@@ -49,7 +55,7 @@ public class Attack {
             // Pick the location with the highest weight that we can grab
             MapLocation grabLoc = null;
             int highestHp = 0;
-            
+
             if (Globals.RC.canCarryRat(attackLoc1)
                     && Globals.RC.senseRobotAtLocation(attackLoc1).getTeam() != Globals.RC.getTeam()) {
                 grabLoc = attackLoc1;
@@ -76,66 +82,86 @@ public class Attack {
             }
 
             // Otherwise, bite an enemy
-            // Priority #1 one-tap an enemy
-            // Priority #2 get an enemy below our health (for grab purposes)
-            // Priority #3 get an enemy within kill range for throwing (32) or kill range
-            // for traps (50)
-            // Priority #4 get an enemy within a clean number of bites to kill (clean
-            // multiples of 10-16)
-            MapLocation bestTarget = null;
-            int bestHp = -1;
-            if (Globals.RC.canAttack(attackLoc1)) {
-                bestTarget = attackLoc1;
-                bestHp = Globals.RC.senseRobotAtLocation(attackLoc1).getHealth();
-                if (bestHp <= GameConstants.RAT_BITE_DAMAGE + MAX_EXTRA_DAMAGE) {
-                    int extraDamageNeeded = Math.max(0, bestHp - GameConstants.RAT_BITE_DAMAGE);
-                    int cheeseToOneTap = extraDamageNeeded * extraDamageNeeded;
-                    Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc1, cheeseToOneTap);
-                    return;
-                }
-            }
-            if (Globals.RC.canAttack(attackLoc2)) {
-                int hp = Globals.RC.senseRobotAtLocation(attackLoc2).getHealth();
-                if (hp <= GameConstants.RAT_BITE_DAMAGE + MAX_EXTRA_DAMAGE) {
-                    int extraDamageNeeded = Math.max(0, bestHp - GameConstants.RAT_BITE_DAMAGE);
-                    int cheeseToOneTap = extraDamageNeeded * extraDamageNeeded;
-                    Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc2, cheeseToOneTap);
-                    return;
-                }
-                if (bestHp < 0 || (hp > bestHp
-                        && hp - GameConstants.RAT_BITE_DAMAGE - MAX_EXTRA_DAMAGE <= Globals.RC.getHealth())) {
-                    bestTarget = attackLoc2;
-                    bestHp = hp;
-                }
-            }
-            if (Globals.RC.canAttack(attackLoc3)) {
-                int hp = Globals.RC.senseRobotAtLocation(attackLoc3).getHealth();
-                if (hp <= GameConstants.RAT_BITE_DAMAGE + MAX_EXTRA_DAMAGE) {
-                    int extraDamageNeeded = Math.max(0, bestHp - GameConstants.RAT_BITE_DAMAGE);
-                    int cheeseToOneTap = extraDamageNeeded * extraDamageNeeded;
-                    Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc3, cheeseToOneTap);
-                    return;
-                }
-                if (bestHp < 0 || (hp > bestHp
-                        && hp - GameConstants.RAT_BITE_DAMAGE - MAX_EXTRA_DAMAGE <= Globals.RC.getHealth())) {
-                    bestTarget = attackLoc3;
-                    bestHp = hp;
-                }
-            }
-
-            // We have our best target and its hp now.
-            // Figure out how much damage we want to deal
-            int damage = 10;
-            if (bestHp >= Globals.RC.getHealth()
-                    && bestHp - Globals.RC.getHealth() < GameConstants.RAT_BITE_DAMAGE + MAX_EXTRA_DAMAGE) {
-                damage = bestHp - Globals.RC.getHealth();
-            }
-            // Ignore priorities 3 and 4 for now
-            int cheese = Math.min((damage - GameConstants.RAT_BITE_DAMAGE) * (damage - GameConstants.RAT_BITE_DAMAGE), Globals.RC.getAllCheese());
-            Actions.pushAction((char) weight, Actions.ID.ATTACK, bestTarget, cheese);
+            bite(weight);
         } else {
-            // canAttack == true, so just throw it lol
-            Actions.pushAction((char) weight, Actions.ID.THROW_RAT);
+            // canAttack == true, so just throw if possible lol
+            if (Globals.RC.canThrowRat()) {
+                Actions.pushAction((char) weight, Actions.ID.THROW_RAT);
+                return;
+            }
+            // Otherwise, bite an enemy
+            bite(weight);
         }
+    }
+
+    private static void bite(int weight) throws GameActionException {
+        MapLocation myLoc = Globals.RC.getLocation();
+        Direction myDir = Globals.RC.getDirection();
+        MapLocation attackLoc1 = myLoc.add(myDir);
+        MapLocation attackLoc2 = myLoc.add(myDir.rotateLeft());
+        MapLocation attackLoc3 = myLoc.add(myDir.rotateRight());
+        // Priority #1 one-tap an enemy
+        // Priority #2 get an enemy below our health (for grab purposes)
+        // Priority #3 get an enemy within kill range for throwing (32) or kill range
+        // for traps (50)
+        // Priority #4 get an enemy within a clean number of bites to kill (clean
+        // multiples of 10-16)
+        MapLocation bestTarget = null;
+        int bestHp = -1;
+        if (Globals.RC.canAttack(attackLoc1)) {
+            bestTarget = attackLoc1;
+            bestHp = Globals.RC.senseRobotAtLocation(attackLoc1).getHealth();
+            if (bestHp <= GameConstants.RAT_BITE_DAMAGE + MAX_EXTRA_DAMAGE) {
+                int extraDamageNeeded = Math.max(0, bestHp - GameConstants.RAT_BITE_DAMAGE);
+                int cheeseToOneTap = extraDamageNeeded * extraDamageNeeded;
+                Globals.RC.setIndicatorString("Biting (one shot) with cheese "+cheeseToOneTap);
+                Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc1, cheeseToOneTap);
+                return;
+            }
+        }
+        if (Globals.RC.canAttack(attackLoc2)) {
+            int hp = Globals.RC.senseRobotAtLocation(attackLoc2).getHealth();
+            if (hp <= GameConstants.RAT_BITE_DAMAGE + MAX_EXTRA_DAMAGE) {
+                int extraDamageNeeded = Math.max(0, bestHp - GameConstants.RAT_BITE_DAMAGE);
+                int cheeseToOneTap = extraDamageNeeded * extraDamageNeeded;
+                Globals.RC.setIndicatorString("Biting (one shot) with cheese "+cheeseToOneTap);
+                Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc2, cheeseToOneTap);
+                return;
+            }
+            if (bestHp < 0 || (hp > bestHp
+                    && hp - GameConstants.RAT_BITE_DAMAGE - MAX_EXTRA_DAMAGE <= Globals.RC.getHealth())) {
+                bestTarget = attackLoc2;
+                bestHp = hp;
+            }
+        }
+        if (Globals.RC.canAttack(attackLoc3)) {
+            int hp = Globals.RC.senseRobotAtLocation(attackLoc3).getHealth();
+            if (hp <= GameConstants.RAT_BITE_DAMAGE + MAX_EXTRA_DAMAGE) {
+                int extraDamageNeeded = Math.max(0, bestHp - GameConstants.RAT_BITE_DAMAGE);
+                int cheeseToOneTap = extraDamageNeeded * extraDamageNeeded;
+                Globals.RC.setIndicatorString("Biting (one shot) with cheese "+cheeseToOneTap);
+                Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc3, cheeseToOneTap);
+                return;
+            }
+            if (bestHp < 0 || (hp > bestHp
+                    && hp - GameConstants.RAT_BITE_DAMAGE - MAX_EXTRA_DAMAGE <= Globals.RC.getHealth())) {
+                bestTarget = attackLoc3;
+                bestHp = hp;
+            }
+        }
+
+        // We have our best target and its hp now.
+        // Figure out how much damage we want to deal
+        int damage = 10;
+        if (bestHp >= Globals.RC.getHealth()
+                && bestHp - Globals.RC.getHealth() < GameConstants.RAT_BITE_DAMAGE +
+                        MAX_EXTRA_DAMAGE) {
+            damage = Math.max(bestHp - Globals.RC.getHealth(), GameConstants.RAT_BITE_DAMAGE);
+        }
+        // Ignore priorities 3 and 4 for now
+        int cheese = Math.min((damage - GameConstants.RAT_BITE_DAMAGE) * (damage - GameConstants.RAT_BITE_DAMAGE),
+                Globals.RC.getAllCheese());
+        //Globals.RC.setIndicatorString("Biting (no one shot) with cheese "+cheese);
+        Actions.pushAction((char) weight, Actions.ID.ATTACK, bestTarget, cheese);
     }
 }

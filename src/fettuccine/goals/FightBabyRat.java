@@ -20,11 +20,11 @@ public class FightBabyRat {
             if (nearestEnemy == null) {
                 System.out.println("NEARESTENEMY IS NULL");
             }
-            // Globals.RC.setIndicatorDot(nearestEnemy, 255, 0, 0);
+            Globals.RC.setIndicatorDot(nearestEnemy, 255, 0, 0);
             int chebyshevDistance = FastMath.chebyshevDistance(nearestEnemy,
                     Globals.RC.getLocation());
-            // Globals.RC.setIndicatorDot(new MapLocation(chebyshevDistance,
-            // chebyshevDistance), 255, 255, 255);
+             Globals.RC.setIndicatorDot(new MapLocation(chebyshevDistance,
+             chebyshevDistance), 255, 255, 255);
             switch (chebyshevDistance) {
                 case 0:
                     // something is majorly wrong
