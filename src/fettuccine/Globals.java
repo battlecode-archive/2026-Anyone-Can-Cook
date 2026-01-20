@@ -54,12 +54,14 @@ public final class Globals {
             RobotInfo[] nearbyRobots = nearbyRobotInfos.get();
             for (int i = nearbyRobots.length; --i >= 0;) {
                 RobotInfo robot = nearbyRobots[i];
-                if (robot.getType().isRatKingType() && !robot.getTeam().equals(myTeam)) {
+                if (robot.getType().isBabyRatType() && !robot.getTeam().equals(myTeam)) {
                     data.add(robot.getLocation());
                 }
             }
         }
     };
+
+    public static IntSet runsBeforeUs = new IntSet();
 
     public static void init(RobotController rc) throws GameActionException {
         RC = rc;

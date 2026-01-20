@@ -29,24 +29,40 @@ public class SqueakComms {
     }
 
     public static void readSqueaks() {
-        Message[] squeaks = Globals.RC.readSqueaks(Globals.RC.getRoundNum() - 1);
+        Message[] squeaks = Globals.RC.readSqueaks(Globals.RC.getRoundNum());
 
         for (int i = squeaks.length; --i >= 0;) {
             Message squeak = squeaks[i];
-            int bytes = squeak.getBytes();
-            switch (bytes & 0xF) {
-                case ID.EMPTY:
-                    break;
-                case ID.ENEMY_RAT_KING:
-                    MapLocation loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 4) & 0b1111111));
-                    int id = (bytes >> 11) & 0b1111111111111;
-                    System.out.println("Received squeak about enemy rat king id " + id + " loc " + loc + " bits "
-                            + ((bytes >> 4) & 0b1111111));
-                    Globals.enemyRatKings.getNoReload().update(id, loc);
-                default:
-                    new RuntimeException("Received unknown squeak type");
+            Globals.runsBeforeUs.put(squeak.getSenderID());
+            handleSqueak(squeak);
+        }
+
+        squeaks = Globals.RC.readSqueaks(Globals.RC.getRoundNum() - 1);
+
+        for (int i = squeaks.length; --i >= 0;) {
+            Message squeak = squeaks[i];
+            // If we have it in runsBeforeUs, we already processed this message
+            if (!Globals.runsBeforeUs.contains(squeak.getSenderID())) {
+                handleSqueak(squeak);
             }
         }
+    }
+
+    public static void handleSqueak(Message squeak) {
+        int bytes = squeak.getBytes();
+        switch (bytes & 0xF) {
+            case ID.EMPTY:
+                break;
+            case ID.ENEMY_RAT_KING:
+                MapLocation loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 4) & 0b1111111));
+                int id = (bytes >> 11) & 0b1111111111111;
+                System.out.println("Received squeak about enemy rat king id " + id + " loc " + loc + " bits "
+                        + ((bytes >> 4) & 0b1111111));
+                Globals.enemyRatKings.getNoReload().update(id, loc);
+            default:
+                new RuntimeException("Received unknown squeak type");
+        }
+
     }
 
     public static boolean squeakEnemyRatKing(int id, MapLocation loc) {
