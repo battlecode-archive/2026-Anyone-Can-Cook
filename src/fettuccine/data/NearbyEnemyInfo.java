@@ -10,8 +10,6 @@ public class NearbyEnemyInfo {
     // to each location.
     long data;
 
-    MapLocation nearest;
-
     // NOTE: These bitmasks are all inverted, because we use them to clear the
     // spaces in that direction
 
@@ -103,6 +101,83 @@ public class NearbyEnemyInfo {
      */
     public static final long NW_BITMASK = 0b0000111_0000111_0000111_0001111_1111111_1111111_1111111L;
 
+    public void showDebug() throws GameActionException {
+        for (int xOff = -3; xOff <= 3; xOff++) {
+            for (int yOff = -3; yOff <= 3; yOff++) {
+                int maxOff = Math.max(Math.abs(xOff), Math.abs(yOff));
+                int red = maxOff == 1 ? 255 : 0;
+                int green = maxOff == 2 ? 255 : 0;
+                int blue = maxOff == 3 ? 255 : 0;
+                int offsetCode = ((xOff + 3) << 4) | (yOff + 3);
+                long offsetMask = switch (offsetCode) {
+                    case 0x00 -> 0b0000000_0000000_0000000_0000000_0000000_0000000_1000000L;
+                    case 0x10 -> 0b0000000_0000000_0000000_0000000_0000000_0000000_0100000L;
+                    case 0x20 -> 0b0000000_0000000_0000000_0000000_0000000_0000000_0010000L;
+                    case 0x30 -> 0b0000000_0000000_0000000_0000000_0000000_0000000_0001000L;
+                    case 0x40 -> 0b0000000_0000000_0000000_0000000_0000000_0000000_0000100L;
+                    case 0x50 -> 0b0000000_0000000_0000000_0000000_0000000_0000000_0000010L;
+                    case 0x60 -> 0b0000000_0000000_0000000_0000000_0000000_0000000_0000001L;
+
+                    case 0x01 -> 0b0000000_0000000_0000000_0000000_0000000_1000000_0000000L;
+                    case 0x11 -> 0b0000000_0000000_0000000_0000000_0000000_0100000_0000000L;
+                    case 0x21 -> 0b0000000_0000000_0000000_0000000_0000000_0010000_0000000L;
+                    case 0x31 -> 0b0000000_0000000_0000000_0000000_0000000_0001000_0000000L;
+                    case 0x41 -> 0b0000000_0000000_0000000_0000000_0000000_0000100_0000000L;
+                    case 0x51 -> 0b0000000_0000000_0000000_0000000_0000000_0000010_0000000L;
+                    case 0x61 -> 0b0000000_0000000_0000000_0000000_0000000_0000001_0000000L;
+
+                    case 0x02 -> 0b0000000_0000000_0000000_0000000_1000000_0000000_0000000L;
+                    case 0x12 -> 0b0000000_0000000_0000000_0000000_0100000_0000000_0000000L;
+                    case 0x22 -> 0b0000000_0000000_0000000_0000000_0010000_0000000_0000000L;
+                    case 0x32 -> 0b0000000_0000000_0000000_0000000_0001000_0000000_0000000L;
+                    case 0x42 -> 0b0000000_0000000_0000000_0000000_0000100_0000000_0000000L;
+                    case 0x52 -> 0b0000000_0000000_0000000_0000000_0000010_0000000_0000000L;
+                    case 0x62 -> 0b0000000_0000000_0000000_0000000_0000001_0000000_0000000L;
+
+                    case 0x03 -> 0b0000000_0000000_0000000_1000000_0000000_0000000_0000000L;
+                    case 0x13 -> 0b0000000_0000000_0000000_0100000_0000000_0000000_0000000L;
+                    case 0x23 -> 0b0000000_0000000_0000000_0010000_0000000_0000000_0000000L;
+                    case 0x33 -> 0b0000000_0000000_0000000_0001000_0000000_0000000_0000000L;
+                    case 0x43 -> 0b0000000_0000000_0000000_0000100_0000000_0000000_0000000L;
+                    case 0x53 -> 0b0000000_0000000_0000000_0000010_0000000_0000000_0000000L;
+                    case 0x63 -> 0b0000000_0000000_0000000_0000001_0000000_0000000_0000000L;
+
+                    case 0x04 -> 0b0000000_0000000_1000000_0000000_0000000_0000000_0000000L;
+                    case 0x14 -> 0b0000000_0000000_0100000_0000000_0000000_0000000_0000000L;
+                    case 0x24 -> 0b0000000_0000000_0010000_0000000_0000000_0000000_0000000L;
+                    case 0x34 -> 0b0000000_0000000_0001000_0000000_0000000_0000000_0000000L;
+                    case 0x44 -> 0b0000000_0000000_0000100_0000000_0000000_0000000_0000000L;
+                    case 0x54 -> 0b0000000_0000000_0000010_0000000_0000000_0000000_0000000L;
+                    case 0x64 -> 0b0000000_0000000_0000001_0000000_0000000_0000000_0000000L;
+
+                    case 0x05 -> 0b0000000_1000000_0000000_0000000_0000000_0000000_0000000L;
+                    case 0x15 -> 0b0000000_0100000_0000000_0000000_0000000_0000000_0000000L;
+                    case 0x25 -> 0b0000000_0010000_0000000_0000000_0000000_0000000_0000000L;
+                    case 0x35 -> 0b0000000_0001000_0000000_0000000_0000000_0000000_0000000L;
+                    case 0x45 -> 0b0000000_0000100_0000000_0000000_0000000_0000000_0000000L;
+                    case 0x55 -> 0b0000000_0000010_0000000_0000000_0000000_0000000_0000000L;
+                    case 0x65 -> 0b0000000_0000001_0000000_0000000_0000000_0000000_0000000L;
+
+                    case 0x06 -> 0b1000000_0000000_0000000_0000000_0000000_0000000_0000000L;
+                    case 0x16 -> 0b0100000_0000000_0000000_0000000_0000000_0000000_0000000L;
+                    case 0x26 -> 0b0010000_0000000_0000000_0000000_0000000_0000000_0000000L;
+                    case 0x36 -> 0b0001000_0000000_0000000_0000000_0000000_0000000_0000000L;
+                    case 0x46 -> 0b0000100_0000000_0000000_0000000_0000000_0000000_0000000L;
+                    case 0x56 -> 0b0000010_0000000_0000000_0000000_0000000_0000000_0000000L;
+                    case 0x66 -> 0b0000001_0000000_0000000_0000000_0000000_0000000_0000000L;
+                    default -> 0; // The coordinate was not in the grid
+                };
+                if ((data & offsetMask) != 0) {
+                    Globals.RC.setIndicatorDot(Globals.RC.getLocation().translate(xOff, yOff), red, green, blue);
+                }
+            }
+        }
+        MapLocation nearest = getNearest();
+        if (getNearest() != null) {
+            Globals.RC.setIndicatorLine(Globals.RC.getLocation(), nearest, 255, 255, 255);
+        }
+    }
+
     public void clear(Direction dir) {
         data &= switch (dir) {
             case NORTH -> N_BITMASK;
@@ -152,7 +227,8 @@ public class NearbyEnemyInfo {
             case CENTER:
                 // Do nothing
         }
-        data &= 0b1111111_1111111_1111111_1111111_1111111_1111111_1111111L;
+        // Eliminate any overflow and remove center from enemy list
+        data &= 0b1111111_1111111_1111111_1110111_1111111_1111111_1111111L;
     }
 
     public void add(MapLocation loc) {
@@ -186,7 +262,7 @@ public class NearbyEnemyInfo {
             case 0x03 -> 0b0000000_0000000_0000000_1000000_0000000_0000000_0000000L;
             case 0x13 -> 0b0000000_0000000_0000000_0100000_0000000_0000000_0000000L;
             case 0x23 -> 0b0000000_0000000_0000000_0010000_0000000_0000000_0000000L;
-            case 0x33 -> 0b0000000_0000000_0000000_0001000_0000000_0000000_0000000L;
+            // SKIP 0x33, THIS IS OUR CURRENT LOCATION, DON'T STORE ENEMIES AT IT
             case 0x43 -> 0b0000000_0000000_0000000_0000100_0000000_0000000_0000000L;
             case 0x53 -> 0b0000000_0000000_0000000_0000010_0000000_0000000_0000000L;
             case 0x63 -> 0b0000000_0000000_0000000_0000001_0000000_0000000_0000000L;
@@ -283,14 +359,14 @@ public class NearbyEnemyInfo {
 
     public int getNumInCheby1(Direction dir) {
         return Long.bitCount(data & switch (dir) {
-            case NORTH -> 0b0000000_0011100_0010100_0011100_0000000_0000000_0000000L;
-            case NORTHEAST -> 0b0000000_0001110_0001010_0001110_0000000_0000000_0000000L;
-            case EAST -> 0b0000000_0000000_0001110_0001010_0001110_0000000_0000000L;
-            case SOUTHEAST -> 0b0000000_0000000_0000000_0001110_0001010_0001110_0000000L;
-            case SOUTH -> 0b0000000_0000000_0000000_0011100_0010100_0011100_0000000L;
-            case SOUTHWEST -> 0b0000000_0000000_0000000_0111000_0101000_0111000_0000000L;
-            case WEST -> 0b0000000_0000000_0111000_0101000_0111000_0000000_0000000L;
-            case NORTHWEST -> 0b0000000_0111000_0101000_0111000_0000000_0000000_0000000L;
+            case NORTH -> 0b0000000_0011100_0010100_0010100_0000000_0000000_0000000L;
+            case NORTHEAST -> 0b0000000_0001110_0001010_0000110_0000000_0000000_0000000L;
+            case EAST -> 0b0000000_0000000_0001110_0000010_0001110_0000000_0000000L;
+            case SOUTHEAST -> 0b0000000_0000000_0000000_0000110_0001010_0001110_0000000L;
+            case SOUTH -> 0b0000000_0000000_0000000_0010100_0010100_0011100_0000000L;
+            case SOUTHWEST -> 0b0000000_0000000_0000000_0110000_0101000_0111000_0000000L;
+            case WEST -> 0b0000000_0000000_0111000_0100000_0111000_0000000_0000000L;
+            case NORTHWEST -> 0b0000000_0111000_0101000_0110000_0000000_0000000_0000000L;
             case CENTER -> 0b0000000_0000000_0011100_0010100_0011100_0000000_0000000L;
         });
     }
@@ -313,11 +389,192 @@ public class NearbyEnemyInfo {
         return Long.bitCount(data);
     }
 
-    public void setNearest(MapLocation m){
-        nearest = m;
-    }
-
     public MapLocation getNearest() {
-        return nearest;
+        if (data == 0) {
+            return null;
+        }
+        // Distance sq 1
+        if ((data & 0b0000000_0000000_0001000_0010100_0001000_0000000_0000000L) != 0) {
+            if ((data & 0b0000000_0000000_0001000_0000000_0000000_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(0, 1);
+            }
+            if ((data & 0b0000000_0000000_0000000_0010000_0000000_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(-1, 0);
+            }
+            if ((data & 0b0000000_0000000_0000000_0000100_0000000_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(1, 0);
+            }
+            if ((data & 0b0000000_0000000_0000000_0000000_0001000_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(0, -1);
+            }
+            throw new RuntimeException("IF THIS THROWS I MADE A TYPO 1");
+        }
+        // Distance sq 2
+        if ((data & 0b0000000_0000000_0010100_0000000_0010100_0000000_0000000L) != 0) {
+            if ((data & 0b0000000_0000000_0010000_0000000_0000000_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(-1, 1);
+            }
+            if ((data & 0b0000000_0000000_0000100_0000000_0000000_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(1, 1);
+            }
+            if ((data & 0b0000000_0000000_0000000_0000000_0010000_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(-1, -1);
+            }
+            if ((data & 0b0000000_0000000_0000000_0000000_0000100_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(1, -1);
+            }
+            throw new RuntimeException("IF THIS THROWS I MADE A TYPO 2");
+        }
+        // Distance sq 4
+        if ((data & 0b0000000_0001000_0000000_0100010_0000000_0001000_0000000L) != 0) {
+            if ((data & 0b0000000_0001000_0000000_0000000_0000000_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(0, 2);
+            }
+            if ((data & 0b0000000_0000000_0000000_0100000_0000000_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(-2, 0);
+            }
+            if ((data & 0b0000000_0000000_0000000_0000010_0000000_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(2, 0);
+            }
+            if ((data & 0b0000000_0000000_0000000_0000000_0000000_0001000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(0, -2);
+            }
+            throw new RuntimeException("IF THIS THROWS I MADE A TYPO 4");
+        }
+        // Distance sq 5
+        if ((data & 0b0000000_0010100_0100010_0000000_0100010_0010100_0000000L) != 0) {
+            if ((data & 0b0000000_0010000_0000000_0000000_0000000_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(-1, 2);
+            }
+            if ((data & 0b0000000_0000100_0000000_0000000_0000000_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(1, 2);
+            }
+            if ((data & 0b0000000_0000000_0100000_0000000_0000000_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(-2, 1);
+            }
+            if ((data & 0b0000000_0000000_0000010_0000000_0000000_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(2, 1);
+            }
+            if ((data & 0b0000000_0000000_0000000_0000000_0100000_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(-2, -1);
+            }
+            if ((data & 0b0000000_0000000_0000000_0000000_0000010_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(2, -1);
+            }
+            if ((data & 0b0000000_0000000_0000000_0000000_0000000_0010000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(-1, -2);
+            }
+            if ((data & 0b0000000_0000000_0000000_0000000_0000000_0000100_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(1, -2);
+            }
+
+            throw new RuntimeException("IF THIS THROWS I MADE A TYPO 5");
+        }
+        // Distance sq 8
+        if ((data & 0b0000000_0100010_0000000_0000000_0000000_0100010_0000000L) != 0) {
+            if ((data & 0b0000000_0100000_0000000_0000000_0000000_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(-2, 2);
+            }
+            if ((data & 0b0000000_0000010_0000000_0000000_0000000_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(2, 2);
+            }
+            if ((data & 0b0000000_0000000_0000000_0000000_0000000_0100000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(-2, -2);
+            }
+            if ((data & 0b0000000_0000000_0000000_0000000_0000000_0000010_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(2, -2);
+            }
+
+            throw new RuntimeException("IF THIS THROWS I MADE A TYPO 8");
+        }
+        // Distance sq 9
+        if ((data & 0b0001000_0000000_0000000_1000001_0000000_0000000_0001000L) != 0) {
+            if ((data & 0b0001000_0000000_0000000_0000000_0000000_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(0, 3);
+            }
+            if ((data & 0b0000000_0000000_0000000_1000000_0000000_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(-3, 0);
+            }
+            if ((data & 0b0000000_0000000_0000000_0000001_0000000_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(3, 0);
+            }
+            if ((data & 0b0000000_0000000_0000000_0000000_0000000_0000000_0001000L) != 0) {
+                return Globals.RC.getLocation().translate(0, -3);
+            }
+            throw new RuntimeException("IF THIS THROWS I MADE A TYPO 9");
+        }
+        // Distance sq 10
+        if ((data & 0b0010100_0000000_1000001_0000000_1000001_0000000_0010100L) != 0) {
+            if ((data & 0b0010000_0000000_0000000_0000000_0000000_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(-1, 3);
+            }
+            if ((data & 0b0000100_0000000_0000000_0000000_0000000_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(1, 3);
+            }
+            if ((data & 0b0000000_0000000_1000000_0000000_0000000_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(-3, 1);
+            }
+            if ((data & 0b0000000_0000000_0000001_0000000_0000000_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(3, 1);
+            }
+            if ((data & 0b0000000_0000000_0000000_0000000_1000000_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(-3, -1);
+            }
+            if ((data & 0b0000000_0000000_0000000_0000000_0000001_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(3, -1);
+            }
+            if ((data & 0b0000000_0000000_0000000_0000000_0000000_0000000_0010000L) != 0) {
+                return Globals.RC.getLocation().translate(-1, -3);
+            }
+            if ((data & 0b0000000_0000000_0000000_0000000_0000000_0000000_0000100L) != 0) {
+                return Globals.RC.getLocation().translate(1, -3);
+            }
+            throw new RuntimeException("IF THIS THROWS I MADE A TYPO 10");
+        }
+        // Distance sq 13
+        if ((data & 0b0100010_1000001_0000000_0000000_0000000_1000001_0100010L) != 0) {
+            if ((data & 0b0100000_0000000_0000000_0000000_0000000_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(-2, 3);
+            }
+            if ((data & 0b0000010_0000000_0000000_0000000_0000000_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(2, 3);
+            }
+            if ((data & 0b0000000_1000000_0000000_0000000_0000000_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(-3, 2);
+            }
+            if ((data & 0b0000000_0000001_0000000_0000000_0000000_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(3, 2);
+            }
+            if ((data & 0b0000000_0000000_0000000_0000000_0000000_1000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(-3, -2);
+            }
+            if ((data & 0b0000000_0000000_0000000_0000000_0000000_0000001_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(3, -2);
+            }
+            if ((data & 0b0000000_0000000_0000000_0000000_0000000_0000000_0100000L) != 0) {
+                return Globals.RC.getLocation().translate(-2, -3);
+            }
+            if ((data & 0b0000000_0000000_0000000_0000000_0000000_0000000_0000010L) != 0) {
+                return Globals.RC.getLocation().translate(2, -3);
+            }
+            throw new RuntimeException("IF THIS THROWS I MADE A TYPO 13");
+        }
+        // Distance sq 18
+        if ((data & 0b1000001_0000000_0000000_0000000_0000000_0000000_1000001L) != 0) {
+            if ((data & 0b1000000_0000000_0000000_0000000_0000000_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(-3, 3);
+            }
+            if ((data & 0b0000001_0000000_0000000_0000000_0000000_0000000_0000000L) != 0) {
+                return Globals.RC.getLocation().translate(3, 3);
+            }
+            if ((data & 0b0000000_0000000_0000000_0000000_0000000_0000000_1000000L) != 0) {
+                return Globals.RC.getLocation().translate(-3, -3);
+            }
+            if ((data & 0b0000000_0000000_0000000_0000000_0000000_0000000_0000001L) != 0) {
+                return Globals.RC.getLocation().translate(3, -3);
+            }
+            throw new RuntimeException("IF THIS THROWS I MADE A TYPO 18");
+        }
+        throw new RuntimeException("IF THIS THROWS I MADE A TYPO");
     }
 }

@@ -13,6 +13,7 @@ public class SqueakComms {
         // 13 bits for king ID
         // 8 bits to spare (chaining?)
         public static final int ENEMY_RAT_KING = 1;
+        public static final int CAT = 2;
     }
 
     private static class Encode {
@@ -53,12 +54,18 @@ public class SqueakComms {
         switch (bytes & 0xF) {
             case ID.EMPTY:
                 break;
-            case ID.ENEMY_RAT_KING:
+            case ID.ENEMY_RAT_KING: {
                 MapLocation loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 4) & 0b1111111));
                 int id = (bytes >> 11) & 0b1111111111111;
-                System.out.println("Received squeak about enemy rat king id " + id + " loc " + loc + " bits "
-                        + ((bytes >> 4) & 0b1111111));
                 Globals.enemyRatKings.getNoReload().update(id, loc);
+                break;
+            }
+            case ID.CAT: {
+                MapLocation loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 4) & 0b1111111));
+                int id = (bytes >> 11) & 0b1111111111111;
+                Globals.cats.getNoReload().update(id, loc);
+                break;
+            }
             default:
                 new RuntimeException("Received unknown squeak type");
         }
@@ -67,8 +74,13 @@ public class SqueakComms {
 
     public static boolean squeakEnemyRatKing(int id, MapLocation loc) {
         int locBits = Encode.relativeLoc(Globals.RC.getLocation(), loc);
-        System.out.println("Squeaking enemy rat king id " + id + " loc " + loc + " bits " + locBits);
         int message = ID.ENEMY_RAT_KING | (locBits << 4) | (id << 11);
+        return Globals.RC.squeak(message);
+    }
+
+    public static boolean squeakCat(int id, MapLocation loc) {
+        int locBits = Encode.relativeLoc(Globals.RC.getLocation(), loc);
+        int message = ID.CAT | (locBits << 4) | (id << 11);
         return Globals.RC.squeak(message);
     }
 
