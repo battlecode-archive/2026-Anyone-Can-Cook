@@ -384,11 +384,63 @@ public class CatInfo {
                 break;
         }
 
+        // If we are full, replace the least recently updated cat
+        if (size == 5) {
+            int oldestCatNum = 5;
+            int oldestRound = round5;
+            if (round4 < oldestRound) {
+                oldestCatNum = 4;
+                oldestRound = round4;
+            }
+            if (round3 < oldestRound) {
+                oldestCatNum = 3;
+                oldestRound = round3;
+            }
+            if (round2 < oldestRound) {
+                oldestCatNum = 2;
+                oldestRound = round2;
+            }
+            if (round1 < oldestRound) {
+                oldestCatNum = 1;
+                oldestRound = round1;
+            }
+
+            switch (oldestCatNum) {
+                case 5:
+                    id5 = id;
+                    loc5 = loc;
+                    round5 = Globals.RC.getRoundNum();
+                    return;
+                case 4:
+                    id4 = id;
+                    loc4 = loc;
+                    round4 = Globals.RC.getRoundNum();
+                    return;
+                case 3:
+                    id3 = id;
+                    loc3 = loc;
+                    round3 = Globals.RC.getRoundNum();
+                    return;
+                case 2:
+                    id2 = id;
+                    loc2 = loc;
+                    round2 = Globals.RC.getRoundNum();
+                    return;
+                case 1:
+                    id1 = id;
+                    loc1 = loc;
+                    round1 = Globals.RC.getRoundNum();
+                    return;
+                default:
+                    throw new RuntimeException("Unreachable");
+            }
+        }
+
         // We didn't find an existing ID with that entry, so we can now add one
         size++;
         switch (size) {
             case 6:
-                throw new RuntimeException("More than 5 kings");
+                throw new RuntimeException("Unreachable");
             case 5:
                 id5 = id;
                 loc5 = loc;
