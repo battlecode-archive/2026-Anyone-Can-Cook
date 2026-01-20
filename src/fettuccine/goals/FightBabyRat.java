@@ -127,6 +127,8 @@ public class FightBabyRat {
             alwaysInRange = true;
         }
 
+        Globals.RC.setIndicatorString(microCenter+", "+microNorth+", "+microNorthEast+", "+microEast+", "+microSouthEast+", "+microSouth+", "+microSouthWest+", "+microWest+", "+microNorthWest);
+
         MicroInfo2 bestMicro = microCenter;
         if (microNorth.isBetter(bestMicro))
             bestMicro = microNorth;
@@ -147,7 +149,9 @@ public class FightBabyRat {
 
         Direction bestTurnDir = getBestTurnDir(Globals.RC.getLocation().add(bestMicro.dir));
 
-        Actions.pushAction((char) weight, Actions.ID.STRAFE, bestMicro.dir, bestTurnDir);
+        //Globals.RC.setIndicatorString("XSquare micro chose "+bestMicro.dir);
+
+        Actions.pushAction((char) weight, Actions.ID.STRAFE, bestTurnDir, bestMicro.dir);
     }
 
     // This microInfo is specifically for movement when the closest enemy is
@@ -191,7 +195,7 @@ public class FightBabyRat {
             if (!canMove)
                 return;
             moveNumAlliesCheby2 = Globals.nearbyAllies.get().getNumInCheby2(dir);
-            moveNumAlliesCheby1 = Globals.nearbyEnemies.get().getNumInCheby1(dir);
+            moveNumAlliesCheby1 = Globals.nearbyAllies.get().getNumInCheby1(dir);
         }
 
         int safe() {
@@ -246,6 +250,12 @@ public class FightBabyRat {
 
             return true;
         }
+
+        @Override
+        public String toString(){
+            if(!canMove) return dir+" cantmove";
+            return dir+","+moveNumAlliesCheby1+","+moveNumAlliesCheby2+","+moveNumEnemiesCheby1+","+moveNumEnemiesCheby2+","+safe()+","+inRange() + ","+minDistanceToEnemy;
+        }
     }
 
     // TODO: add behavior to expand a 'wall'
@@ -269,23 +279,31 @@ public class FightBabyRat {
                 continue;
             }
             int score = 0;
+            // We don't want to move ourselves into cheby2 ever
             if (Globals.nearbyEnemies.get().getNumInCheby2(directions[i]) > 0) {
-                score = -1;
+                score = -100;
+                Globals.RC.setIndicatorDot(myLoc.add(directions[i]),255, 0, 100);
             }
+            // We want to maintain cheby3 distance
             if (FastMath.chebyshevDistance(myLoc.add(directions[i]), nearestEnemy) == 3) {
-                ++score;
+                score+=10;
             }
+            // We want to move out of the way of our teammates so they too can get in cheby3 distance (wall)
+            int teammatesInTheWay = Globals.nearbyAllies.get().getNumInCheby1(directions[i]);
+            score-=teammatesInTheWay;
+
             if (score > bestScore) {
                 bestScore = score;
                 bestDir = directions[i];
             }
         }
 
+
         // Get the best turn direction
         // TODO: loop through every direction again
         Direction bestTurnDir = getBestTurnDir(myLoc.add(bestDir));
 
-        Actions.pushAction((char) weight, Actions.ID.STRAFE, bestDir, bestTurnDir);
+        Actions.pushAction((char) weight, Actions.ID.STRAFE, bestTurnDir, bestDir);
     }
 
     // This function should be pretty universal to all actions

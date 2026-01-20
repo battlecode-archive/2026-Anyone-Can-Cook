@@ -303,6 +303,7 @@ public class Actions {
             ArrayComms.heartbeat();
         }
         movedCenter = false;
+        turnedCenter = false;
         Globals.nearbyMapInfos.reset();
         Globals.nearbyRobotInfos.reset();
         Globals.enemyRatKings.reset();
