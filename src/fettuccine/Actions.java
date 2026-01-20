@@ -285,6 +285,7 @@ public class Actions {
     public static void carryRat(MapLocation loc) throws GameActionException {
         Globals.RC.carryRat(loc);
         Globals.nearbyRobotInfos.reset();
+        Globals.nearbyEnemies.getNoReload().remove(loc);
     }
 
     public static void disintegrate() {

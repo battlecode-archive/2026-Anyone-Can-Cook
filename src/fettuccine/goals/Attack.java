@@ -24,8 +24,9 @@ public class Attack {
             // hit
             Direction facingDir = Globals.RC.getDirection();
             MapLocation throwLoc = Globals.RC.getLocation().add(facingDir).add(facingDir);
+            RobotInfo r = Globals.RC.senseRobotAtLocation(throwLoc);
             if ((!Globals.RC.senseMapInfo(throwLoc).isPassable()
-                    || (Globals.RC.senseRobotAtLocation(throwLoc)!=null && Globals.RC.senseRobotAtLocation(throwLoc).getTeam() != Globals.RC.getTeam()))
+                    || (r != null && r.getTeam() != Globals.RC.getTeam()))
                     && Globals.RC.canThrowRat()) {
                 return true;
             }
@@ -48,16 +49,20 @@ public class Attack {
             // Pick the location with the highest weight that we can grab
             MapLocation grabLoc = null;
             int highestHp = 0;
-            if (Globals.RC.canCarryRat(attackLoc1)) {
+            
+            if (Globals.RC.canCarryRat(attackLoc1)
+                    && Globals.RC.senseRobotAtLocation(attackLoc1).getTeam() != Globals.RC.getTeam()) {
                 grabLoc = attackLoc1;
                 highestHp = Globals.RC.senseRobotAtLocation(grabLoc).getHealth();
             }
             if (Globals.RC.canCarryRat(attackLoc2)
+                    && Globals.RC.senseRobotAtLocation(attackLoc2).getTeam() != Globals.RC.getTeam()
                     && Globals.RC.senseRobotAtLocation(attackLoc2).getHealth() > highestHp) {
                 grabLoc = attackLoc2;
                 highestHp = Globals.RC.senseRobotAtLocation(grabLoc).getHealth();
             }
             if (Globals.RC.canCarryRat(attackLoc3)
+                    && Globals.RC.senseRobotAtLocation(attackLoc3).getTeam() != Globals.RC.getTeam()
                     && Globals.RC.senseRobotAtLocation(attackLoc3).getHealth() > highestHp) {
                 grabLoc = attackLoc3;
                 highestHp = Globals.RC.senseRobotAtLocation(grabLoc).getHealth();
@@ -120,13 +125,13 @@ public class Attack {
 
             // We have our best target and its hp now.
             // Figure out how much damage we want to deal
-            int damage = 11;
+            int damage = 10;
             if (bestHp >= Globals.RC.getHealth()
                     && bestHp - Globals.RC.getHealth() < GameConstants.RAT_BITE_DAMAGE + MAX_EXTRA_DAMAGE) {
                 damage = bestHp - Globals.RC.getHealth();
             }
             // Ignore priorities 3 and 4 for now
-            int cheese = (damage - GameConstants.RAT_BITE_DAMAGE) * (damage - GameConstants.RAT_BITE_DAMAGE);
+            int cheese = Math.min((damage - GameConstants.RAT_BITE_DAMAGE) * (damage - GameConstants.RAT_BITE_DAMAGE), Globals.RC.getAllCheese());
             Actions.pushAction((char) weight, Actions.ID.ATTACK, bestTarget, cheese);
         } else {
             // canAttack == true, so just throw it lol

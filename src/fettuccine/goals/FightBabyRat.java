@@ -16,12 +16,19 @@ public class FightBabyRat {
         if (Globals.RC.getCarrying() == null) {
             // Not carrying a rat
 
-            int chebyshevDistance = FastMath.chebyshevDistance(Globals.nearbyEnemies.get().getNearest(),
+            MapLocation nearestEnemy = Globals.nearbyEnemies.get().getNearest();
+            if(nearestEnemy==null){
+                System.out.println("NEARESTENEMY IS NULL");
+            }
+            Globals.RC.setIndicatorDot(nearestEnemy, 255, 0, 0);
+            int chebyshevDistance = FastMath.chebyshevDistance(nearestEnemy,
                     Globals.RC.getLocation());
+            Globals.RC.setIndicatorDot(new MapLocation(chebyshevDistance, chebyshevDistance), 255, 255, 255);
             switch (chebyshevDistance) {
                 case 0:
                     // something is majorly wrong
                     // FIXME remove resign
+                    System.out.println("CHEBY DISTANCE 0!!! RESIGNING");
                     Actions.pushAction(Character.MAX_VALUE, Actions.ID.RESIGN);
                     break;
                 case 1:
@@ -80,7 +87,6 @@ public class FightBabyRat {
                 default:
                     // Move towards nearest enemy
                     // TODO: change to make repositioning smarter
-                    MapLocation nearestEnemy = null;
                     BugNavGoal.evaluate(weight, nearestEnemy);
                     break;
             }
@@ -100,7 +106,7 @@ public class FightBabyRat {
         }
     }
 
-    private static void standardXSquareMicro(int weight) throws GameActionException{
+    private static void standardXSquareMicro(int weight) throws GameActionException {
         // Get the best movement direction
         MicroInfo2 microCenter = new MicroInfo2(Direction.CENTER);
         MicroInfo2 microNorth = new MicroInfo2(Direction.NORTH);
@@ -117,6 +123,9 @@ public class FightBabyRat {
             alwaysInRange = true;
         if (Globals.RC.getHealth() <= HURT_HP)
             alwaysInRange = true;
+        if (Globals.RC.getCarrying() != null) {
+            alwaysInRange = true;
+        }
 
         MicroInfo2 bestMicro = microCenter;
         if (microNorth.isBetter(bestMicro))
@@ -280,7 +289,7 @@ public class FightBabyRat {
     }
 
     // This function should be pretty universal to all actions
-    private static Direction getBestTurnDir(MapLocation myLoc) throws GameActionException{
+    private static Direction getBestTurnDir(MapLocation myLoc) throws GameActionException {
         // TODO: loop through every direction and score them (only if we have spare
         // bytecode)
         return myLoc.directionTo(Globals.nearbyEnemies.get().getNearest());
