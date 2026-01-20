@@ -7,7 +7,8 @@ import fettuccine.*;
 public class RatKing {
     public static void evaluate(int weight) throws GameActionException {
         // Spawn rats if we either have less than 16, or we see an enemy
-        if (Globals.getCurrentNumRats() < 16 || Globals.nearbyEnemies.get().getNum() != 0) {
+        if (Globals.getCurrentNumRats() < 16
+                || Globals.nearbyAllies.get().getNum() < Globals.nearbyEnemies.get().getNum()) {
             SpawnRat.evaluate(weight);
         }
 
