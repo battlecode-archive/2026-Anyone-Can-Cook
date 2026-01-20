@@ -20,6 +20,12 @@ public class CatInfo {
     private int id4;
     private int id5;
 
+    private int round1;
+    private int round2;
+    private int round3;
+    private int round4;
+    private int round5;
+
     public int size = 0;
 
     public int getId(MapLocation loc) {
@@ -118,28 +124,34 @@ public class CatInfo {
     public void remove(int id) {
         MapLocation lastLoc = null;
         int lastID = -1;
+        int lastRound = -1;
 
         // Get the last entry
         switch (size) {
             case 5:
                 lastLoc = loc5;
                 lastID = id5;
+                lastRound = round5;
                 break;
             case 4:
                 lastLoc = loc4;
                 lastID = id4;
+                lastRound = round4;
                 break;
             case 3:
                 lastLoc = loc3;
                 lastID = id3;
+                lastRound = round3;
                 break;
             case 2:
                 lastLoc = loc2;
                 lastID = id2;
+                lastRound = round2;
                 break;
             case 1:
                 lastLoc = loc1;
                 lastID = id1;
+                lastRound = round1;
                 break;
             case 0:
                 return; // We are empty, nothing to remove
@@ -158,24 +170,28 @@ public class CatInfo {
                     if (id == id4) {
                         loc4 = lastLoc;
                         id4 = lastID;
+                        round4 = lastRound;
                         break;
                     }
                 case 3:
                     if (id == id3) {
                         loc3 = lastLoc;
                         id3 = lastID;
+                        round3 = lastRound;
                         break;
                     }
                 case 2:
                     if (id == id2) {
                         loc2 = lastLoc;
                         id2 = lastID;
+                        round2 = lastRound;
                         break;
                     }
                 case 1:
                     if (id == id1) {
                         loc1 = lastLoc;
                         id1 = lastID;
+                        round1 = lastRound;
                         break;
                     }
                 default:
@@ -190,28 +206,34 @@ public class CatInfo {
     public void remove(MapLocation loc) {
         MapLocation lastLoc = null;
         int lastID = -1;
+        int lastRound = -1;
 
         // Get the last entry
         switch (size) {
             case 5:
                 lastLoc = loc5;
                 lastID = id5;
+                lastRound = round5;
                 break;
             case 4:
                 lastLoc = loc4;
                 lastID = id4;
+                lastRound = round4;
                 break;
             case 3:
                 lastLoc = loc3;
                 lastID = id3;
+                lastRound = round3;
                 break;
             case 2:
                 lastLoc = loc2;
                 lastID = id2;
+                lastRound = round2;
                 break;
             case 1:
                 lastLoc = loc1;
                 lastID = id1;
+                lastRound = round1;
                 break;
             case 0:
                 return; // We are empty, nothing to remove
@@ -230,24 +252,28 @@ public class CatInfo {
                     if (loc.equals(loc4)) {
                         loc4 = lastLoc;
                         id4 = lastID;
+                        round4 = lastRound;
                         break;
                     }
                 case 3:
                     if (loc.equals(loc3)) {
                         loc3 = lastLoc;
                         id3 = lastID;
+                        round3 = lastRound;
                         break;
                     }
                 case 2:
                     if (loc.equals(loc2)) {
                         loc2 = lastLoc;
                         id2 = lastID;
+                        round2 = lastRound;
                         break;
                     }
                 case 1:
                     if (loc.equals(loc1)) {
                         loc1 = lastLoc;
                         id1 = lastID;
+                        round1 = lastRound;
                         break;
                     }
                 default:
@@ -265,33 +291,38 @@ public class CatInfo {
             case 5:
                 if (id5 == id) {
                     loc5 = loc;
+                    round5 = Globals.RC.getRoundNum();
                     return;
                 }
             case 4:
                 if (id4 == id) {
                     loc4 = loc;
+                    round4 = Globals.RC.getRoundNum();
                     return;
                 }
             case 3:
                 if (id3 == id) {
                     loc3 = loc;
+                    round3 = Globals.RC.getRoundNum();
                     return;
                 }
             case 2:
                 if (id2 == id) {
                     loc2 = loc;
+                    round2 = Globals.RC.getRoundNum();
                     return;
                 }
             case 1:
                 if (id1 == id) {
                     loc1 = loc;
+                    round1 = Globals.RC.getRoundNum();
                     return;
                 }
             case 0:
                 break;
         }
 
-        // We didn't find an existing ID with that entry, so we can now add onw
+        // We didn't find an existing ID with that entry, so we can now add one
         size++;
         switch (size) {
             case 6:
@@ -299,22 +330,27 @@ public class CatInfo {
             case 5:
                 id5 = id;
                 loc5 = loc;
+                round5 = Globals.RC.getRoundNum();
                 return;
             case 4:
                 id4 = id;
                 loc4 = loc;
+                round4 = Globals.RC.getRoundNum();
                 return;
             case 3:
                 id3 = id;
                 loc3 = loc;
+                round3 = Globals.RC.getRoundNum();
                 return;
             case 2:
                 id2 = id;
                 loc2 = loc;
+                round2 = Globals.RC.getRoundNum();
                 return;
             case 1:
                 id1 = id;
                 loc1 = loc;
+                round1 = Globals.RC.getRoundNum();
                 return;
         }
     }

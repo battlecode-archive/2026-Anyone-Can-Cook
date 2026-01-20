@@ -60,7 +60,7 @@ public class AvoidCat {
             // Cat can't see us
             if (myLoc.distanceSquaredTo(catLoc) > CAT_VISION_RADIUS) {
                 // We are outside the cat's vision radius
-                avoidCats();
+                avoidCats(weight);
                 return;
             }
 
@@ -72,7 +72,7 @@ public class AvoidCat {
 
         // Cat isn't within our vision
         if (myLoc.distanceSquaredTo(catLoc) > CAT_VISION_RADIUS) {
-            avoidCats();
+            avoidCats(weight);
             return;
         } else {
             if (Globals.enemyRatKings.get().isEmpty()) {
@@ -167,7 +167,7 @@ public class AvoidCat {
                 continue;
             }
             // age = how many rounds since the cat was last seen
-            int age = Globals.enemyCats.getLastUpdate(Globals.enemyCats.getID(catLoc1));
+            int age = Globals.cats.getLastUpdate(catLoc1);
             int moveLocDistanceSquaredToCat = myLoc.add(directions[i]).distanceSquaredTo(catLoc1);
             if (moveLocDistanceSquaredToCat <= CAT_VISION_RADIUS) {
                 // formula that divides weights[i] (originally set to MAX_WEIGHTS) by a value
@@ -198,7 +198,6 @@ public class AvoidCat {
                 weights[i] /= Math.max(MAX_WEIGHT / 2 - age, 1);
             }
         }
-        Debugger.showClock("avoidCat");
         return new NodeDistribution(nodes, weights);
     }
 
