@@ -104,13 +104,13 @@ public class NearbyEnemyInfo {
     public void clear(Direction dir) {
         data &= switch (dir) {
             case NORTH -> N_BITMASK;
-            case NORTHEAST -> N_BITMASK;
-            case EAST -> N_BITMASK;
-            case SOUTHEAST -> N_BITMASK;
-            case SOUTH -> N_BITMASK;
-            case SOUTHWEST -> N_BITMASK;
-            case WEST -> N_BITMASK;
-            case NORTHWEST -> N_BITMASK;
+            case NORTHEAST -> NE_BITMASK;
+            case EAST -> E_BITMASK;
+            case SOUTHEAST -> SE_BITMASK;
+            case SOUTH -> S_BITMASK;
+            case SOUTHWEST -> SW_BITMASK;
+            case WEST -> W_BITMASK;
+            case NORTHWEST -> NW_BITMASK;
             default -> 0; // This shouldn't ever happen anyways
         };
     }
