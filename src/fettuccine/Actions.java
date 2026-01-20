@@ -432,6 +432,9 @@ public class Actions {
 
     public static void transferCheese(MapLocation loc, int amount) throws GameActionException {
         Globals.RC.transferCheese(loc, amount);
+        if (!Globals.mines.get().isEmpty()) {
+            SqueakComms.squeakMineAbsolute(Globals.mines.get().getClosest(loc));
+        }
     }
 
     public static void turn(Direction dir) throws GameActionException {

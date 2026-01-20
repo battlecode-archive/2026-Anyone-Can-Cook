@@ -13,26 +13,44 @@ public class SqueakComms {
         public static final int NONE = -1;
         public static final int EMPTY = 0;
 
+        // Information about a cheese mine
+        //
         // 4 bits for Squeak ID
         // 4 x 7 bits for relative location
-        public static final int MINE = 4;
+        public static final int MINE = 1;
 
+        // Information about enemy rat kings / cats
+        //
         // 4 bits for Squeak ID
         // 7 bits for relative location
         // 13 bits for king ID
-        // 8 bits to spare (chaining?)
-        public static final int ENEMY_RAT_KING = 1;
-        public static final int CAT = 2;
+        // 8 bits to spare (chaining?) I forget what chaining was supposed to mean lol
+        public static final int ENEMY_RAT_KING = 2;
+        public static final int CAT = 3;
 
+        // Information about an enemy baby rat
+        //
         // 4 bits for Squeak ID
         // 4 x 7 bits for relative location
-        public static final int ENEMY_BABY = 3;
+        public static final int ENEMY_BABY = 4;
+
+        // The absolute location of a mine, used when babies report back to kings
+        //
+        // 4 bits for sSqueak ID
+        // 12 bits for absolute location
+        // 16 bits to spare
+        public static final int MINE_ABSOLUTE = 5;
     }
 
     private static class Encode {
         // 7 bits
         static int relativeLoc(MapLocation origin, MapLocation loc) {
             return (loc.x - origin.x + 5) * 11 + (loc.y - origin.y + 5) + 1;
+        }
+
+        // 12 bits
+        static int absoluteLoc(MapLocation loc) {
+            return ((loc.x << 6) | loc.y) + 1;
         }
     }
 
@@ -43,6 +61,14 @@ public class SqueakComms {
             }
             --bytes;
             return new MapLocation(bytes / 11, bytes % 11).translate(origin.x - 5, origin.y - 5);
+        }
+
+        static MapLocation absoluteLoc(int bytes) {
+            if (bytes == 0) {
+                return null;
+            }
+            --bytes;
+            return new MapLocation(bytes >> 6, bytes & 0b111111);
         }
     }
 
@@ -114,6 +140,10 @@ public class SqueakComms {
                 if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 25) & 0b1111111))) != null) {
                     Globals.mines.getNoReload().update(loc);
                 }
+                break;
+            }
+            case ID.MINE_ABSOLUTE: {
+                Globals.mines.getNoReload().update(Decode.absoluteLoc(bytes));
                 break;
             }
             default:
@@ -206,4 +236,12 @@ public class SqueakComms {
         cachedSqueak |= locBits;
     }
 
+    public static void squeakMineAbsolute(MapLocation loc) {
+        if (cachedSqueakID >= ID.MINE_ABSOLUTE) {
+            return;
+        }
+        cachedSqueakID = ID.MINE_ABSOLUTE;
+        int locBits = Encode.absoluteLoc(loc);
+        cachedSqueak = ID.MINE_ABSOLUTE | (locBits << 4);
+    }
 }

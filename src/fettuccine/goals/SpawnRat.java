@@ -14,7 +14,10 @@ public class SpawnRat {
         // map center
         MapLocation goalLoc = Globals.nearbyEnemies.get().getNearest();
         if (goalLoc == null) {
-            goalLoc = Globals.MAP_CENTER;
+            goalLoc = Globals.cats.get().getClosest(Globals.RC.getLocation());
+            if (goalLoc == null) {
+                goalLoc = Globals.MAP_CENTER;
+            }
         }
 
         MapLocation loc = Globals.RC.getLocation();
