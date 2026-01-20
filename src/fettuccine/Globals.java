@@ -11,6 +11,13 @@ public final class Globals {
 
     public static BugNav BUG_NAV;
 
+    public static int getCurrentNumRats() {
+        return (RC.getCurrentRatCost() - GameConstants.BUILD_ROBOT_BASE_COST)
+                * GameConstants.NUM_ROBOTS_FOR_COST_INCREASE
+                / GameConstants.BUILD_ROBOT_COST_INCREASE;
+
+    }
+
     public static LazyLoaded<MapInfo[]> nearbyMapInfos = new SimpleLazyLoaded<MapInfo[]>() {
         protected void reload() {
             data = RC.senseNearbyMapInfos();
