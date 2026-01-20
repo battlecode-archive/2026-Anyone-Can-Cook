@@ -80,8 +80,19 @@ public class SqueakComms {
                 break;
             }
             case ID.ENEMY_BABY: {
-                MapLocation loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 4) & 0b1111111));
-                Globals.nearbyEnemies.getNoReload().add(loc);
+                MapLocation loc;
+                if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 4) & 0b1111111))) != null) {
+                    Globals.nearbyEnemies.getNoReload().add(loc);
+                }
+                if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 11) & 0b1111111))) != null) {
+                    Globals.nearbyEnemies.getNoReload().add(loc);
+                }
+                if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 18) & 0b1111111))) != null) {
+                    Globals.nearbyEnemies.getNoReload().add(loc);
+                }
+                if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 25) & 0b1111111))) != null) {
+                    Globals.nearbyEnemies.getNoReload().add(loc);
+                }
                 break;
             }
             default:
