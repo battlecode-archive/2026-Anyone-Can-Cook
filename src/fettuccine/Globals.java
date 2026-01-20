@@ -23,6 +23,19 @@ public final class Globals {
         }
     };
 
+    public static LazyLoaded<CatInfo> cats = new FlagBasedLazyLoaded<CatInfo>(new CatInfo()) {
+        protected void reloadImpl() throws GameActionException {
+            RobotInfo[] nearbyRobots = nearbyRobotInfos.get();
+            for (int i = nearbyRobots.length; --i >= 0;) {
+                RobotInfo robot = nearbyRobots[i];
+                if (robot.getType().isCatType()) {
+                    data.update(robot.getID(), robot.getLocation());
+                    SqueakComms.squeakCat(robot.getID(), robot.getLocation());
+                }
+            }
+        }
+    };
+
     public static LazyLoaded<RatKingInfo> enemyRatKings = new FlagBasedLazyLoaded<RatKingInfo>(new RatKingInfo()) {
         protected void reloadImpl() throws GameActionException {
             Team myTeam = Globals.RC.getTeam();

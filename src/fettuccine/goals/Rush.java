@@ -11,9 +11,14 @@ public class Rush {
     private static MapLocation lastLoc = null;
 
     public static void evaluate(int weight) throws GameActionException {
+        // If we know about a cat, avoid it
+        if (!Globals.cats.get().isEmpty()) {
+            AvoidCat.evaluate(weight);
+            // Fallthrough, we still want to get to a king
+        }
+
         // If we know about an enemy rat king, fight it
         if (!Globals.enemyRatKings.get().isEmpty()) {
-            Globals.RC.setIndicatorString("Fighting rat king");
             FightRatKing.evaluate(weight);
             return;
         }
