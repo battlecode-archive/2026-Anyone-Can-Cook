@@ -11,6 +11,8 @@ public final class Globals {
 
     public static BugNav BUG_NAV;
 
+    public static MapLocation MAP_CENTER;
+
     public static int getCurrentNumRats() {
         return (RC.getCurrentRatCost() - GameConstants.BUILD_ROBOT_BASE_COST)
                 * GameConstants.NUM_ROBOTS_FOR_COST_INCREASE
@@ -103,6 +105,8 @@ public final class Globals {
         RC = rc;
 
         BUG_NAV = new BugNav();
+
+        MAP_CENTER = new MapLocation(Globals.RC.getMapWidth() / 2, Globals.RC.getMapHeight() / 2);
 
         SymmetryManager.setBase(RC.getLocation());
 

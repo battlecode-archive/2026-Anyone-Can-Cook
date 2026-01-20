@@ -309,13 +309,16 @@ public class Actions {
         MapLocation lastLoc = Globals.RC.getLocation();
         Clock.yield();
         MapLocation myLoc = Globals.RC.getLocation();
-        while (!lastLoc.equals(myLoc)) {
-            Direction dir = lastLoc.directionTo(myLoc);
-            Globals.nearbyEnemies.getNoReload().updateMove(dir);
-            Globals.nearbyAllies.getNoReload().updateMove(dir);
-            lastLoc = lastLoc.add(dir);
-        }
-        if (Globals.RC.getType().isRatKingType()) {
+        if (Globals.RC.getType().isBabyRatType()) {
+            while (!lastLoc.equals(myLoc)) {
+                Direction dir = lastLoc.directionTo(myLoc);
+                Globals.nearbyEnemies.getNoReload().updateMove(dir);
+                Globals.nearbyAllies.getNoReload().updateMove(dir);
+                lastLoc = lastLoc.add(dir);
+            }
+        } else {
+            Globals.nearbyEnemies.getNoReload().clear();
+            Globals.nearbyEnemies.getNoReload().clear();
             ArrayComms.heartbeat();
         }
         movedCenter = false;
@@ -359,8 +362,13 @@ public class Actions {
             Globals.RC.turn(dir);
         }
         Globals.RC.move(dir);
-        Globals.nearbyEnemies.getNoReload().updateMove(dir);
-        Globals.nearbyAllies.getNoReload().updateMove(dir);
+        if (Globals.RC.getType().isBabyRatType()) {
+            Globals.nearbyEnemies.getNoReload().updateMove(dir);
+            Globals.nearbyAllies.getNoReload().updateMove(dir);
+        } else {
+            Globals.nearbyEnemies.getNoReload().clear();
+            Globals.nearbyAllies.getNoReload().clear();
+        }
         Globals.nearbyEnemies.reset();
         Globals.nearbyAllies.reset();
         if (Globals.RC.getType().isRatKingType()) {
@@ -462,9 +470,14 @@ public class Actions {
                 Globals.RC.turn(turnDir);
             }
         }
-        Globals.nearbyEnemies.getNoReload().updateMove(moveDir);
+        if (Globals.RC.getType().isBabyRatType()) {
+            Globals.nearbyEnemies.getNoReload().updateMove(moveDir);
+            Globals.nearbyAllies.getNoReload().updateMove(moveDir);
+        } else {
+            Globals.nearbyEnemies.getNoReload().clear();
+            Globals.nearbyAllies.getNoReload().clear();
+        }
         Globals.nearbyEnemies.reset();
-        Globals.nearbyAllies.getNoReload().updateMove(moveDir);
         Globals.nearbyAllies.reset();
         if (Globals.RC.getType().isRatKingType()) {
             ArrayComms.updateKingLocation();

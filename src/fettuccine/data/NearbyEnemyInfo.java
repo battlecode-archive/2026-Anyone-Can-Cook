@@ -178,6 +178,10 @@ public class NearbyEnemyInfo {
         }
     }
 
+    public void clear() {
+        data = 0;
+    }
+
     public void clear(Direction dir) {
         data &= switch (dir) {
             case NORTH -> N_BITMASK;
