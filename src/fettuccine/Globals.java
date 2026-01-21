@@ -3,6 +3,7 @@ package fettuccine;
 import battlecode.common.*;
 
 import fettuccine.data.*;
+import fettuccine.goals.SmartPath;
 import fettuccine.util.*;
 
 public final class Globals {
@@ -159,6 +160,8 @@ public final class Globals {
         walls.set(new MapData());
         dirt.set(new MapData());
         explored.set(new MapData());
+
+        SmartPath.init();
 
         BUG_NAV = new BugNav();
 
