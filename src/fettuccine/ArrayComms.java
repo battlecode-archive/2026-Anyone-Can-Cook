@@ -149,15 +149,27 @@ public final class ArrayComms {
         }
 
         @Override
-        public String toString(){
-            return ""+id+loc.toString();
+        public String toString() {
+            return new StringBuilder().append((char) id).append((char) (loc.x * 64 + loc.y)).append(Character.MAX_VALUE)
+                    .toString();
+        }
+
+        public StringBuilder toStringBuilder() {
+            return new StringBuilder().append((char) id).append((char) (loc.x * 64 + loc.y)).append(Character.MAX_VALUE);
+        }
+
+        public POI stringbuilderToPOI(StringBuilder s, int index) {
+            int base = 3 * index;
+            int id = s.charAt(base);
+            int locInt = s.charAt(base + 1);
+            return new POI(id, new MapLocation(locInt / 64, locInt % 64));
         }
     }
 
     // Caller is responsible for checking which slot we want to set this in
     //
     // NOTE: index is the index for the stored array in globals, not the comms array
-    public static void writePOI(int index, POI poi) throws GameActionException{
+    public static void writePOI(int index, POI poi) throws GameActionException {
         index *= 2;
         int locationIndex = Indices.POI_RANGE_BEGIN + index;
         int idIndex = Indices.POI_RANGE_BEGIN + index + 1;
@@ -165,13 +177,13 @@ public final class ArrayComms {
         Globals.RC.writeSharedArray(idIndex, poi.id);
     }
 
-    public static POI readPOI(int index) throws GameActionException{
+    public static POI readPOI(int index) throws GameActionException {
         index *= 2;
         int locIndex = Indices.POI_RANGE_BEGIN + index;
         int idIndex = Indices.POI_RANGE_BEGIN + index + 1;
 
         int id = Globals.RC.readSharedArray(idIndex);
-        if(id == POI.ID.EMPTY){
+        if (id == POI.ID.EMPTY) {
             return null;
         }
         if (id == POI.ID.RUSH) {
@@ -183,7 +195,7 @@ public final class ArrayComms {
 
     public static final POI[] pois = new POI[NUM_POIS];
 
-    public static POI[] readPOIs() throws GameActionException{
+    public static POI[] readPOIs() throws GameActionException {
         for (int i = NUM_POIS; --i >= 0;) {
             pois[i] = readPOI(i);
         }

@@ -189,7 +189,7 @@ public class SqueakComms {
             case ID.POI_MESSAGE: {
                 ArrayComms.POI poi = new ArrayComms.POI(bytes >> 16, Decode.absoluteLoc((bytes >> 4) & 0xFFF));
                 if (Globals.RC.getType().isBabyRatType()) {
-                    System.out.println("Received POI squeak from "+squeak.getSenderID());
+                    System.out.println("Received POI squeak from " + squeak.getSenderID());
                     // Someone decided to send a message to the king. If we hear this squeak
                     // in the current round, we were created after the squeaker, and we should
                     // transfer the message for them.
@@ -208,16 +208,14 @@ public class SqueakComms {
                         // Someone else is handling the POI
                         //
                         // TODO: Do location checking maybe?
-                        if (Globals.currentMessage != null && Globals.currentMessage.id == poi.id /*&& Globals.currentMessage.loc == poi.loc*/) {
+                        if (Globals.currentMessage != null && Globals.currentMessage.id == poi.id) {
                             Globals.currentMessage = null;
                         }
                     }
-                } else {
-                    // If we are a rat king, put the POI in the comms array
-                    //
-                    // TODO: Pick index more intelligently, for now just use 0
-                    ArrayComms.writePOI(0, poi);
                 }
+                // If we are a rat king (or a baby rat), put the POI in our memory
+                if(Globals.pointsOfInterest.indexOf(poi.toString())==-1)
+                    Globals.pointsOfInterest.append(poi.toString());
                 break;
             }
             default:
@@ -234,7 +232,7 @@ public class SqueakComms {
             Globals.RC.squeak(cachedSqueak);
         }
 
-        if (cachedPOI !=null && Globals.currentMessage == null) {
+        if (cachedPOI != null && Globals.currentMessage == null) {
             Globals.currentMessage = cachedPOI;
         }
         cachedSqueak = 0;

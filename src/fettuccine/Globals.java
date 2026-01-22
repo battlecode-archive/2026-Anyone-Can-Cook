@@ -22,12 +22,6 @@ public final class Globals {
     // If this is set, we are the designated message carrier
     public static POI currentMessage;
 
-    public static LazyLoaded<POI[]> pois = new SimpleLazyLoaded<POI[]>() {
-        protected void reload() throws GameActionException {
-            data = ArrayComms.readPOIs();
-        }
-    };
-
     public static LazyLoaded<MapData> walls = new FlagBasedLazyLoaded<MapData>() {
         protected void reloadImpl() throws GameActionException {
             nearbyMapInfos.get();
@@ -461,6 +455,16 @@ public final class Globals {
     };
 
     public static IntSet runsBeforeUs = new IntSet();
+
+    public static LazyLoaded<POIInfo> pointsOfInterest = new FlagBasedLazyLoaded<POIInfo>(new POIInfo()) {
+        protected void reloadImpl() throws GameActionException {
+            POI[] pois = ArrayComms.readPOIs();
+            for(int i = pois.length; --i>=0;){
+                if(pois[i].id == POI.ID.EMPTY) continue;
+                put(pois[i]);
+            }
+        }
+    };
 
     public static void init(RobotController rc) throws GameActionException {
         RC = rc;

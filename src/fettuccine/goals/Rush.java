@@ -10,9 +10,12 @@ public class Rush {
 
     public static void evaluate(int weight, MapLocation target) throws GameActionException {
         int newNumCheeseMines = Globals.mines.get().size;
-        if (newNumCheeseMines > numCheeseMines) {
+        if (newNumCheeseMines > numCheeseMines && newNumCheeseMines > 1) {
             // Logic for sending a messenger rat home
-            SqueakComms.squeakPOIMessage(new POI(POI.ID.CHEESE_MINE, Globals.mines.get().getClosest(Globals.RC.getLocation())));
+            POI cheeseMine = new POI(POI.ID.CHEESE_MINE, Globals.mines.get().getClosest(Globals.RC.getLocation()));
+            if (Globals.pointsOfInterest.get().put(cheeseMine)) {
+                SqueakComms.squeakPOIMessage(cheeseMine);
+            }
         }
 
         // Then check for a good choke point or cheese mine on the opponent's side of
@@ -20,24 +23,25 @@ public class Rush {
         if (newNumCheeseMines > numCheeseMines && foundEnemyCheeseMine() /* || we find a lot of walls */) {
             // Logic for sending a messenger rat home
             POI stoppingPOI = new POI(POI.ID.CHEESE_MINE, Globals.mines.get().getClosest(Globals.RC.getLocation()));
-            SqueakComms.squeakPOIMessage(stoppingPOI);
+            if (Globals.pointsOfInterest.get().put(stoppingPOI)) {
+                SqueakComms.squeakPOIMessage(stoppingPOI);
 
-            // TODO: get a more precise location other than rc.getLocation()
-            BabyRat.rushStoppingPOI = stoppingPOI;
-            return;
+                BabyRat.rushStoppingPOI = stoppingPOI;
+                return;
+            }
         }
-        
 
         // If we moved, check if we need to update our target
         BugNavGoal.evaluate(weight, target);
     }
 
-    private static boolean foundEnemyCheeseMine() throws GameActionException{
+    private static boolean foundEnemyCheeseMine() throws GameActionException {
         if (SymmetryManager.getSym() == 0) {
             return false;
         }
-        MapLocation symmetricMine = SymmetryManager.getSymmetric(Globals.mines.get().getClosest(Globals.RC.getLocation()));
+        MapLocation symmetricMine = SymmetryManager
+                .getSymmetric(Globals.mines.get().getClosest(Globals.RC.getLocation()));
         // If symmetricMine is in our mines data as well, return true
-        return Globals.mines.get().getLastUpdate(symmetricMine)!=-1;
+        return Globals.mines.get().getLastUpdate(symmetricMine) != -1;
     }
 }
