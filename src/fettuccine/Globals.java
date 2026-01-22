@@ -19,6 +19,9 @@ public final class Globals {
                 / GameConstants.BUILD_ROBOT_COST_INCREASE;
     }
 
+    // If this is set, we are the designated message carrier
+    public static POI currentMessage;
+
     public static LazyLoaded<POI[]> pois = new SimpleLazyLoaded<POI[]>() {
         protected void reload() throws GameActionException {
             data = ArrayComms.readPOIs();
