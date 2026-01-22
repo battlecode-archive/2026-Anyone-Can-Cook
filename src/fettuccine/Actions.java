@@ -279,6 +279,7 @@ public class Actions {
         Globals.allyRatKings.reset();
         Globals.cats.reset();
         Globals.mines.reset();
+        Globals.walls.reset();
     }
 
     public static void buildRat(MapLocation loc) throws GameActionException {
@@ -334,6 +335,7 @@ public class Actions {
         Globals.nearbyEnemies.reset();
         Globals.nearbyAllies.reset();
         Globals.cats.reset();
+        Globals.walls.reset();
         SqueakComms.readSqueaks();
     }
 
@@ -384,6 +386,7 @@ public class Actions {
         Globals.enemyRatKings.reset();
         Globals.cats.reset();
         Globals.mines.reset();
+        Globals.walls.reset();
     }
 
     public static void pickUpCheese(MapLocation loc) throws GameActionException {
@@ -450,6 +453,7 @@ public class Actions {
         Globals.enemyRatKings.reset();
         Globals.cats.reset();
         Globals.mines.reset();
+        Globals.walls.reset();
     }
 
     // FIXME: strafe really shouldn't have to check for turnedCenter or movedCenter.
@@ -497,5 +501,6 @@ public class Actions {
         Globals.enemyRatKings.reset();
         Globals.cats.reset();
         Globals.mines.reset();
+        Globals.walls.reset();
     }
 }
