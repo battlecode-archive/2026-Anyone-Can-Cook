@@ -1,5 +1,6 @@
 package fettuccine;
 
+import alfredo.util.SymmetryManager;
 import battlecode.common.*;
 
 import fettuccine.data.*;
@@ -129,18 +130,19 @@ public final class ArrayComms {
     }
 
     public static class POI {
-        public static class ID {
-            static final int EMPTY = 0;
-            static final int ENEMY_KING = 1;
-            static final int CHOKE_POINT = 2;
-            static final int CAT = 3;
-            static final int CHEESE_MINE = 4;
+        public enum ID {
+            RUSH,
+            ENEMY_KING,
+            CHOKE_POINT,
+            CAT,
+            CHEESE_MINE,
+            ALLY_KING
         }
 
-        public final int id;
+        public final ID id;
         public final MapLocation loc;
 
-        public POI(int id, MapLocation loc) {
+        public POI(ID id, MapLocation loc) {
             this.id = id;
             this.loc = loc;
         }
@@ -162,16 +164,16 @@ public final class ArrayComms {
         int locIndex = POI_RANGE_BEGIN + index;
         int idIndex = POI_RANGE_BEGIN + index + 1;
 
-        int id = Globals.RC.readSharedArray(idIndex);
-        if (id == POI.ID.EMPTY) {
-            return null;
+        POI.ID id = Globals.RC.readSharedArray(idIndex);
+        if (id == POI.ID.RUSH) {
+            return new POI(id, SymmetryManager.getBestExpectedTarget());
         }
         int loc = Globals.RC.readSharedArray(locIndex);
         return new POI(id, loc);
     }
 
     public static final POI[] pois = new POI[NUM_POIS];
-    public static void readPOIs() {
+    public static POI[] readPOIs() {
         for (int i = NUM_POIS; --i >= 0; ) {
             pois[i] = readPOI(i);
         }
