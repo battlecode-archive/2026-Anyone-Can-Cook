@@ -19,7 +19,7 @@ public final class Globals {
                 / GameConstants.BUILD_ROBOT_COST_INCREASE;
     }
 
-    public static LazyLoaded<MapData> walls = new FlagBasedLazyLoaded<MapData>(new MapData()) {
+    public static LazyLoaded<MapData> walls = new FlagBasedLazyLoaded<MapData>() {
         protected void reloadImpl() throws GameActionException {
             MapInfo[] nearby = nearbyMapInfos.get();
             for (int i = nearby.length; --i >= 0;) {
@@ -131,6 +131,7 @@ public final class Globals {
     public static void init(RobotController rc) throws GameActionException {
         RC = rc;
         MapData.init();
+        walls.set(new MapData());
 
         BUG_NAV = new BugNav();
 

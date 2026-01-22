@@ -1,6 +1,5 @@
 package fettuccine.goals;
 
-import battlecode.common.Clock;
 import battlecode.common.GameActionException;
 
 import fettuccine.*;

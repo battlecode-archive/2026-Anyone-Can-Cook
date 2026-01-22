@@ -19,6 +19,10 @@ public abstract class LazyLoaded<T> {
 
     protected abstract boolean needsReload();
 
+    public void set(T newData) {
+        data = newData;
+    }
+
     public T get() throws GameActionException {
         if (needsReload()) {
             reload();

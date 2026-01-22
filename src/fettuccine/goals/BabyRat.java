@@ -28,7 +28,6 @@ public class BabyRat {
         // If we have enough cheese, head back to our rat king
         if (Globals.RC.getRawCheese() > 30) {
             BugNavGoal.evaluate(weight, closestAllyKing);
-            System.out.println(">>>>> FULL OF CHEESE, GOING BACK TO KING AT " + closestAllyKing);
         }
 
         // If we know about an enemy baby rat, fight it

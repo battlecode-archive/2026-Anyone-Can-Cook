@@ -49,7 +49,6 @@ public class CollectCheese {
             MapInfo info = mapInfos[i];
             int cheese = info.getCheeseAmount();
             if (cheese > 0) {
-                System.out.println("Can sense " + cheese + " cheese at " + info.getMapLocation());
                 BugNavGoal.evaluate(cheese, info.getMapLocation());
             }
         }
