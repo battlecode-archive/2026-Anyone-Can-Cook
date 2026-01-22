@@ -15,14 +15,6 @@ public class BabyRat {
         MESSENGER
     }
 
-    public enum RatRole {
-        ARMY,
-        CHEESE,
-        EXPLORE_CHEESE,
-        EXPLORE_POI,
-        MESSENGER
-    }
-
     public static RatRole role = RatRole.ARMY;
 
     public static POI rushStoppingPOI = null;

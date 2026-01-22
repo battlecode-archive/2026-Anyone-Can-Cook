@@ -1,7 +1,7 @@
 package fettuccine;
 
 import battlecode.common.*;
-
+import fettuccine.ArrayComms.POI;
 import fettuccine.data.*;
 import fettuccine.util.*;
 
@@ -22,11 +22,11 @@ public final class Globals {
     // If this is set, we are the designated message carrier
     public static POI currentMessage;
 
-    public static LazyLoaded<POI[]> pois = new SimpleLazyLoaded<MapInfo[]>() {
+    public static LazyLoaded<POI[]> pois = new SimpleLazyLoaded<POI[]>() {
         protected void reload() throws GameActionException {
             data = ArrayComms.readPOIs();
         }
-    }
+    };
 
     public static LazyLoaded<MapData> walls = new FlagBasedLazyLoaded<MapData>() {
         protected void reloadImpl() throws GameActionException {

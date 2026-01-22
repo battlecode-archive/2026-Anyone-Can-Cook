@@ -153,23 +153,23 @@ public final class ArrayComms {
     // NOTE: index is the index for the stored array in globals, not the comms array
     public static void writePOI(int index, POI poi) {
         index *= 2;
-        int locationIndex = POI_RANGE_BEGIN + index;
-        int idIndex = POI_RANGE_BEGIN + index + 1;
+        int locationIndex = Indices.POI_RANGE_BEGIN + index;
+        int idIndex = Indices.POI_RANGE_BEGIN + index + 1;
         Globals.RC.writeSharedArray(locationIndex, Encode.loc(poi.loc));
         Globals.RC.writeSharedArray(idIndex, poi.id);
     }
 
     public static POI readPOI(int index) {
         index *= 2;
-        int locIndex = POI_RANGE_BEGIN + index;
-        int idIndex = POI_RANGE_BEGIN + index + 1;
+        int locIndex = Indices.POI_RANGE_BEGIN + index;
+        int idIndex = Indices.POI_RANGE_BEGIN + index + 1;
 
         POI.ID id = Globals.RC.readSharedArray(idIndex);
         if (id == POI.ID.RUSH) {
             return new POI(id, SymmetryManager.getBestExpectedTarget());
         }
         int loc = Globals.RC.readSharedArray(locIndex);
-        return new POI(id, loc);
+        return new POI(id, Decode.loc(loc));
     }
 
     public static final POI[] pois = new POI[NUM_POIS];

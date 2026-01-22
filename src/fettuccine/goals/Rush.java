@@ -8,8 +8,6 @@ import fettuccine.ArrayComms.POI;
 public class Rush {
     private static int numCheeseMines = 0;
 
-    private static int numCheeseMines = 0;
-
     public static void evaluate(int weight, MapLocation target) throws GameActionException {
         int newNumCheeseMines = Globals.mines.get().size;
         if (newNumCheeseMines > numCheeseMines) {
