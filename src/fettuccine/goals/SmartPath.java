@@ -19,61 +19,64 @@ public class SmartPath {
     private static long[] visited = new long[MapData.NUM_CHUNKS];
 
     // The pathfinding target for this instance
-    private final MapLocation target;
+    private final int targetChunkIndex;
+    private final long targetChunkMask;
+
+    // The cost of our current frontier
+    private int d = 0;
 
     // The forntier buckets used for flood fill
     private final int NUM_BUCKETS = DIRT_PENALTY + 2;
     private final long[][] buckets = new long[NUM_BUCKETS][MapData.NUM_CHUNKS];
 
-    // The cost of our current frontier
-    private int d = 0;
-
     // Constructs a pathfinder for a given target
     private SmartPath(MapLocation target) {
-        this.target = target;
+        this.targetChunkIndex = MapData.getChunkIndex(target);
+        this.targetChunkMask = MapData.getLocalMask(target);
     }
 
     // Runs the pathfinding with the provided max weight to assign to an action
     private void run(int weight) throws GameActionException {
-        // Get our current location
-        MapLocation source = Globals.RC.getLocation();
-        int sourceIndex = MapData.getChunkIndex(source);
-        long sourceMask = MapData.getLocalMask(source);
-
+        // Get the data we need from globals
         long[] walls = Globals.walls.get().data;
         long[] dirt = Globals.dirt.get().data;
 
         // If our current d value is 0, seed the flood fill with our current location
         if (d == 0) {
-            buckets[0][sourceIndex] = MapData.getLocalMask(source);
-            visited[sourceIndex] = MapData.getLocalMask(source);
+            MapLocation source = Globals.RC.getLocation();
+            int sourceChunkIndex = MapData.getChunkIndex(source);
+            long sourceChunkMask = MapData.getLocalMask(source);
+            buckets[0][sourceChunkIndex] = sourceChunkMask;
+            visited[sourceChunkIndex] = sourceChunkMask;
         }
 
         // Flood fill a path to the target
-        int before = Clock.getBytecodeNum();
-        System.out.println("Before " + before);
-        for (; (buckets[d % NUM_BUCKETS][MapData.getChunkIndex(target)] & MapData.getLocalMask(target)) == 0; ++d) {
-            System.out.println("d = " + d + " - " + Clock.getBytecodeNum());
-
+        outerLoop: for (; (visited[targetChunkIndex] & targetChunkMask) == 0; ++d) {
             // Dilate the current grid
             long[] cand = dilate(buckets[d % NUM_BUCKETS]);
 
             // Post processing
             for (int i = MapData.NUM_CHUNKS; --i >= 0;) {
+                long candidates = cand[i];
                 // Remove any locations known to be walls or that we have visited already
-                cand[i] &= ~(walls[i] | visited[i]);
+                candidates &= ~(walls[i] | visited[i]);
+                if (candidates == 0) {
+                    continue;
+                }
 
                 // Add new locations to the visited list
-                visited[i] |= cand[i];
+                visited[i] |= candidates;
+
+                // Stop immediately if we hit the target
+                if (i == targetChunkIndex && (visited[i] & targetChunkMask) != 0) {
+                    break outerLoop;
+                }
 
                 // Set the next buckets
-                buckets[(d + 1) % NUM_BUCKETS][i] |= (cand[i] & ~dirt[i]);
-                buckets[(d + DIRT_PENALTY + 1) % NUM_BUCKETS][i] = (cand[i] & dirt[i]);
+                buckets[(d + 1) % NUM_BUCKETS][i] |= (candidates & ~dirt[i]);
+                buckets[(d + DIRT_PENALTY + 1) % NUM_BUCKETS][i] = (candidates & dirt[i]);
             }
         }
-        int after = Clock.getBytecodeNum();
-        System.out.println("After " + after + " (+" + (after - before) + ")");
-
         Globals.RC.resign();
     }
 
