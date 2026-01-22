@@ -9,9 +9,9 @@ public class MapData {
     // Chunks are always 8x8, driven by the bitlength of a long
 
     // The number of chunks to span the map width-wise
-    private static int WIDTH_CHUNKS;
-    private static int HEIGHT_CHUNKS;
-    private static int NUM_CHUNKS;
+    public static int WIDTH_CHUNKS;
+    public static int HEIGHT_CHUNKS;
+    public static int NUM_CHUNKS;
 
     public static void init() {
         WIDTH_CHUNKS = Math.ceilDiv(Globals.RC.getMapWidth(), 8);
