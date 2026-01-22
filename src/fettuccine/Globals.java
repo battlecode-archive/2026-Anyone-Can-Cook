@@ -17,8 +17,21 @@ public final class Globals {
         return (RC.getCurrentRatCost() - GameConstants.BUILD_ROBOT_BASE_COST)
                 * GameConstants.NUM_ROBOTS_FOR_COST_INCREASE
                 / GameConstants.BUILD_ROBOT_COST_INCREASE;
-
     }
+
+    public static LazyLoaded<MapData> walls = new FlagBasedLazyLoaded<MapData>(new MapData()) {
+        protected void reloadImpl() throws GameActionException {
+            MapInfo[] nearby = nearbyMapInfos.get();
+            for (int i = nearby.length; --i >= 0;) {
+                MapInfo info = nearby[i];
+                MapLocation loc = info.getMapLocation();
+                if (info.isWall()) {
+                    data.set(loc);
+                    SqueakComms.squeakWall(loc);
+                }
+            }
+        }
+    };
 
     public static LazyLoaded<MapInfo[]> nearbyMapInfos = new SimpleLazyLoaded<MapInfo[]>() {
         protected void reload() {
@@ -117,6 +130,7 @@ public final class Globals {
 
     public static void init(RobotController rc) throws GameActionException {
         RC = rc;
+        MapData.init();
 
         BUG_NAV = new BugNav();
 

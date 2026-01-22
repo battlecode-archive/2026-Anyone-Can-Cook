@@ -13,11 +13,17 @@ public class SqueakComms {
         public static final int NONE = -1;
         public static final int EMPTY = 0;
 
-        // Information about a cheese mine
+        // Information about wall locations
         //
         // 4 bits for Squeak ID
         // 4 x 7 bits for relative location
-        public static final int MINE = 1;
+        public static final int WALL = 1;
+
+        // Information about cheese mines
+        //
+        // 4 bits for Squeak ID
+        // 4 x 7 bits for relative location
+        public static final int MINE = 2;
 
         // Information about enemy rat kings / cats
         //
@@ -25,21 +31,21 @@ public class SqueakComms {
         // 7 bits for relative location
         // 13 bits for king ID
         // 8 bits to spare (chaining?) I forget what chaining was supposed to mean lol
-        public static final int ENEMY_RAT_KING = 2;
-        public static final int CAT = 3;
+        public static final int ENEMY_RAT_KING = 3;
+        public static final int CAT = 4;
 
         // Information about an enemy baby rat
         //
         // 4 bits for Squeak ID
         // 4 x 7 bits for relative location
-        public static final int ENEMY_BABY = 4;
+        public static final int ENEMY_BABY = 5;
 
         // The absolute location of a mine, used when babies report back to kings
         //
         // 4 bits for sSqueak ID
         // 12 bits for absolute location
         // 16 bits to spare
-        public static final int MINE_ABSOLUTE = 5;
+        public static final int MINE_ABSOLUTE = 6;
     }
 
     private static class Encode {
@@ -142,6 +148,22 @@ public class SqueakComms {
                 }
                 break;
             }
+            case ID.WALL: {
+                MapLocation loc;
+                if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 4) & 0b1111111))) != null) {
+                    Globals.walls.getNoReload().set(loc);
+                }
+                if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 11) & 0b1111111))) != null) {
+                    Globals.walls.getNoReload().set(loc);
+                }
+                if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 18) & 0b1111111))) != null) {
+                    Globals.walls.getNoReload().set(loc);
+                }
+                if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 25) & 0b1111111))) != null) {
+                    Globals.walls.getNoReload().set(loc);
+                }
+                break;
+            }
             case ID.MINE_ABSOLUTE: {
                 Globals.mines.getNoReload().update(Decode.absoluteLoc(bytes));
                 break;
@@ -177,6 +199,30 @@ public class SqueakComms {
         if (cachedSqueakID != ID.MINE) {
             cachedSqueak = ID.MINE;
             cachedSqueakID = ID.MINE;
+        }
+        int locBits = Encode.relativeLoc(Globals.RC.getLocation(), loc);
+        if ((cachedSqueak & (0b1111111 << 4)) == 0) {
+            locBits <<= 4;
+        } else if ((cachedSqueak & (0b1111111 << 11)) == 0) {
+            locBits <<= 11;
+        } else if ((cachedSqueak & (0b1111111 << 18)) == 0) {
+            locBits <<= 18;
+        } else if ((cachedSqueak & (0b1111111 << 25)) == 0) {
+            locBits <<= 25;
+        } else {
+            return;
+        }
+
+        cachedSqueak |= locBits;
+    }
+
+    public static void squeakWall(MapLocation loc) {
+        if (cachedSqueakID > ID.WALL) {
+            return;
+        }
+        if (cachedSqueakID != ID.WALL) {
+            cachedSqueak = ID.WALL;
+            cachedSqueakID = ID.WALL;
         }
         int locBits = Encode.relativeLoc(Globals.RC.getLocation(), loc);
         if ((cachedSqueak & (0b1111111 << 4)) == 0) {
@@ -244,4 +290,5 @@ public class SqueakComms {
         int locBits = Encode.absoluteLoc(loc);
         cachedSqueak = ID.MINE_ABSOLUTE | (locBits << 4);
     }
+
 }
