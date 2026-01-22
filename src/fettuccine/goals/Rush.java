@@ -1,7 +1,7 @@
 package fettuccine.goals;
 
 import battlecode.common.*;
-import ditalini.util.SymmetryManager;
+import fettuccine.util.SymmetryManager;
 import fettuccine.*;
 import fettuccine.ArrayComms.POI;
 

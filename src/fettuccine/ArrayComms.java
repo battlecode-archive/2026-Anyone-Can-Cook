@@ -1,6 +1,6 @@
 package fettuccine;
 
-import alfredo.util.SymmetryManager;
+import fettuccine.util.SymmetryManager;
 import battlecode.common.*;
 
 import fettuccine.data.*;
