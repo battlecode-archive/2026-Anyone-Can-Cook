@@ -4,7 +4,7 @@ import battlecode.common.*;
 import fettuccine.Globals;
 import fettuccine.data.MapData;
 
-public class SmartPath {
+public class EscapeBox {
 
     // How many steps are we willing to take to avoid digging dirt?
     public static final int DIRT_PENALTY = 3;
@@ -12,7 +12,7 @@ public class SmartPath {
     // Calculates the actual moves that should be taken to reach the target
     public static void evaluate(int weight, MapLocation target) throws GameActionException {
         // TODO: Add caching instead of creating a new instance for every call
-        new SmartPath(target).run(weight);
+        new EscapeBox(target).run(weight);
     }
 
     // Keeps track of spaces pathfinding has already visited
@@ -30,7 +30,7 @@ public class SmartPath {
     private final long[][] buckets = new long[NUM_BUCKETS][MapData.NUM_CHUNKS];
 
     // Constructs a pathfinder for a given target
-    private SmartPath(MapLocation target) {
+    private EscapeBox(MapLocation target) {
         this.targetChunkIndex = MapData.getChunkIndex(target);
         this.targetChunkMask = MapData.getLocalMask(target);
     }
