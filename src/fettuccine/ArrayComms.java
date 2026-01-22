@@ -23,6 +23,7 @@ public final class ArrayComms {
     }
 
     private static final int NUM_CHEESE_MINES_TO_COMM = 10;
+    private static final int NUM_POIS = 10;
 
     private static class Indices {
         static final int KING_LOC_RANGE_BEGIN = 0;
@@ -30,6 +31,8 @@ public final class ArrayComms {
         static final int RAT_KING_STATES = KING_LOC_RANGE_END;
         static final int MINE_LOC_RANGE_BEGIN = RAT_KING_STATES + 1;
         static final int MINE_LOC_RANGE_END = MINE_LOC_RANGE_BEGIN + NUM_CHEESE_MINES_TO_COMM;
+        static final int POI_RANGE_BEGIN = MINE_LOC_RANGE_END;
+        static final int POI_RANGE_END = POI_RANGE_BEGIN + NUM_POIS * 2;
     }
 
     private static int KING_LOC_INDEX = -1;
@@ -125,4 +128,53 @@ public final class ArrayComms {
         }
     }
 
+    public static class POI {
+        public static class ID {
+            static final int EMPTY = 0;
+            static final int ENEMY_KING = 1;
+            static final int CHOKE_POINT = 2;
+            static final int CAT = 3;
+            static final int CHEESE_MINE = 4;
+        }
+
+        public final int id;
+        public final MapLocation loc;
+
+        public POI(int id, MapLocation loc) {
+            this.id = id;
+            this.loc = loc;
+        }
+    }
+
+    // Caller is responsible for checking which slot we want to set this in
+    //
+    // NOTE: index is the index for the stored array in globals, not the comms array
+    public static void writePOI(int index, POI poi) {
+        index *= 2;
+        int locationIndex = POI_RANGE_BEGIN + index;
+        int idIndex = POI_RANGE_BEGIN + index + 1;
+        Globals.RC.writeSharedArray(locationIndex, Encode.loc(poi.loc));
+        Globals.RC.writeSharedArray(idIndex, poi.id);
+    }
+
+    public static POI readPOI(int index) {
+        index *= 2;
+        int locIndex = POI_RANGE_BEGIN + index;
+        int idIndex = POI_RANGE_BEGIN + index + 1;
+
+        int id = Globals.RC.readSharedArray(idIndex);
+        if (id == POI.ID.EMPTY) {
+            return null;
+        }
+        int loc = Globals.RC.readSharedArray(locIndex);
+        return new POI(id, loc);
+    }
+
+    public static final POI[] pois = new POI[NUM_POIS];
+    public static void readPOIs() {
+        for (int i = NUM_POIS; --i >= 0; ) {
+            pois[i] = readPOI(i);
+        }
+        return pois;
+    }
 }
