@@ -78,7 +78,7 @@ public class SqueakComms {
         }
     }
 
-    public static void readSqueaks() {
+    public static void readSqueaks() throws GameActionException {
         Message[] squeaks = Globals.RC.readSqueaks(Globals.RC.getRoundNum());
 
         for (int i = squeaks.length; --i >= 0;) {
@@ -98,7 +98,7 @@ public class SqueakComms {
         }
     }
 
-    public static void handleSqueak(Message squeak) {
+    public static void handleSqueak(Message squeak) throws GameActionException {
         Globals.nearbyAllies.getNoReload().add(squeak.getSource());
         int bytes = squeak.getBytes();
         switch (bytes & 0xF) {
@@ -165,7 +165,7 @@ public class SqueakComms {
                 break;
             }
             case ID.MINE_ABSOLUTE: {
-                Globals.mines.getNoReload().update(Decode.absoluteLoc(bytes));
+                Globals.mines.getNoReload().update(Decode.absoluteLoc(bytes >> 4));
                 break;
             }
             default:

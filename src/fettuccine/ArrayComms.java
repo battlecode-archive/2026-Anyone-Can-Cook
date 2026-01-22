@@ -22,12 +22,14 @@ public final class ArrayComms {
         }
     }
 
+    private static final int NUM_CHEESE_MINES_TO_COMM = 10;
+
     private static class Indices {
         static final int KING_LOC_RANGE_BEGIN = 0;
         static final int KING_LOC_RANGE_END = KING_LOC_RANGE_BEGIN + GameConstants.MAX_NUMBER_OF_RAT_KINGS;
         static final int RAT_KING_STATES = KING_LOC_RANGE_END;
-        static final int RAT_KING_SPAWNS_BEGIN = RAT_KING_STATES + 1;
-        static final int RAT_KING_SPAWNS_END = RAT_KING_SPAWNS_BEGIN + 2 * GameConstants.MAX_NUMBER_OF_RAT_KINGS;
+        static final int MINE_LOC_RANGE_BEGIN = RAT_KING_STATES + 1;
+        static final int MINE_LOC_RANGE_END = MINE_LOC_RANGE_BEGIN + NUM_CHEESE_MINES_TO_COMM;
     }
 
     private static int KING_LOC_INDEX = -1;
@@ -84,7 +86,7 @@ public final class ArrayComms {
         Globals.RC.writeSharedArray(KING_LOC_INDEX, Encode.loc(Globals.RC.getLocation()));
     }
 
-    public static void updateAllyKingLocations(RatKingInfo kingInfo) throws GameActionException {
+    public static void readAllyKingLocations(RatKingInfo kingInfo) throws GameActionException {
         for (int index = Indices.KING_LOC_RANGE_END; --index >= Indices.KING_LOC_RANGE_BEGIN;) {
             MapLocation loc = Decode.loc(Globals.RC.readSharedArray(index));
             if (loc != null) {
@@ -94,4 +96,33 @@ public final class ArrayComms {
             }
         }
     }
+
+    public static int lastReadMine = Indices.MINE_LOC_RANGE_END;
+
+    public static void writeCheeseMine(MapLocation loc) throws GameActionException {
+        for (int index = Indices.MINE_LOC_RANGE_END; --index >= Indices.MINE_LOC_RANGE_BEGIN;) {
+            // Check if we already know about this mine
+            MapLocation arrLoc = Decode.loc(Globals.RC.readSharedArray(index));
+            if (loc.equals(arrLoc)) {
+                return;
+            }
+            // Write it if we find an empty slot
+            if (arrLoc == null) {
+                Globals.RC.writeSharedArray(index, Encode.loc(loc));
+                lastReadMine = index;
+                return;
+            }
+        }
+    }
+
+    public static void readCheesemineLocations() throws GameActionException {
+        for (int index = lastReadMine; --index >= Indices.MINE_LOC_RANGE_BEGIN; --lastReadMine) {
+            MapLocation arrLoc = Decode.loc(Globals.RC.readSharedArray(index));
+            if (arrLoc == null) {
+                return;
+            }
+            Globals.mines.getNoReload().updateFromComms(arrLoc);
+        }
+    }
+
 }

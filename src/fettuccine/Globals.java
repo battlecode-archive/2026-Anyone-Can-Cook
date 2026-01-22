@@ -115,7 +115,7 @@ public final class Globals {
     // NOTE: This does not use actual IDs, it instead uses index in the comm array
     public static LazyLoaded<RatKingInfo> allyRatKings = new FlagBasedLazyLoaded<RatKingInfo>(new RatKingInfo()) {
         protected void reloadImpl() throws GameActionException {
-            ArrayComms.updateAllyKingLocations(data);
+            ArrayComms.readAllyKingLocations(data);
             data.updateFromSenses(); // Comms arrays may be off, if we can see a unit, update its position
         }
     };
