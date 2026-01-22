@@ -280,6 +280,8 @@ public class Actions {
         Globals.cats.reset();
         Globals.mines.reset();
         Globals.walls.reset();
+        Globals.dirt.reset();
+        Globals.explored.reset();
     }
 
     public static void buildRat(MapLocation loc) throws GameActionException {
@@ -325,6 +327,8 @@ public class Actions {
                 ArrayComms.heartbeat();
             }
             Globals.mines.reset();
+            Globals.walls.reset();
+            Globals.explored.reset();
         }
         movedCenter = false;
         turnedCenter = false;
@@ -335,7 +339,7 @@ public class Actions {
         Globals.nearbyEnemies.reset();
         Globals.nearbyAllies.reset();
         Globals.cats.reset();
-        Globals.walls.reset();
+        Globals.dirt.reset();
         SqueakComms.readSqueaks();
     }
 
@@ -387,6 +391,8 @@ public class Actions {
         Globals.cats.reset();
         Globals.mines.reset();
         Globals.walls.reset();
+        Globals.dirt.reset();
+        Globals.explored.reset();
     }
 
     public static void pickUpCheese(MapLocation loc) throws GameActionException {
@@ -407,6 +413,7 @@ public class Actions {
     public static void placeDirt(MapLocation loc) throws GameActionException {
         Globals.RC.placeDirt(loc);
         Globals.nearbyMapInfos.reset();
+        Globals.dirt.getNoReload().set(loc);
     }
 
     public static void removeCatTrap(MapLocation loc) throws GameActionException {
@@ -422,6 +429,7 @@ public class Actions {
     public static void removeDirt(MapLocation loc) throws GameActionException {
         Globals.RC.removeDirt(loc);
         Globals.nearbyMapInfos.reset();
+        Globals.dirt.getNoReload().unset(loc);
     }
 
     public static void resign() {
@@ -454,6 +462,8 @@ public class Actions {
         Globals.cats.reset();
         Globals.mines.reset();
         Globals.walls.reset();
+        Globals.dirt.reset();
+        Globals.explored.reset();
     }
 
     // FIXME: strafe really shouldn't have to check for turnedCenter or movedCenter.
@@ -502,5 +512,7 @@ public class Actions {
         Globals.cats.reset();
         Globals.mines.reset();
         Globals.walls.reset();
+        Globals.dirt.reset();
+        Globals.explored.reset();
     }
 }

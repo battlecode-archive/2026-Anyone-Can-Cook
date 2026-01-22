@@ -33,6 +33,31 @@ public final class Globals {
         }
     };
 
+    public static LazyLoaded<MapData> dirt = new FlagBasedLazyLoaded<MapData>() {
+        protected void reloadImpl() throws GameActionException {
+            MapInfo[] nearby = nearbyMapInfos.get();
+            for (int i = nearby.length; --i >= 0;) {
+                MapInfo info = nearby[i];
+                MapLocation loc = info.getMapLocation();
+                if (info.isDirt()) {
+                    data.set(loc);
+                } else {
+                    data.unset(loc);
+                }
+            }
+        }
+    };
+
+    public static LazyLoaded<MapData> explored = new FlagBasedLazyLoaded<MapData>() {
+        protected void reloadImpl() throws GameActionException {
+            MapInfo[] nearby = nearbyMapInfos.get();
+            for (int i = nearby.length; --i >= 0;) {
+                MapInfo info = nearby[i];
+                data.set(info.getMapLocation());
+            }
+        }
+    };
+
     public static LazyLoaded<MapInfo[]> nearbyMapInfos = new SimpleLazyLoaded<MapInfo[]>() {
         protected void reload() {
             data = RC.senseNearbyMapInfos();
@@ -132,6 +157,8 @@ public final class Globals {
         RC = rc;
         MapData.init();
         walls.set(new MapData());
+        dirt.set(new MapData());
+        explored.set(new MapData());
 
         BUG_NAV = new BugNav();
 

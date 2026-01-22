@@ -46,6 +46,11 @@ public class MapData {
         data[getChunkIndex(loc)] |= getLocalMask(loc);
     }
 
+    // Unset a bit
+    public void unset(MapLocation loc) {
+        data[getChunkIndex(loc)] &= ~getLocalMask(loc);
+    }
+
     // Queries if a bit is set
     public boolean get(MapLocation loc) {
         return (data[getChunkIndex(loc)] & getLocalMask(loc)) != 0;
