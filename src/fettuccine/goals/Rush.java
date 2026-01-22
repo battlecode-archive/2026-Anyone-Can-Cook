@@ -1,11 +1,13 @@
 package fettuccine.goals;
 
 import battlecode.common.*;
-
+import ditalini.util.SymmetryManager;
 import fettuccine.*;
 import fettuccine.ArrayComms.POI;
 
 public class Rush {
+    private static int numCheeseMines = 0;
+
     private static int numCheeseMines = 0;
 
     public static void evaluate(int weight, MapLocation target) throws GameActionException {
@@ -24,6 +26,7 @@ public class Rush {
             BabyRat.rushStoppingPOI = new POI(POI.ID.CHEESE_MINE, Globals.RC.getLocation());
             return;
         }
+        
 
         // If we moved, check if we need to update our target
         BugNavGoal.evaluate(weight, target);

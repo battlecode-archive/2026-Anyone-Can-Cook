@@ -7,6 +7,13 @@ import fettuccine.ArrayComms.POI;
 import fettuccine.util.*;
 
 public class BabyRat {
+    public enum RatRole {
+        ARMY,
+        CHEESE,
+        EXPLORE_CHEESE,
+        EXPLORE_POI,
+        MESSENGER
+    }
 
     public enum RatRole {
         ARMY,
@@ -35,20 +42,20 @@ public class BabyRat {
             Actions.transferCheese(closestAllyKing, rawCheese);
         }
 
-        // If we have enough cheese, head back to our rat king
-        if (Globals.RC.getRawCheese() > 30) {
-            BugNavGoal.evaluate(weight, closestAllyKing);
-        }
-
         // If we know about an enemy baby rat, fight it
         if (Globals.nearbyEnemies.get().getNum() > 0) {
             FightBabyRat.evaluate(weight);
             return;
         }
 
-        // Look for cheese mine / collect cheese around it
-        if (!Globals.mines.get().isEmpty()) {
-            CollectCheese.evaluate(weight / 5);
+        // If we know about a cat, avoid it
+        if (!Globals.cats.get().isEmpty()) {
+            AvoidCat.evaluate(weight);
+        }
+
+        // If we know about an enemy rat king, fight it
+        if (!Globals.enemyRatKings.get().isEmpty()) {
+            FightRatKing.evaluate(weight);
             return;
         }
 
@@ -104,7 +111,6 @@ public class BabyRat {
                 // TODO: squeak the message
                 break;
         }
-        Rush.evaluate(weight, target);
 
         // This is just for the case that we are holding an enemy rat
         if (Attack.canAttack()) {
