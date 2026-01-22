@@ -1,6 +1,8 @@
 package fettuccine;
 
 import battlecode.common.*;
+import fettuccine.ArrayComms.POI;
+import fettuccine.goals.BabyRat;
 
 public class SqueakComms {
 
@@ -104,6 +106,14 @@ public class SqueakComms {
                 handleSqueak(squeak);
             }
         }
+
+        // If we end squeak reading and still have the current message set, we are the
+        // messenger
+        //
+        // No one who runs after us responded with a squeak.
+        if (Globals.currentMessage != null) {
+            BabyRat.role = BabyRat.RatRole.MESSENGER;
+        }
     }
 
     public static void handleSqueak(Message squeak) throws GameActionException {
@@ -179,31 +189,32 @@ public class SqueakComms {
             case ID.POI_MESSAGE: {
                 ArrayComms.POI poi = new ArrayComms.POI(bytes >> 16, Decode.absoluteLoc((bytes >> 4) & 0xFFF));
                 if (Globals.RC.getType().isBabyRatType()) {
+                    System.out.println("Received POI squeak from "+squeak.getSenderID());
                     // Someone decided to send a message to the king. If we hear this squeak
                     // in the current round, we were created after the squeaker, and we should
                     // transfer the message for them.
                     //
-                    // If we hear this squeak from a previous round, it means someone who 
+                    // If we hear this squeak from a previous round, it means someone who
                     // spawned after us is taking care of the message, and we don't need to
                     // be responsible for it.
                     //
                     // This means that if we don't hear anyone forward our squeak, we are
                     // responsible for delivering the message.
                     if (Globals.RC.getRoundNum() == squeak.getRound()) {
-                        Globals.currentMessage = poi;
+                        // Globals.currentMessage = poi;
                         // We should try to hand-off the squeak to someone else
                         squeakPOIMessage(poi);
                     } else {
                         // Someone else is handling the POI
                         //
                         // TODO: Do location checking maybe?
-                        if (Globals.currentMessage != null && Globals.currentMessage.ID == poi.ID) {
+                        if (Globals.currentMessage != null && Globals.currentMessage.id == poi.id /*&& Globals.currentMessage.loc == poi.loc*/) {
                             Globals.currentMessage = null;
                         }
                     }
                 } else {
                     // If we are a rat king, put the POI in the comms array
-                    // 
+                    //
                     // TODO: Pick index more intelligently, for now just use 0
                     ArrayComms.writePOI(0, poi);
                 }
@@ -216,13 +227,19 @@ public class SqueakComms {
 
     private static int cachedSqueak = 0;
     private static int cachedSqueakID = ID.NONE;
+    private static POI cachedPOI = null;
 
     public static void sendSqueak() {
         if (cachedSqueakID != ID.NONE) {
             Globals.RC.squeak(cachedSqueak);
         }
+
+        if (cachedPOI !=null && Globals.currentMessage == null) {
+            Globals.currentMessage = cachedPOI;
+        }
         cachedSqueak = 0;
         cachedSqueakID = ID.NONE;
+        cachedPOI = null;
     }
 
     public static void squeak() {
@@ -339,5 +356,7 @@ public class SqueakComms {
         cachedSqueakID = ID.POI_MESSAGE;
         int locBits = Encode.absoluteLoc(poi.loc);
         cachedSqueak = ID.POI_MESSAGE | (locBits << 4) | (poi.id << 16);
+
+        cachedPOI = poi;
     }
 }

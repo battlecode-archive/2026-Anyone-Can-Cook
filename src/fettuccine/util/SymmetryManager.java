@@ -79,7 +79,7 @@ public class SymmetryManager {
         }
     }
 
-    static MapLocation getSymmetric(MapLocation loc) {
+    public static MapLocation getSymmetric(MapLocation loc) {
         return switch (getSym()) {
             case H -> new MapLocation(Globals.RC.getMapWidth() - loc.x - 1, loc.y);
             case V -> new MapLocation(loc.x, Globals.RC.getMapHeight() - loc.y - 1);

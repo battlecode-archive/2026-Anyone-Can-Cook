@@ -7,7 +7,7 @@ public class IntSet {
         String valStr = new StringBuilder().append((char) val).append(Character.MAX_VALUE).toString();
         int index = data.indexOf(valStr);
         if (index == -1) {
-            data.append(index);
+            data.append(valStr);
         }
     }
 

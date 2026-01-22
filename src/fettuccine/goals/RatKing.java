@@ -14,7 +14,10 @@ public class RatKing {
         CollectCheese.evaluate(weight);
 
         POI poi = ArrayComms.readPOI(0);
-
+        if (poi == null) {
+            ArrayComms.writePOI(0, new POI(POI.ID.RUSH, Globals.RC.getLocation()));
+            return;
+        }
         switch (poi.id) {
             case POI.ID.RUSH:
                 // Spawn rats if we either have less than 16, or we see an enemy
@@ -28,14 +31,15 @@ public class RatKing {
                 // back and reports a cheese mine to us
                 if (!Globals.mines.get().isEmpty() && Globals.nearbyEnemies.get().getNum() == 0) {
                     BugNavGoal.evaluate(weight, Globals.mines.get().getClosest(Globals.RC.getLocation()));
-                }else{
+                } else {
                     // If we don't know about a cheese mine, move to follow the rush
                     BugNavGoal.evaluate(weight, poi.loc);
                 }
 
-                //TODO: logic for updating the POI if we receive info 
+                // TODO: logic for updating the POI if we receive info
                 break;
             default:
+                // TODO: logic for topping up the army supply according to cheese income
                 break;
         }
     }

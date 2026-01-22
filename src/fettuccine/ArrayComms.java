@@ -130,28 +130,34 @@ public final class ArrayComms {
     }
 
     public static class POI {
-        public enum ID {
-            RUSH,
-            ENEMY_KING,
-            CHOKE_POINT,
-            CAT,
-            CHEESE_MINE,
-            ALLY_KING
+        public static class ID {
+            public final static int EMPTY = 0;
+            public final static int RUSH = 1;
+            public final static int ENEMY_KING = 2;
+            public final static int CHOKE_POINT = 3;
+            public final static int CAT = 4;
+            public final static int CHEESE_MINE = 5;
+            public final static int ALLY_KING = 6;
         }
 
-        public final ID id;
+        public final int id;
         public final MapLocation loc;
 
-        public POI(ID id, MapLocation loc) {
+        public POI(int id, MapLocation loc) {
             this.id = id;
             this.loc = loc;
+        }
+
+        @Override
+        public String toString(){
+            return ""+id+loc.toString();
         }
     }
 
     // Caller is responsible for checking which slot we want to set this in
     //
     // NOTE: index is the index for the stored array in globals, not the comms array
-    public static void writePOI(int index, POI poi) {
+    public static void writePOI(int index, POI poi) throws GameActionException{
         index *= 2;
         int locationIndex = Indices.POI_RANGE_BEGIN + index;
         int idIndex = Indices.POI_RANGE_BEGIN + index + 1;
@@ -159,12 +165,15 @@ public final class ArrayComms {
         Globals.RC.writeSharedArray(idIndex, poi.id);
     }
 
-    public static POI readPOI(int index) {
+    public static POI readPOI(int index) throws GameActionException{
         index *= 2;
         int locIndex = Indices.POI_RANGE_BEGIN + index;
         int idIndex = Indices.POI_RANGE_BEGIN + index + 1;
 
-        POI.ID id = Globals.RC.readSharedArray(idIndex);
+        int id = Globals.RC.readSharedArray(idIndex);
+        if(id == POI.ID.EMPTY){
+            return null;
+        }
         if (id == POI.ID.RUSH) {
             return new POI(id, SymmetryManager.getBestExpectedTarget());
         }
@@ -173,8 +182,9 @@ public final class ArrayComms {
     }
 
     public static final POI[] pois = new POI[NUM_POIS];
-    public static POI[] readPOIs() {
-        for (int i = NUM_POIS; --i >= 0; ) {
+
+    public static POI[] readPOIs() throws GameActionException{
+        for (int i = NUM_POIS; --i >= 0;) {
             pois[i] = readPOI(i);
         }
         return pois;

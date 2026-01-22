@@ -12,21 +12,32 @@ public class Rush {
         int newNumCheeseMines = Globals.mines.get().size;
         if (newNumCheeseMines > numCheeseMines) {
             // Logic for sending a messenger rat home
-
+            SqueakComms.squeakPOIMessage(new POI(POI.ID.CHEESE_MINE, Globals.mines.get().getClosest(Globals.RC.getLocation())));
         }
 
         // Then check for a good choke point or cheese mine on the opponent's side of
         // the map
-        if (SymmetryManager.getSym() != 0 && (newNumCheeseMines > numCheeseMines/* || we find a lot of walls */)) {
+        if (newNumCheeseMines > numCheeseMines && foundEnemyCheeseMine() /* || we find a lot of walls */) {
             // Logic for sending a messenger rat home
+            POI stoppingPOI = new POI(POI.ID.CHEESE_MINE, Globals.mines.get().getClosest(Globals.RC.getLocation()));
+            SqueakComms.squeakPOIMessage(stoppingPOI);
 
             // TODO: get a more precise location other than rc.getLocation()
-            BabyRat.rushStoppingPOI = new POI(POI.ID.CHEESE_MINE, Globals.RC.getLocation());
+            BabyRat.rushStoppingPOI = stoppingPOI;
             return;
         }
         
 
         // If we moved, check if we need to update our target
         BugNavGoal.evaluate(weight, target);
+    }
+
+    private static boolean foundEnemyCheeseMine() throws GameActionException{
+        if (SymmetryManager.getSym() == 0) {
+            return false;
+        }
+        MapLocation symmetricMine = SymmetryManager.getSymmetric(Globals.mines.get().getClosest(Globals.RC.getLocation()));
+        // If symmetricMine is in our mines data as well, return true
+        return Globals.mines.get().getLastUpdate(symmetricMine)!=-1;
     }
 }

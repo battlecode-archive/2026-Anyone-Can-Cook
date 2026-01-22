@@ -54,7 +54,20 @@ public class BabyRat {
         switch (role) {
             case RatRole.ARMY:
                 POI poi = ArrayComms.readPOI(0);
+                //Globals.RC.setIndicatorString("ARMY POI: " + poi);
+                if (poi == null) {
+                    //FIXME: remove resign
+                    System.out.println("POI at index 0 is NULL. RESIGNING");
+                    Globals.RC.resign();
+                    return;
+                }
                 switch (poi.id) {
+                    case POI.ID.EMPTY:
+                        // Uh oh
+                        // FIXME: remove resign
+                        System.out.println("POI at index 0 is EMPTY. RESIGNING");
+                        Globals.RC.resign();
+                        break;
                     case POI.ID.RUSH:
                         // Rush logic
                         if (rushStoppingPOI == null) {
@@ -98,6 +111,7 @@ public class BabyRat {
                 break;
 
             case RatRole.MESSENGER:
+                //Globals.RC.setIndicatorString("Messenger message: " + Globals.currentMessage);
                 BugNavGoal.evaluate(weight, closestAllyKing);
 
                 // TODO: squeak the message
