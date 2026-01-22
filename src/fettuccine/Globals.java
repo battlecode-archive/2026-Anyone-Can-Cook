@@ -25,18 +25,6 @@ public final class Globals {
         }
     };
 
-    public static LazyLoaded<MapData> dirt = new FlagBasedLazyLoaded<MapData>() {
-        protected void reloadImpl() throws GameActionException {
-            nearbyMapInfos.get();
-        }
-    };
-
-    public static LazyLoaded<MapData> explored = new FlagBasedLazyLoaded<MapData>() {
-        protected void reloadImpl() throws GameActionException {
-            nearbyMapInfos.get();
-        }
-    };
-
     public static LazyLoaded<MapInfo[]> nearbyMapInfos = new SimpleLazyLoaded<MapInfo[]>() {
         protected void reload() throws GameActionException {
             data = RC.senseNearbyMapInfos();
@@ -212,18 +200,12 @@ public final class Globals {
 
         private void updateFromMapInfo(MapInfo info) throws GameActionException {
             MapLocation loc = info.getMapLocation();
-            explored.getNoReload().set(loc);
-            if (info.isDirt()) {
-                dirt.getNoReload().set(loc);
-            } else {
-                dirt.getNoReload().unset(loc);
-                if (info.isWall()) {
-                    walls.getNoReload().set(loc);
-                    SqueakComms.squeakWall(loc);
-                } else if (info.hasCheeseMine()) {
-                    mines.getNoReload().update(loc);
-                    SqueakComms.squeakMine(info.getMapLocation());
-                }
+            if (info.isWall()) {
+                walls.getNoReload().set(loc);
+                SqueakComms.squeakWall(loc);
+            } else if (info.hasCheeseMine()) {
+                mines.getNoReload().update(loc);
+                SqueakComms.squeakMine(info.getMapLocation());
             }
         }
     };
@@ -474,31 +456,7 @@ public final class Globals {
     public static void init(RobotController rc) throws GameActionException {
         RC = rc;
         MapData.init();
-        dirt.set(new MapData());
         walls.set(new MapData());
-        explored.set(new MapData());
-        // Walls and explored get special handling, the grids might not perfectly align
-        // on the edge of the map, so we create an artifical wall there
-        int xOverhang;
-        if ((xOverhang = Globals.RC.getMapWidth() % 8) != 0) {
-            long[] wallData = walls.getNoReload().data;
-            long[] exploreData = explored.getNoReload().data;
-            long mask = 0x0101010101010101L << xOverhang;
-            for (int i = MapData.NUM_CHUNKS + MapData.WIDTH_CHUNKS - 1; (i -= MapData.WIDTH_CHUNKS) >= 0;) {
-                wallData[i] |= mask;
-                exploreData[i] |= mask;
-            }
-        }
-        int yOverhang;
-        if ((yOverhang = Globals.RC.getMapHeight() % 8) != 0) {
-            long[] wallData = walls.getNoReload().data;
-            long[] exploreData = explored.getNoReload().data;
-            long mask = 0xFFL << (yOverhang * 8);
-            for (int i = MapData.NUM_CHUNKS - MapData.WIDTH_CHUNKS; i < MapData.NUM_CHUNKS; i++) {
-                wallData[i] |= mask;
-                exploreData[i] |= mask;
-            }
-        }
 
         BUG_NAV = new BugNav();
 
