@@ -17,6 +17,11 @@ public class BabyRat {
             return;
         }
 
+        EscapeBox.evaluate(weight);
+        if (target == null) {
+            return;
+        }
+
         MapLocation closestAllyKing = Globals.allyRatKings.get().getClosest(Globals.RC.getLocation());
         int rawCheese = Globals.RC.getRawCheese();
 

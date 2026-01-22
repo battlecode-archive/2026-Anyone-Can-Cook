@@ -10,78 +10,109 @@ public class EscapeBox {
     public static final int DIRT_PENALTY = 3;
 
     // Calculates the actual moves that should be taken to reach the target
-    public static void evaluate(int weight, MapLocation target) throws GameActionException {
+    public static void evaluate(int weight) throws GameActionException {
         // TODO: Add caching instead of creating a new instance for every call
-        new EscapeBox(target).run(weight);
+        new EscapeBox().run(weight);
     }
+
+    // The target we deide to find our way towards
+    private static MapLocation target;
 
     // Keeps track of spaces pathfinding has already visited
     private static long[] visited = new long[MapData.NUM_CHUNKS];
-
-    // The pathfinding target for this instance
-    private final int targetChunkIndex;
-    private final long targetChunkMask;
 
     // The cost of our current frontier
     private int d = 0;
 
     // The forntier buckets used for flood fill
     private final int NUM_BUCKETS = DIRT_PENALTY + 2;
-    private final long[][] buckets = new long[NUM_BUCKETS][MapData.NUM_CHUNKS];
+    private long[][] buckets = new long[NUM_BUCKETS][MapData.NUM_CHUNKS];
 
     // Constructs a pathfinder for a given target
-    private EscapeBox(MapLocation target) {
-        this.targetChunkIndex = MapData.getChunkIndex(target);
-        this.targetChunkMask = MapData.getLocalMask(target);
+    private EscapeBox() {
     }
 
-    // Runs the pathfinding with the provided max weight to assign to an action
+    // Runs with the provided max weight to assign to an action
     private void run(int weight) throws GameActionException {
         // Get the data we need from globals
         long[] walls = Globals.walls.get().data;
         long[] dirt = Globals.dirt.get().data;
+        MapData explored = Globals.explored.get();
 
-        // If our current d value is 0, seed the flood fill with our current location
-        if (d == 0) {
-            MapLocation source = Globals.RC.getLocation();
-            int sourceChunkIndex = MapData.getChunkIndex(source);
-            long sourceChunkMask = MapData.getLocalMask(source);
-            buckets[0][sourceChunkIndex] = sourceChunkMask;
-            visited[sourceChunkIndex] = sourceChunkMask;
+        // Check if the current target has been explored, if so we reset
+        if (target != null && explored.get(target)) {
+            System.out.println("Resetting target " + target + " since it was explored");
+            d = 0;
+            buckets = new long[NUM_BUCKETS][MapData.NUM_CHUNKS];
+            visited = new long[MapData.NUM_CHUNKS];
+            target = null;
         }
 
-        // Flood fill a path to the target
-        outerLoop: for (; (visited[targetChunkIndex] & targetChunkMask) == 0; ++d) {
-            // Dilate the current grid
-            long[] cand = dilate(buckets[d % NUM_BUCKETS]);
-
-            // Post processing
-            for (int i = MapData.NUM_CHUNKS; --i >= 0;) {
-                long candidates = cand[i];
-                // Remove any locations known to be walls or that we have visited already
-                candidates &= ~(walls[i] | visited[i]);
-
-                // If we didn't expand anything, new, we can skip
-                if (candidates == 0) {
-                    // Need to reset the dirt slot ahead of us
-                    buckets[(d + DIRT_PENALTY + 1) % NUM_BUCKETS][i] = 0;
-                    continue;
-                }
-
-                // Add new locations to the visited list
-                visited[i] |= candidates;
-
-                // Stop immediately if we hit the target
-                if (i == targetChunkIndex && (visited[i] & targetChunkMask) != 0) {
-                    break outerLoop;
-                }
-
-                // Set the next buckets
-                buckets[(d + 1) % NUM_BUCKETS][i] |= (candidates & ~dirt[i]);
-                buckets[(d + DIRT_PENALTY + 1) % NUM_BUCKETS][i] = (candidates & dirt[i]);
+        // Pick a target if we need to
+        if (target == null) {
+            // If our current d value is 0, seed the flood fill with our current location
+            if (d == 0) {
+                MapLocation source = Globals.RC.getLocation();
+                int sourceChunkIndex = MapData.getChunkIndex(source);
+                long sourceChunkMask = MapData.getLocalMask(source);
+                buckets[0][sourceChunkIndex] = sourceChunkMask;
+                visited[sourceChunkIndex] = sourceChunkMask;
             }
+
+            // The goal is to find the closest frontier
+            int frontierChunkIndex = -1;
+            long frontierChunkMask = 0;
+
+            // Flood fill a path to the target
+            outerLoop: for (; Clock.getBytecodesLeft() > 7000; ++d) {
+                long[] bucket = buckets[d % NUM_BUCKETS];
+
+                // Check if we found any unexplored tiles
+                for (int i = MapData.NUM_CHUNKS; --i >= 0;) {
+                    if ((frontierChunkMask = bucket[i] & ~explored.data[i]) != 0) {
+                        frontierChunkIndex = i;
+                        break outerLoop;
+                    }
+                }
+
+                // Dilate the current grid
+                long[] cand = dilate(bucket);
+
+                // Post processing
+                for (int i = MapData.NUM_CHUNKS; --i >= 0;) {
+                    long candidates = cand[i];
+                    // Remove any locations known to be walls or that we have visited already
+                    candidates &= ~(walls[i] | visited[i]);
+
+                    // If we didn't expand anything, new, we can skip
+                    if (candidates == 0) {
+                        // Need to reset the dirt slot ahead of us
+                        buckets[(d + DIRT_PENALTY + 1) % NUM_BUCKETS][i] = 0;
+                        continue;
+                    }
+
+                    // Add new locations to the visited list
+                    visited[i] |= candidates;
+
+                    // Set the next buckets
+                    buckets[(d + 1) % NUM_BUCKETS][i] |= (candidates & ~dirt[i]);
+                    buckets[(d + DIRT_PENALTY + 1) % NUM_BUCKETS][i] = (candidates & dirt[i]);
+                }
+            }
+
+            // Check if we actually found the frontier
+            if (frontierChunkIndex == -1) {
+                return;
+            }
+
+            // Convert the frontier to a location
+            int bit = Long.numberOfTrailingZeros(frontierChunkMask);
+            target = new MapLocation(((frontierChunkIndex % MapData.WIDTH_CHUNKS) << 3) + (bit & 0b111),
+                    ((frontierChunkIndex / MapData.WIDTH_CHUNKS) << 3) + (bit >>> 3));
         }
-        Globals.RC.resign();
+
+        // Bugnav to it - TODO: Do better than bugnav perhaps?
+        BugNavGoal.evaluate(weight, target);
     }
 
     // Bitmasks for chunk edges

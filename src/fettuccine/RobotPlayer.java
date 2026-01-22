@@ -9,8 +9,6 @@ public class RobotPlayer {
 
         Globals.init(rc);
 
-        SmartPath.evaluate(0, new MapLocation(0, 0));
-
         // FIXME: Wrap this in an exception catcher
         while (true) {
             // Set the action weights

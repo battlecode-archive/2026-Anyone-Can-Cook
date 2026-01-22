@@ -10,6 +10,9 @@ public class SpawnRat {
             return;
         }
 
+        if (Globals.RC.getRoundNum() > 1) {
+            return;
+        }
         // If we can see an enemy, try to spawn towards that, otherwise spawn towards
         // map center
         MapLocation goalLoc = Globals.nearbyEnemies.get().getNearest();
