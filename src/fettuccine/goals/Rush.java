@@ -3,19 +3,25 @@ package fettuccine.goals;
 import battlecode.common.*;
 
 import fettuccine.*;
+import fettuccine.ArrayComms.POI;
 
 public class Rush {
+    private static int numCheeseMines = 0;
 
     public static void evaluate(int weight, MapLocation target) throws GameActionException {
-        // If we know about a cat, avoid it
-        if (!Globals.cats.get().isEmpty()) {
-            AvoidCat.evaluate(weight);
-            // Fallthrough, we still want to get to a king
+        int newNumCheeseMines = Globals.mines.get().size;
+        if (newNumCheeseMines > numCheeseMines) {
+            // Logic for sending a messenger rat home
+
         }
 
-        // If we know about an enemy rat king, fight it
-        if (!Globals.enemyRatKings.get().isEmpty()) {
-            FightRatKing.evaluate(weight);
+        // Then check for a good choke point or cheese mine on the opponent's side of
+        // the map
+        if (SymmetryManager.getSym() != 0 && (newNumCheeseMines > numCheeseMines/* || we find a lot of walls */)) {
+            // Logic for sending a messenger rat home
+
+            // TODO: get a more precise location other than rc.getLocation()
+            BabyRat.rushStoppingPOI = new POI(POI.ID.CHEESE_MINE, Globals.RC.getLocation());
             return;
         }
 
