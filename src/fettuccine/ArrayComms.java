@@ -158,7 +158,7 @@ public final class ArrayComms {
             return new StringBuilder().append((char) id).append((char) (loc.x * 64 + loc.y)).append(Character.MAX_VALUE);
         }
 
-        public POI stringbuilderToPOI(StringBuilder s, int index) {
+        public static POI stringbuilderToPOI(StringBuilder s, int index) {
             int base = 3 * index;
             int id = s.charAt(base);
             int locInt = s.charAt(base + 1);
