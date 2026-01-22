@@ -60,7 +60,11 @@ public class SmartPath {
                 long candidates = cand[i];
                 // Remove any locations known to be walls or that we have visited already
                 candidates &= ~(walls[i] | visited[i]);
+
+                // If we didn't expand anything, new, we can skip
                 if (candidates == 0) {
+                    // Need to reset the dirt slot ahead of us
+                    buckets[(d + DIRT_PENALTY + 1) % NUM_BUCKETS][i] = 0;
                     continue;
                 }
 
