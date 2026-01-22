@@ -156,9 +156,31 @@ public final class Globals {
     public static void init(RobotController rc) throws GameActionException {
         RC = rc;
         MapData.init();
-        walls.set(new MapData());
         dirt.set(new MapData());
+        walls.set(new MapData());
         explored.set(new MapData());
+        // Walls and explored get special handling, the grids might not perfectly align
+        // on the edge of the map, so we create an artifical wall there
+        int xOverhang;
+        if ((xOverhang = Globals.RC.getMapWidth() % 8) != 0) {
+            long[] wallData = walls.getNoReload().data;
+            long[] exploreData = explored.getNoReload().data;
+            long mask = 0x0101010101010101L << xOverhang;
+            for (int i = MapData.NUM_CHUNKS + MapData.WIDTH_CHUNKS - 1; (i -= MapData.WIDTH_CHUNKS) >= 0;) {
+                wallData[i] |= mask;
+                exploreData[i] |= mask;
+            }
+        }
+        int yOverhang;
+        if ((yOverhang = Globals.RC.getMapHeight() % 8) != 0) {
+            long[] wallData = walls.getNoReload().data;
+            long[] exploreData = explored.getNoReload().data;
+            long mask = 0xFFL << (yOverhang * 8);
+            for (int i = MapData.NUM_CHUNKS - MapData.WIDTH_CHUNKS; i < MapData.NUM_CHUNKS; i++) {
+                wallData[i] |= mask;
+                exploreData[i] |= mask;
+            }
+        }
 
         BUG_NAV = new BugNav();
 
