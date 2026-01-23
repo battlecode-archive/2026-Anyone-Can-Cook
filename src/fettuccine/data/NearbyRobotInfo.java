@@ -4,11 +4,14 @@ import battlecode.common.*;
 
 import fettuccine.*;
 
-public class NearbyEnemyInfo {
+public class NearbyRobotInfo {
 
     // We want to store the map of enemies around us. We do this by assigning a bit
     // to each location.
     long data;
+    long walls;
+
+    public static final long FULL_MASK = 0b1111111_1111111_1111111_1111111_1111111_1111111_1111111L;
 
     // NOTE: These bitmasks are all inverted, because we use them to clear the
     // spaces in that direction
@@ -192,7 +195,18 @@ public class NearbyEnemyInfo {
             case SOUTHWEST -> SW_BITMASK;
             case WEST -> W_BITMASK;
             case NORTHWEST -> NW_BITMASK;
-            default -> 0b1111111_1111111_1111111_1111111_1111111_1111111_1111111L; // This shouldn't ever happen anyways
+            default -> FULL_MASK;
+        };
+        walls &= switch (dir) {
+            case NORTH -> N_BITMASK;
+            case NORTHEAST -> NE_BITMASK;
+            case EAST -> E_BITMASK;
+            case SOUTHEAST -> SE_BITMASK;
+            case SOUTH -> S_BITMASK;
+            case SOUTHWEST -> SW_BITMASK;
+            case WEST -> W_BITMASK;
+            case NORTHWEST -> NW_BITMASK;
+            default -> FULL_MASK;
         };
     }
 
@@ -200,42 +214,120 @@ public class NearbyEnemyInfo {
         switch (dir) {
             case NORTH:
                 data >>= 7;
+                walls >>= 7;
                 break;
             case NORTHEAST:
                 data &= 0b0111111_0111111_0111111_0111111_0111111_0111111_0111111L;
                 data >>= 6;
+                walls &= 0b0111111_0111111_0111111_0111111_0111111_0111111_0111111L;
+                walls >>= 6;
                 break;
             case EAST:
                 data &= 0b0111111_0111111_0111111_0111111_0111111_0111111_0111111L;
                 data <<= 1;
+                walls &= 0b0111111_0111111_0111111_0111111_0111111_0111111_0111111L;
+                walls <<= 1;
                 break;
             case SOUTHEAST:
                 data &= 0b0111111_0111111_0111111_0111111_0111111_0111111_0111111L;
                 data <<= 8;
+                walls &= 0b0111111_0111111_0111111_0111111_0111111_0111111_0111111L;
+                walls <<= 8;
                 break;
             case SOUTH:
                 data <<= 7;
+                walls <<= 7;
                 break;
             case SOUTHWEST:
                 data &= 0b1111110_1111110_1111110_1111110_1111110_1111110_1111110L;
                 data <<= 6;
+                walls &= 0b1111110_1111110_1111110_1111110_1111110_1111110_1111110L;
+                walls <<= 6;
                 break;
             case WEST:
                 data &= 0b1111110_1111110_1111110_1111110_1111110_1111110_1111110L;
                 data >>= 1;
+                walls &= 0b1111110_1111110_1111110_1111110_1111110_1111110_1111110L;
+                walls >>= 1;
                 break;
             case NORTHWEST:
                 data &= 0b1111110_1111110_1111110_1111110_1111110_1111110_1111110L;
                 data >>= 8;
+                walls &= 0b1111110_1111110_1111110_1111110_1111110_1111110_1111110L;
+                walls >>= 8;
                 break;
             case CENTER:
                 // Do nothing
         }
         // Eliminate any overflow and remove center from enemy list
         data &= 0b1111111_1111111_1111111_1110111_1111111_1111111_1111111L;
+        walls &= 0b1111111_1111111_1111111_1110111_1111111_1111111_1111111L;
     }
 
-    public void add(MapLocation loc) {
+    public void addWall(MapLocation loc) {
+        MapLocation myLoc = Globals.RC.getLocation();
+        int offsetCode = ((loc.x - myLoc.x + 3) << 4) | (loc.y - myLoc.y + 3);
+        walls |= switch (offsetCode) {
+            case 0x00 -> 0b0000000_0000000_0000000_0000000_0000000_0000000_1000000L;
+            case 0x10 -> 0b0000000_0000000_0000000_0000000_0000000_0000000_0100000L;
+            case 0x20 -> 0b0000000_0000000_0000000_0000000_0000000_0000000_0010000L;
+            case 0x30 -> 0b0000000_0000000_0000000_0000000_0000000_0000000_0001000L;
+            case 0x40 -> 0b0000000_0000000_0000000_0000000_0000000_0000000_0000100L;
+            case 0x50 -> 0b0000000_0000000_0000000_0000000_0000000_0000000_0000010L;
+            case 0x60 -> 0b0000000_0000000_0000000_0000000_0000000_0000000_0000001L;
+
+            case 0x01 -> 0b0000000_0000000_0000000_0000000_0000000_1000000_0000000L;
+            case 0x11 -> 0b0000000_0000000_0000000_0000000_0000000_0100000_0000000L;
+            case 0x21 -> 0b0000000_0000000_0000000_0000000_0000000_0010000_0000000L;
+            case 0x31 -> 0b0000000_0000000_0000000_0000000_0000000_0001000_0000000L;
+            case 0x41 -> 0b0000000_0000000_0000000_0000000_0000000_0000100_0000000L;
+            case 0x51 -> 0b0000000_0000000_0000000_0000000_0000000_0000010_0000000L;
+            case 0x61 -> 0b0000000_0000000_0000000_0000000_0000000_0000001_0000000L;
+
+            case 0x02 -> 0b0000000_0000000_0000000_0000000_1000000_0000000_0000000L;
+            case 0x12 -> 0b0000000_0000000_0000000_0000000_0100000_0000000_0000000L;
+            case 0x22 -> 0b0000000_0000000_0000000_0000000_0010000_0000000_0000000L;
+            case 0x32 -> 0b0000000_0000000_0000000_0000000_0001000_0000000_0000000L;
+            case 0x42 -> 0b0000000_0000000_0000000_0000000_0000100_0000000_0000000L;
+            case 0x52 -> 0b0000000_0000000_0000000_0000000_0000010_0000000_0000000L;
+            case 0x62 -> 0b0000000_0000000_0000000_0000000_0000001_0000000_0000000L;
+
+            case 0x03 -> 0b0000000_0000000_0000000_1000000_0000000_0000000_0000000L;
+            case 0x13 -> 0b0000000_0000000_0000000_0100000_0000000_0000000_0000000L;
+            case 0x23 -> 0b0000000_0000000_0000000_0010000_0000000_0000000_0000000L;
+            // SKIP 0x33, THIS IS OUR CURRENT LOCATION, DON'T STORE ENEMIES AT IT
+            case 0x43 -> 0b0000000_0000000_0000000_0000100_0000000_0000000_0000000L;
+            case 0x53 -> 0b0000000_0000000_0000000_0000010_0000000_0000000_0000000L;
+            case 0x63 -> 0b0000000_0000000_0000000_0000001_0000000_0000000_0000000L;
+
+            case 0x04 -> 0b0000000_0000000_1000000_0000000_0000000_0000000_0000000L;
+            case 0x14 -> 0b0000000_0000000_0100000_0000000_0000000_0000000_0000000L;
+            case 0x24 -> 0b0000000_0000000_0010000_0000000_0000000_0000000_0000000L;
+            case 0x34 -> 0b0000000_0000000_0001000_0000000_0000000_0000000_0000000L;
+            case 0x44 -> 0b0000000_0000000_0000100_0000000_0000000_0000000_0000000L;
+            case 0x54 -> 0b0000000_0000000_0000010_0000000_0000000_0000000_0000000L;
+            case 0x64 -> 0b0000000_0000000_0000001_0000000_0000000_0000000_0000000L;
+
+            case 0x05 -> 0b0000000_1000000_0000000_0000000_0000000_0000000_0000000L;
+            case 0x15 -> 0b0000000_0100000_0000000_0000000_0000000_0000000_0000000L;
+            case 0x25 -> 0b0000000_0010000_0000000_0000000_0000000_0000000_0000000L;
+            case 0x35 -> 0b0000000_0001000_0000000_0000000_0000000_0000000_0000000L;
+            case 0x45 -> 0b0000000_0000100_0000000_0000000_0000000_0000000_0000000L;
+            case 0x55 -> 0b0000000_0000010_0000000_0000000_0000000_0000000_0000000L;
+            case 0x65 -> 0b0000000_0000001_0000000_0000000_0000000_0000000_0000000L;
+
+            case 0x06 -> 0b1000000_0000000_0000000_0000000_0000000_0000000_0000000L;
+            case 0x16 -> 0b0100000_0000000_0000000_0000000_0000000_0000000_0000000L;
+            case 0x26 -> 0b0010000_0000000_0000000_0000000_0000000_0000000_0000000L;
+            case 0x36 -> 0b0001000_0000000_0000000_0000000_0000000_0000000_0000000L;
+            case 0x46 -> 0b0000100_0000000_0000000_0000000_0000000_0000000_0000000L;
+            case 0x56 -> 0b0000010_0000000_0000000_0000000_0000000_0000000_0000000L;
+            case 0x66 -> 0b0000001_0000000_0000000_0000000_0000000_0000000_0000000L;
+            default -> 0; // The coordinate was not in the grid
+        };
+    }
+
+    public void addRobot(MapLocation loc) {
         MapLocation myLoc = Globals.RC.getLocation();
         int offsetCode = ((loc.x - myLoc.x + 3) << 4) | (loc.y - myLoc.y + 3);
         data |= switch (offsetCode) {
@@ -298,7 +390,7 @@ public class NearbyEnemyInfo {
         };
     }
 
-    public void remove(MapLocation loc) {
+    public void removeRobot(MapLocation loc) {
         MapLocation myLoc = Globals.RC.getLocation();
         int offsetCode = ((loc.x - myLoc.x + 3) << 4) | (loc.y - myLoc.y + 3);
         data &= switch (offsetCode) {
@@ -361,32 +453,74 @@ public class NearbyEnemyInfo {
         };
     }
 
+    // Masks for the locations we would be at after moving
+    private static final long LOC_CENTER_MASK = 0b0000000_0000000_0000000_0001000_0000000_0000000_0000000L;
+    private static final long LOC_NORTH_MASK = 0b0000000_0000000_0001000_0000000_0000000_0000000_0000000L;
+    private static final long LOC_NORTHEAST_MASK = 0b0000000_0000000_0000100_0000000_0000000_0000000_0000000L;
+    private static final long LOC_EAST_MASK = 0b0000000_0000000_0000000_0000100_0000000_0000000_0000000L;
+    private static final long LOC_SOUTHEAST_MASK = 0b0000000_0000000_0000000_0000000_0000100_0000000_0000000L;
+    private static final long LOC_SOUTH_MASK = 0b0000000_0000000_0000000_0000000_0001000_0000000_0000000L;
+    private static final long LOC_SOUTHWEST_MASK = 0b0000000_0000000_0000000_0000000_0010000_0000000_0000000L;
+    private static final long LOC_WEST_MASK = 0b0000000_0000000_0000000_0010000_0000000_0000000_0000000L;
+    private static final long LOC_NORTHWEST_MASK = 0b0000000_0000000_0010000_0000000_0000000_0000000_0000000L;
+
+    // 3x3 kernels for the different directions we could have moved
+    private static final long CHEBY_NORTH_MASK = 0b0000000_0011100_0011100_0011100_0000000_0000000_0000000L;
+    private static final long CHEBY_NORTHEAST_MASK = 0b0000000_0001110_0001110_0001110_0000000_0000000_0000000L;
+    private static final long CHEBY_EAST_MASK = 0b0000000_0000000_0001110_0001110_0001110_0000000_0000000L;
+    private static final long CHEBY_SOUTHEAST_MASK = 0b0000000_0000000_0000000_0001110_0001110_0001110_0000000L;
+    private static final long CHEBY_SOUTH_MASK = 0b0000000_0000000_0000000_0011100_0011100_0011100_0000000L;
+    private static final long CHEBY_SOUTHWEST_MASK = 0b0000000_0000000_0000000_0111000_0111000_0111000_0000000L;
+    private static final long CHEBY_WEST_MASK = 0b0000000_0000000_0111000_0111000_0111000_0000000_0000000L;
+    private static final long CHEBY_NORTHWEST_MASK = 0b0000000_0111000_0111000_0111000_0000000_0000000_0000000L;
+    private static final long CHEBY_CENTER_MASK = 0b0000000_0000000_0011100_0011100_0011100_0000000_0000000L;
+
     public int getNumInCheby1(Direction dir) {
-        return Long.bitCount(data & switch (dir) {
-            case NORTH -> 0b0000000_0011100_0010100_0010100_0000000_0000000_0000000L;
-            case NORTHEAST -> 0b0000000_0001110_0001010_0000110_0000000_0000000_0000000L;
-            case EAST -> 0b0000000_0000000_0001110_0000010_0001110_0000000_0000000L;
-            case SOUTHEAST -> 0b0000000_0000000_0000000_0000110_0001010_0001110_0000000L;
-            case SOUTH -> 0b0000000_0000000_0000000_0010100_0010100_0011100_0000000L;
-            case SOUTHWEST -> 0b0000000_0000000_0000000_0110000_0101000_0111000_0000000L;
-            case WEST -> 0b0000000_0000000_0111000_0100000_0111000_0000000_0000000L;
-            case NORTHWEST -> 0b0000000_0111000_0101000_0110000_0000000_0000000_0000000L;
-            case CENTER -> 0b0000000_0000000_0011100_0010100_0011100_0000000_0000000L;
+        // We can skip flood fill here:
+        // - If there is a wall at the location we are checking, we can't move here
+        // - If there is a wall blocking an enemy, there isn't an enemy there
+        // - No other walls matter
+        return Long.bitCount(data & ~LOC_CENTER_MASK & switch (dir) {
+            case NORTH -> CHEBY_NORTH_MASK & ~LOC_NORTH_MASK;
+            case NORTHEAST -> CHEBY_NORTHEAST_MASK & ~LOC_NORTHEAST_MASK;
+            case EAST -> CHEBY_EAST_MASK & ~LOC_EAST_MASK;
+            case SOUTHEAST -> CHEBY_SOUTHEAST_MASK & ~LOC_SOUTHEAST_MASK;
+            case SOUTH -> CHEBY_SOUTH_MASK & ~LOC_SOUTH_MASK;
+            case SOUTHWEST -> CHEBY_SOUTHWEST_MASK & ~LOC_SOUTHWEST_MASK;
+            case WEST -> CHEBY_WEST_MASK & ~LOC_WEST_MASK;
+            case NORTHWEST -> CHEBY_NORTHWEST_MASK & ~LOC_NORTHWEST_MASK;
+            case CENTER -> CHEBY_CENTER_MASK;
         });
     }
 
     public int getNumInCheby2(Direction dir) {
-        return Long.bitCount(data & switch (dir) {
-            case NORTH -> 0b0111110_0100010_0100010_0100010_0111110_0000000_0000000L;
-            case NORTHEAST -> 0b0011111_0010001_0010001_0010001_0011111_0000000_0000000L;
-            case EAST -> 0b0000000_0011111_0010001_0010001_0010001_0011111_0000000L;
-            case SOUTHEAST -> 0b0000000_0000000_0011111_0010001_0010001_0010001_0011111L;
-            case SOUTH -> 0b0000000_0000000_0111110_0100010_0100010_0100010_0111110L;
-            case SOUTHWEST -> 0b0000000_0000000_1111100_1000100_1000100_1000100_1111100L;
-            case WEST -> 0b0000000_1111100_1000100_1000100_1000100_1111100_0000000L;
-            case NORTHWEST -> 0b1111100_1000100_1000100_1000100_1111100_0000000_0000000L;
-            case CENTER -> 0b0000000_0111110_0100010_0100010_0100010_0111110_0000000L;
-        });
+        // Get the 3x3 within cheby1 of the choice dir
+        long cheby1Mask = switch (dir) {
+            case NORTH -> CHEBY_NORTH_MASK;
+            case NORTHEAST -> CHEBY_NORTHEAST_MASK;
+            case EAST -> CHEBY_EAST_MASK;
+            case SOUTHEAST -> CHEBY_SOUTHEAST_MASK;
+            case SOUTH -> CHEBY_SOUTH_MASK;
+            case SOUTHWEST -> CHEBY_SOUTHWEST_MASK;
+            case WEST -> CHEBY_WEST_MASK;
+            case NORTHWEST -> CHEBY_NORTHWEST_MASK;
+            case CENTER -> CHEBY_CENTER_MASK;
+        };
+
+        // Remove walls
+        long reachable = cheby1Mask & ~walls;
+
+        // Dilate the reachable tiles
+        //
+        // NOTE: We don't have to worry aobut overflow since we store up to cheby3 away
+        reachable |= (reachable >> 7) | (reachable << 7); // North / south
+        reachable |= (reachable >> 1) | (reachable << 1); // East / west
+
+        // Remove walls and cheby1 distances
+        reachable &= ~(walls | cheby1Mask);
+
+        // Return the mask with the enemies
+        return Long.bitCount(data & reachable);
     }
 
     public int getNum() {

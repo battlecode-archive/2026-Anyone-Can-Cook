@@ -205,6 +205,8 @@ public final class Globals {
             MapLocation loc = info.getMapLocation();
             if (info.isWall()) {
                 walls.getNoReload().set(loc);
+                nearbyEnemies.getNoReload().addWall(loc);
+                nearbyAllies.getNoReload().addWall(loc);
                 SqueakComms.squeakWall(loc);
             } else if (info.hasCheeseMine()) {
                 mines.getNoReload().update(loc);
@@ -403,9 +405,9 @@ public final class Globals {
                     return;
                 case BABY_RAT:
                     if (ally) {
-                        nearbyAllies.getNoReload().add(loc);
+                        nearbyAllies.getNoReload().addRobot(loc);
                     } else {
-                        nearbyEnemies.getNoReload().add(loc);
+                        nearbyEnemies.getNoReload().addRobot(loc);
                         SqueakComms.squeakEnemy(loc);
                     }
                     return;
@@ -440,17 +442,19 @@ public final class Globals {
         }
     };
 
-    public static LazyLoaded<NearbyEnemyInfo> nearbyEnemies = new FlagBasedLazyLoaded<NearbyEnemyInfo>(
-            new NearbyEnemyInfo()) {
+    public static LazyLoaded<NearbyRobotInfo> nearbyEnemies = new FlagBasedLazyLoaded<NearbyRobotInfo>(
+            new NearbyRobotInfo()) {
         protected void reloadImpl() throws GameActionException {
             nearbyRobotInfos.get();
+            nearbyMapInfos.get();
         }
     };
 
-    public static LazyLoaded<NearbyEnemyInfo> nearbyAllies = new FlagBasedLazyLoaded<NearbyEnemyInfo>(
-            new NearbyEnemyInfo()) {
+    public static LazyLoaded<NearbyRobotInfo> nearbyAllies = new FlagBasedLazyLoaded<NearbyRobotInfo>(
+            new NearbyRobotInfo()) {
         protected void reloadImpl() throws GameActionException {
             nearbyRobotInfos.get();
+            nearbyMapInfos.get();
         }
     };
 
@@ -459,8 +463,9 @@ public final class Globals {
     public static LazyLoaded<POIInfo> pointsOfInterest = new FlagBasedLazyLoaded<POIInfo>(new POIInfo()) {
         protected void reloadImpl() throws GameActionException {
             POI[] pois = ArrayComms.readPOIs();
-            for(int i = pois.length; --i>=0;){
-                if(pois[i]==null || pois[i].loc==null || pois[i].id == POI.ID.EMPTY) continue;
+            for (int i = pois.length; --i >= 0;) {
+                if (pois[i] == null || pois[i].loc == null || pois[i].id == POI.ID.EMPTY)
+                    continue;
                 data.put(pois[i]);
             }
         }
