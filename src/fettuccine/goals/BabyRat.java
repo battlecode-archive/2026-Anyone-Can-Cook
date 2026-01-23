@@ -122,8 +122,7 @@ public class BabyRat {
                 Globals.RC.setIndicatorString("Messenger message: " + Globals.currentMessage.loc);
                 BugNavGoal.evaluate(weight, closestAllyKing);
 
-                if (Globals.RC.getLocation().distanceSquaredTo(Globals.allyRatKings.get()
-                        .getClosest(Globals.RC.getLocation())) <= GameConstants.SQUEAK_RADIUS_SQUARED) {
+                if (Globals.RC.getLocation().distanceSquaredTo(closestAllyKing) <= GameConstants.SQUEAK_RADIUS_SQUARED) {
                     SqueakComms.squeakPOIMessage(Globals.currentMessage);
                     Globals.currentMessage = null;
                     role = RatRole.ARMY;
