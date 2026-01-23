@@ -42,7 +42,10 @@ public class BabyRat {
 
         // If we know about a cat, avoid it
         if (!Globals.cats.get().isEmpty()) {
-            AvoidCat.evaluate(weight);
+            MapLocation closestCat = Globals.cats.get().getClosest(Globals.RC.getLocation());
+            if (Globals.RC.getRoundNum() - Globals.cats.get().getLastUpdate(closestCat) < 10) {
+                AvoidCat.evaluate(weight);
+            }
         }
 
         // If we know about an enemy rat king, fight it
@@ -119,8 +122,7 @@ public class BabyRat {
                 Globals.RC.setIndicatorString("Messenger message: " + Globals.currentMessage.loc);
                 BugNavGoal.evaluate(weight, closestAllyKing);
 
-                if (Globals.RC.getLocation().distanceSquaredTo(Globals.allyRatKings.get()
-                        .getClosest(Globals.RC.getLocation())) <= GameConstants.SQUEAK_RADIUS_SQUARED) {
+                if (Globals.RC.getLocation().distanceSquaredTo(closestAllyKing) <= GameConstants.SQUEAK_RADIUS_SQUARED) {
                     SqueakComms.squeakPOIMessage(Globals.currentMessage);
                     Globals.currentMessage = null;
                     role = RatRole.ARMY;

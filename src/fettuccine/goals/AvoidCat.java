@@ -45,15 +45,22 @@ public class AvoidCat {
                 // Squeak the cat's location
                 SqueakComms.squeakCat(catInfo.getID(), catInfo.getLocation());
 
-                if (Globals.enemyRatKings.get().isEmpty()) {
-                    // Run away from nearest ally king
-                    baitCat(weight, Globals.allyRatKings.get().getClosest(myLoc).directionTo(myLoc), catLoc);
+                if (Globals.RC.getType() == UnitType.RAT_KING) {
+                    // Rat kings always want to run away
+                    // sneakAwayFromCats should do that
+                    sneakAwayFromCats(weight);
                     return;
                 } else {
-                    // Run towards nearest enemy king
-                    baitCat(weight, myLoc.directionTo(Globals.enemyRatKings.get().getClosest(myLoc)),
-                            catLoc);
-                    return;
+                    if (Globals.enemyRatKings.get().isEmpty()) {
+                        // Run away from nearest ally king
+                        baitCat(weight, Globals.allyRatKings.get().getClosest(myLoc).directionTo(myLoc), catLoc);
+                        return;
+                    } else {
+                        // Run towards nearest enemy king
+                        baitCat(weight, myLoc.directionTo(Globals.enemyRatKings.get().getClosest(myLoc)),
+                                catLoc);
+                        return;
+                    }
                 }
             }
 

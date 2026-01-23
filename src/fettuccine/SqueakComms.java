@@ -114,6 +114,7 @@ public class SqueakComms {
         // No one who runs after us responded with a squeak.
         if (Globals.currentMessage != null) {
             BabyRat.role = BabyRat.RatRole.MESSENGER;
+            cachedPOI = null;
         }
     }
 
@@ -204,6 +205,7 @@ public class SqueakComms {
                         // Globals.currentMessage = poi;
                         // We should try to hand-off the squeak to someone else
                         squeakPOIMessage(poi);
+                        cachedPOI = poi;
                     } else {
                         // Someone else is handling the POI
                         //
@@ -402,7 +404,5 @@ public class SqueakComms {
         cachedSqueakID = ID.POI_MESSAGE;
         int locBits = Encode.absoluteLoc(poi.loc);
         cachedSqueak = ID.POI_MESSAGE | (locBits << 4) | (poi.id << 16);
-
-        cachedPOI = poi;
     }
 }
