@@ -1,6 +1,7 @@
 package fettuccine.goals;
 
 import fettuccine.Globals;
+import fettuccine.data.NearbyRobotInfo;
 import fettuccine.Actions;
 import fettuccine.util.FastMath;
 import battlecode.common.*;
@@ -16,16 +17,8 @@ public class FightBabyRat {
         if (Globals.RC.getCarrying() == null) {
             // Not carrying a rat
 
-            MapLocation nearestEnemy = Globals.nearbyEnemies.get().getNearest();
-            if (nearestEnemy == null) {
-                System.out.println("NEARESTENEMY IS NULL");
-            }
-            Globals.RC.setIndicatorDot(nearestEnemy, 255, 0, 0);
-            int chebyshevDistance = FastMath.chebyshevDistance(nearestEnemy,
-                    Globals.RC.getLocation());
-             Globals.RC.setIndicatorDot(new MapLocation(chebyshevDistance,
-             chebyshevDistance), 255, 255, 255);
-            switch (chebyshevDistance) {
+            NearbyRobotInfo nearbyEnemies = Globals.nearbyEnemies.get();
+            switch (nearbyEnemies.getNearestDist(Direction.CENTER)) {
                 case 0:
                     // something is majorly wrong
                     // FIXME remove resign
@@ -87,7 +80,7 @@ public class FightBabyRat {
                 default:
                     // Move towards nearest enemy
                     // TODO: change to make repositioning smarter
-                    BugNavGoal.evaluate(weight, nearestEnemy);
+                    BugNavGoal.evaluate(weight, nearbyEnemies.getNearest());
                     break;
             }
         } else {
@@ -127,7 +120,9 @@ public class FightBabyRat {
             alwaysInRange = true;
         }
 
-        Globals.RC.setIndicatorString(microCenter+", "+microNorth+", "+microNorthEast+", "+microEast+", "+microSouthEast+", "+microSouth+", "+microSouthWest+", "+microWest+", "+microNorthWest);
+        Globals.RC.setIndicatorString(
+                microCenter + ", " + microNorth + ", " + microNorthEast + ", " + microEast + ", " + microSouthEast
+                        + ", " + microSouth + ", " + microSouthWest + ", " + microWest + ", " + microNorthWest);
 
         MicroInfo2 bestMicro = microCenter;
         if (microNorth.isBetter(bestMicro))
@@ -149,7 +144,7 @@ public class FightBabyRat {
 
         Direction bestTurnDir = getBestTurnDir(Globals.RC.getLocation().add(bestMicro.dir));
 
-        //Globals.RC.setIndicatorString("XSquare micro chose "+bestMicro.dir);
+        // Globals.RC.setIndicatorString("XSquare micro chose "+bestMicro.dir);
 
         Actions.pushAction((char) weight, Actions.ID.STRAFE, bestTurnDir, bestMicro.dir);
     }
@@ -252,9 +247,11 @@ public class FightBabyRat {
         }
 
         @Override
-        public String toString(){
-            if(!canMove) return dir+" cantmove";
-            return dir+","+moveNumAlliesCheby1+","+moveNumAlliesCheby2+","+moveNumEnemiesCheby1+","+moveNumEnemiesCheby2+","+safe()+","+inRange() + ","+minDistanceToEnemy;
+        public String toString() {
+            if (!canMove)
+                return dir + " cantmove";
+            return dir + "," + moveNumAlliesCheby1 + "," + moveNumAlliesCheby2 + "," + moveNumEnemiesCheby1 + ","
+                    + moveNumEnemiesCheby2 + "," + safe() + "," + inRange() + "," + minDistanceToEnemy;
         }
     }
 
@@ -270,7 +267,7 @@ public class FightBabyRat {
 
         Direction bestDir = Direction.CENTER;
         int bestScore = -1;
-        MapLocation nearestEnemy = Globals.nearbyEnemies.get().getNearest();
+        NearbyRobotInfo nearbyEnemies = Globals.nearbyEnemies.get();
 
         // Get the best movement direction
         // TODO: unroll
@@ -280,24 +277,24 @@ public class FightBabyRat {
             }
             int score = 0;
             // We don't want to move ourselves into cheby2 ever
-            if (Globals.nearbyEnemies.get().getNumInCheby2(directions[i]) > 0) {
+            if (nearbyEnemies.getNumInCheby2(directions[i]) > 0) {
                 score = -100;
-                Globals.RC.setIndicatorDot(myLoc.add(directions[i]),255, 0, 100);
+                Globals.RC.setIndicatorDot(myLoc.add(directions[i]), 255, 0, 100);
             }
             // We want to maintain cheby3 distance
-            if (FastMath.chebyshevDistance(myLoc.add(directions[i]), nearestEnemy) == 3) {
-                score+=10;
+            if (nearbyEnemies.getNearestDist(directions[i]) == 3) {
+                score += 10;
             }
-            // We want to move out of the way of our teammates so they too can get in cheby3 distance (wall)
+            // We want to move out of the way of our teammates so they too can get in cheby3
+            // distance (wall)
             int teammatesInTheWay = Globals.nearbyAllies.get().getNumInCheby1(directions[i]);
-            score-=teammatesInTheWay;
+            score -= teammatesInTheWay;
 
             if (score > bestScore) {
                 bestScore = score;
                 bestDir = directions[i];
             }
         }
-
 
         // Get the best turn direction
         // TODO: loop through every direction again
