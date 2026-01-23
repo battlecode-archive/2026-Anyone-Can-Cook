@@ -9,7 +9,7 @@ public class NearbyRobotInfo {
     // We want to store the map of enemies around us. We do this by assigning a bit
     // to each location.
     long data;
-    long walls;
+    static long walls;
 
     public static final long FULL_MASK = 0b1111111_1111111_1111111_1111111_1111111_1111111_1111111L;
 
@@ -197,62 +197,37 @@ public class NearbyRobotInfo {
             case NORTHWEST -> NW_BITMASK;
             default -> FULL_MASK;
         };
-        walls &= switch (dir) {
-            case NORTH -> N_BITMASK;
-            case NORTHEAST -> NE_BITMASK;
-            case EAST -> E_BITMASK;
-            case SOUTHEAST -> SE_BITMASK;
-            case SOUTH -> S_BITMASK;
-            case SOUTHWEST -> SW_BITMASK;
-            case WEST -> W_BITMASK;
-            case NORTHWEST -> NW_BITMASK;
-            default -> FULL_MASK;
-        };
     }
 
-    public void updateMove(Direction dir) {
+    // NOTE: This must be called on the class after moving
+    public static void updateWallsMove(Direction dir) {
         switch (dir) {
             case NORTH:
-                data >>= 7;
                 walls >>= 7;
                 break;
             case NORTHEAST:
-                data &= 0b0111111_0111111_0111111_0111111_0111111_0111111_0111111L;
-                data >>= 6;
                 walls &= 0b0111111_0111111_0111111_0111111_0111111_0111111_0111111L;
                 walls >>= 6;
                 break;
             case EAST:
-                data &= 0b0111111_0111111_0111111_0111111_0111111_0111111_0111111L;
-                data <<= 1;
                 walls &= 0b0111111_0111111_0111111_0111111_0111111_0111111_0111111L;
                 walls <<= 1;
                 break;
             case SOUTHEAST:
-                data &= 0b0111111_0111111_0111111_0111111_0111111_0111111_0111111L;
-                data <<= 8;
                 walls &= 0b0111111_0111111_0111111_0111111_0111111_0111111_0111111L;
                 walls <<= 8;
                 break;
             case SOUTH:
-                data <<= 7;
-                walls <<= 7;
                 break;
             case SOUTHWEST:
-                data &= 0b1111110_1111110_1111110_1111110_1111110_1111110_1111110L;
-                data <<= 6;
                 walls &= 0b1111110_1111110_1111110_1111110_1111110_1111110_1111110L;
                 walls <<= 6;
                 break;
             case WEST:
-                data &= 0b1111110_1111110_1111110_1111110_1111110_1111110_1111110L;
-                data >>= 1;
                 walls &= 0b1111110_1111110_1111110_1111110_1111110_1111110_1111110L;
                 walls >>= 1;
                 break;
             case NORTHWEST:
-                data &= 0b1111110_1111110_1111110_1111110_1111110_1111110_1111110L;
-                data >>= 8;
                 walls &= 0b1111110_1111110_1111110_1111110_1111110_1111110_1111110L;
                 walls >>= 8;
                 break;
@@ -260,11 +235,50 @@ public class NearbyRobotInfo {
                 // Do nothing
         }
         // Eliminate any overflow and remove center from enemy list
-        data &= 0b1111111_1111111_1111111_1110111_1111111_1111111_1111111L;
         walls &= 0b1111111_1111111_1111111_1110111_1111111_1111111_1111111L;
     }
 
-    public void addWall(MapLocation loc) {
+    // NOTE: This must be called for each instance after moving
+    public void updateMove(Direction dir) {
+        switch (dir) {
+            case NORTH:
+                data >>= 7;
+                break;
+            case NORTHEAST:
+                data &= 0b0111111_0111111_0111111_0111111_0111111_0111111_0111111L;
+                data >>= 6;
+                break;
+            case EAST:
+                data &= 0b0111111_0111111_0111111_0111111_0111111_0111111_0111111L;
+                data <<= 1;
+                break;
+            case SOUTHEAST:
+                data &= 0b0111111_0111111_0111111_0111111_0111111_0111111_0111111L;
+                data <<= 8;
+                break;
+            case SOUTH:
+                data <<= 7;
+                break;
+            case SOUTHWEST:
+                data &= 0b1111110_1111110_1111110_1111110_1111110_1111110_1111110L;
+                data <<= 6;
+                break;
+            case WEST:
+                data &= 0b1111110_1111110_1111110_1111110_1111110_1111110_1111110L;
+                data >>= 1;
+                break;
+            case NORTHWEST:
+                data &= 0b1111110_1111110_1111110_1111110_1111110_1111110_1111110L;
+                data >>= 8;
+                break;
+            case CENTER:
+                // Do nothing
+        }
+        // Eliminate any overflow and remove center from enemy list
+        data &= 0b1111111_1111111_1111111_1110111_1111111_1111111_1111111L;
+    }
+
+    public static void addWall(MapLocation loc) {
         MapLocation myLoc = Globals.RC.getLocation();
         int offsetCode = ((loc.x - myLoc.x + 3) << 4) | (loc.y - myLoc.y + 3);
         walls |= switch (offsetCode) {

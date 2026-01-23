@@ -4,43 +4,57 @@ import battlecode.common.*;
 import fettuccine.*;
 
 public class CollectCheese {
+
+    private static MapLocation lastLoc = null;
+    private static int lastRound = -1;
+
     public static void evaluate(int weight) throws GameActionException {
-        // Always collect any cheese in range
+        // If we already picked up the cheese, no need to re-calculate
         MapLocation myLoc = Globals.RC.getLocation();
-        if (Globals.RC.canPickUpCheese(myLoc)) {
-            Actions.pickUpCheese(myLoc);
+        int round = Globals.RC.getRoundNum();
+        if (!myLoc.equals(lastLoc) || round != lastRound) {
+            lastLoc = myLoc;
+            lastRound = round;
+
+            if (Globals.RC.canPickUpCheese(myLoc)) {
+                Actions.pickUpCheese(myLoc);
+            }
+            MapLocation pickUpLoc = myLoc.add(Direction.NORTH);
+            if (Globals.RC.canPickUpCheese(pickUpLoc)) {
+                Actions.pickUpCheese(pickUpLoc);
+            }
+            pickUpLoc = myLoc.add(Direction.NORTHEAST);
+            if (Globals.RC.canPickUpCheese(pickUpLoc)) {
+                Actions.pickUpCheese(pickUpLoc);
+            }
+            pickUpLoc = myLoc.add(Direction.EAST);
+            if (Globals.RC.canPickUpCheese(pickUpLoc)) {
+                Actions.pickUpCheese(pickUpLoc);
+            }
+            pickUpLoc = myLoc.add(Direction.SOUTHEAST);
+            if (Globals.RC.canPickUpCheese(pickUpLoc)) {
+                Actions.pickUpCheese(pickUpLoc);
+            }
+            pickUpLoc = myLoc.add(Direction.SOUTH);
+            if (Globals.RC.canPickUpCheese(pickUpLoc)) {
+                Actions.pickUpCheese(pickUpLoc);
+            }
+            pickUpLoc = myLoc.add(Direction.SOUTHWEST);
+            if (Globals.RC.canPickUpCheese(pickUpLoc)) {
+                Actions.pickUpCheese(pickUpLoc);
+            }
+            pickUpLoc = myLoc.add(Direction.WEST);
+            if (Globals.RC.canPickUpCheese(pickUpLoc)) {
+                Actions.pickUpCheese(pickUpLoc);
+            }
+            pickUpLoc = myLoc.add(Direction.NORTHWEST);
+            if (Globals.RC.canPickUpCheese(pickUpLoc)) {
+                Actions.pickUpCheese(pickUpLoc);
+            }
         }
-        MapLocation pickUpLoc = myLoc.add(Direction.NORTH);
-        if (Globals.RC.canPickUpCheese(pickUpLoc)) {
-            Actions.pickUpCheese(pickUpLoc);
-        }
-        pickUpLoc = myLoc.add(Direction.NORTHEAST);
-        if (Globals.RC.canPickUpCheese(pickUpLoc)) {
-            Actions.pickUpCheese(pickUpLoc);
-        }
-        pickUpLoc = myLoc.add(Direction.EAST);
-        if (Globals.RC.canPickUpCheese(pickUpLoc)) {
-            Actions.pickUpCheese(pickUpLoc);
-        }
-        pickUpLoc = myLoc.add(Direction.SOUTHEAST);
-        if (Globals.RC.canPickUpCheese(pickUpLoc)) {
-            Actions.pickUpCheese(pickUpLoc);
-        }
-        pickUpLoc = myLoc.add(Direction.SOUTH);
-        if (Globals.RC.canPickUpCheese(pickUpLoc)) {
-            Actions.pickUpCheese(pickUpLoc);
-        }
-        pickUpLoc = myLoc.add(Direction.SOUTHWEST);
-        if (Globals.RC.canPickUpCheese(pickUpLoc)) {
-            Actions.pickUpCheese(pickUpLoc);
-        }
-        pickUpLoc = myLoc.add(Direction.WEST);
-        if (Globals.RC.canPickUpCheese(pickUpLoc)) {
-            Actions.pickUpCheese(pickUpLoc);
-        }
-        pickUpLoc = myLoc.add(Direction.NORTHWEST);
-        if (Globals.RC.canPickUpCheese(pickUpLoc)) {
-            Actions.pickUpCheese(pickUpLoc);
+
+        if (!Actions.canMove()) {
+            return;
         }
 
         // Calculate bugnav to each cheese

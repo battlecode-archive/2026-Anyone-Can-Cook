@@ -280,7 +280,6 @@ public class Actions {
         Globals.allyRatKings.reset();
         Globals.cats.reset();
         Globals.mines.reset();
-        Globals.walls.reset();
     }
 
     public static void buildRat(MapLocation loc) throws GameActionException {
@@ -315,23 +314,24 @@ public class Actions {
     public static void endTurn() throws GameActionException {
         SqueakComms.sendSqueak();
         MapLocation lastLoc = Globals.RC.getLocation();
+        if (Globals.expectedTurn != Globals.RC.getRoundNum()) {
+            throw new RuntimeException("BYTECODE OVERFLOW");
+        }
         Clock.yield();
+        Globals.expectedTurn++;
         MapLocation myLoc = Globals.RC.getLocation();
-        if (lastLoc != myLoc) {
-            if (Globals.RC.getType().isBabyRatType()) {
-                while (!lastLoc.equals(myLoc)) {
-                    Direction dir = lastLoc.directionTo(myLoc);
-                    Globals.nearbyEnemies.getNoReload().updateMove(dir);
-                    Globals.nearbyAllies.getNoReload().updateMove(dir);
-                    lastLoc = lastLoc.add(dir);
-                }
-            } else {
-                Globals.nearbyEnemies.getNoReload().clear();
-                Globals.nearbyEnemies.getNoReload().clear();
-                ArrayComms.heartbeat();
+        if (Globals.RC.getType().isRatKingType()) {
+            ArrayComms.heartbeat();
+        } else if (lastLoc != myLoc) {
+            // Our location can only change between turns if we are carried
+            while (!lastLoc.equals(myLoc)) {
+                Direction dir = lastLoc.directionTo(myLoc);
+                NearbyRobotInfo.updateWallsMove(dir);
+                Globals.nearbyEnemies.getNoReload().updateMove(dir);
+                Globals.nearbyAllies.getNoReload().updateMove(dir);
+                lastLoc = lastLoc.add(dir);
             }
             Globals.mines.reset();
-            Globals.walls.reset();
         }
         Globals.nearbyEnemies.getNoReload().clear(Globals.RC.getDirection());
         Globals.nearbyAllies.getNoReload().clear(Globals.RC.getDirection());
@@ -414,6 +414,7 @@ public class Actions {
             Globals.RC.turn(dir);
         }
         Globals.RC.move(dir);
+        NearbyRobotInfo.updateWallsMove(dir);
         if (Globals.RC.getType().isBabyRatType()) {
             Globals.nearbyEnemies.getNoReload().updateMove(dir);
             Globals.nearbyAllies.getNoReload().updateMove(dir);
@@ -432,7 +433,6 @@ public class Actions {
         Globals.enemyRatKings.reset();
         Globals.cats.reset();
         Globals.mines.reset();
-        Globals.walls.reset();
     }
 
     public static void pickUpCheese(MapLocation loc) throws GameActionException {
@@ -499,7 +499,6 @@ public class Actions {
         Globals.enemyRatKings.reset();
         Globals.cats.reset();
         Globals.mines.reset();
-        Globals.walls.reset();
     }
 
     // FIXME: strafe really shouldn't have to check for turnedCenter or movedCenter.
@@ -529,6 +528,7 @@ public class Actions {
                 Globals.RC.turn(turnDir);
             }
         }
+        NearbyRobotInfo.updateWallsMove(moveDir);
         if (Globals.RC.getType().isBabyRatType()) {
             Globals.nearbyEnemies.getNoReload().updateMove(moveDir);
             Globals.nearbyAllies.getNoReload().updateMove(moveDir);
@@ -547,6 +547,5 @@ public class Actions {
         Globals.enemyRatKings.reset();
         Globals.cats.reset();
         Globals.mines.reset();
-        Globals.walls.reset();
     }
 }

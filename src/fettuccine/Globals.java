@@ -13,6 +13,9 @@ public final class Globals {
 
     public static MapLocation MAP_CENTER;
 
+    // Used for overflow detection
+    public static int expectedTurn;
+
     public static int getCurrentNumRats() {
         return (RC.getCurrentRatCost() - GameConstants.BUILD_ROBOT_BASE_COST)
                 * GameConstants.NUM_ROBOTS_FOR_COST_INCREASE
@@ -21,12 +24,6 @@ public final class Globals {
 
     // If this is set, we are the designated message carrier
     public static POI currentMessage;
-
-    public static LazyLoaded<MapData> walls = new FlagBasedLazyLoaded<MapData>() {
-        protected void reloadImpl() throws GameActionException {
-            nearbyMapInfos.get();
-        }
-    };
 
     public static LazyLoaded<MapInfo[]> nearbyMapInfos = new SimpleLazyLoaded<MapInfo[]>() {
         protected void reload() throws GameActionException {
@@ -204,9 +201,7 @@ public final class Globals {
         private void updateFromMapInfo(MapInfo info) throws GameActionException {
             MapLocation loc = info.getMapLocation();
             if (info.isWall()) {
-                walls.getNoReload().set(loc);
-                nearbyEnemies.getNoReload().addWall(loc);
-                nearbyAllies.getNoReload().addWall(loc);
+                NearbyRobotInfo.addWall(loc);
                 SqueakComms.squeakWall(loc);
             } else if (info.hasCheeseMine()) {
                 mines.getNoReload().update(loc);
@@ -474,9 +469,10 @@ public final class Globals {
     public static void init(RobotController rc) throws GameActionException {
         RC = rc;
         MapData.init();
-        walls.set(new MapData());
 
         BUG_NAV = new BugNav();
+
+        expectedTurn = Globals.RC.getRoundNum();
 
         MAP_CENTER = new MapLocation(Globals.RC.getMapWidth() / 2, Globals.RC.getMapHeight() / 2);
 
