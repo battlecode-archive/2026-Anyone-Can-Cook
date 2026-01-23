@@ -213,9 +213,6 @@ public class SqueakComms {
                         }
                     }
                 }
-                // If we are a rat king (or a baby rat), put the POI in our memory
-                if(Globals.pointsOfInterest.indexOf(poi.toString())==-1)
-                    Globals.pointsOfInterest.append(poi.toString());
                 break;
             }
             default:

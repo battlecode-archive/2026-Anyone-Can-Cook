@@ -12,23 +12,19 @@ public class Rush {
         int newNumCheeseMines = Globals.mines.get().size;
         if (newNumCheeseMines > numCheeseMines && newNumCheeseMines > 1) {
             // Logic for sending a messenger rat home
+            // TODO: prevent multiple message triggering
             POI cheeseMine = new POI(POI.ID.CHEESE_MINE, Globals.mines.get().getClosest(Globals.RC.getLocation()));
-            if (Globals.pointsOfInterest.get().put(cheeseMine)) {
-                SqueakComms.squeakPOIMessage(cheeseMine);
-            }
+            SqueakComms.squeakPOIMessage(cheeseMine);
         }
 
         // Then check for a good choke point or cheese mine on the opponent's side of
         // the map
         if (newNumCheeseMines > numCheeseMines && foundEnemyCheeseMine() /* || we find a lot of walls */) {
+            // TODO: prevent multiple message triggering
             // Logic for sending a messenger rat home
             POI stoppingPOI = new POI(POI.ID.CHEESE_MINE, Globals.mines.get().getClosest(Globals.RC.getLocation()));
-            if (Globals.pointsOfInterest.get().put(stoppingPOI)) {
-                SqueakComms.squeakPOIMessage(stoppingPOI);
-
-                BabyRat.rushStoppingPOI = stoppingPOI;
-                return;
-            }
+            BabyRat.rushStoppingPOI = stoppingPOI;
+            return;
         }
 
         // If we moved, check if we need to update our target

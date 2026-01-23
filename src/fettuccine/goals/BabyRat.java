@@ -54,9 +54,9 @@ public class BabyRat {
         switch (role) {
             case RatRole.ARMY:
                 POI poi = ArrayComms.readPOI(0);
-                //Globals.RC.setIndicatorString("ARMY POI: " + poi);
+                Globals.RC.setIndicatorString("ARMY POI: " + poi);
                 if (poi == null) {
-                    //FIXME: remove resign
+                    // FIXME: remove resign
                     System.out.println("POI at index 0 is NULL. RESIGNING");
                     Globals.RC.resign();
                     return;
@@ -111,10 +111,16 @@ public class BabyRat {
                 break;
 
             case RatRole.MESSENGER:
-                //Globals.RC.setIndicatorString("Messenger message: " + Globals.currentMessage);
+                // TODO: transition intelligently to a role (instead of defaulting to ARMY)
+                Globals.RC.setIndicatorString("Messenger message: " + Globals.currentMessage);
+                // TODO: Exit message mode if our message appears in the global comms
                 BugNavGoal.evaluate(weight, closestAllyKing);
 
-                // TODO: squeak the message
+                // squeak the message
+                if(Globals.RC.getLocation().distanceSquaredTo(Globals.allyRatKings.get().getClosest(Globals.RC.getLocation()))<=GameConstants.SQUEAK_RADIUS_SQUARED){
+                    SqueakComms.squeakPOIMessage(Globals.currentMessage);
+                    role = RatRole.ARMY;
+                }
                 break;
         }
 
