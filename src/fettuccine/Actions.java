@@ -345,39 +345,37 @@ public class Actions {
     }
 
     // FIXME: add real dirt removing logic, not this mess
-    private static void removeDirt() {
+    private static void removeDirt() throws GameActionException {
         if (!Globals.RC.isActionReady()) {
             return;
         }
         MapLocation myLoc = Globals.RC.getLocation();
         MapLocation nextLoc = myLoc.add(Globals.RC.getDirection());
-        if (!Globals.RC.canRemoveDirt(nextLoc))
+        if (!Globals.RC.canRemoveDirt(nextLoc)) {
             return;
+        }
 
-        try {
-            int count = 0;
-            if (Globals.RC.canSenseLocation(nextLoc.add(Direction.NORTH))
-                    && !Globals.RC.senseMapInfo(nextLoc.add(Direction.NORTH)).isPassable()) {
-                ++count;
-            }
-            if (Globals.RC.canSenseLocation(nextLoc.add(Direction.SOUTH))
-                    && !Globals.RC.senseMapInfo(nextLoc.add(Direction.SOUTH)).isPassable()) {
-                ++count;
-            }
-            if (Globals.RC.canSenseLocation(nextLoc.add(Direction.EAST))
-                    && !Globals.RC.senseMapInfo(nextLoc.add(Direction.EAST)).isPassable()) {
-                ++count;
-            }
-            if (Globals.RC.canSenseLocation(nextLoc.add(Direction.WEST))
-                    && !Globals.RC.senseMapInfo(nextLoc.add(Direction.WEST)).isPassable()) {
-                ++count;
-            }
+        int count = 0;
+        if (Globals.RC.canSenseLocation(nextLoc.add(Direction.NORTH))
+                && !Globals.RC.senseMapInfo(nextLoc.add(Direction.NORTH)).isPassable()) {
+            ++count;
+        }
+        if (Globals.RC.canSenseLocation(nextLoc.add(Direction.SOUTH))
+                && !Globals.RC.senseMapInfo(nextLoc.add(Direction.SOUTH)).isPassable()) {
+            ++count;
+        }
+        if (Globals.RC.canSenseLocation(nextLoc.add(Direction.EAST))
+                && !Globals.RC.senseMapInfo(nextLoc.add(Direction.EAST)).isPassable()) {
+            ++count;
+        }
+        if (Globals.RC.canSenseLocation(nextLoc.add(Direction.WEST))
+                && !Globals.RC.senseMapInfo(nextLoc.add(Direction.WEST)).isPassable()) {
+            ++count;
+        }
 
-            System.out.println("Removing dirt? Count: " + count);
-            if ((count >= 2)) {
-                Globals.RC.removeDirt(nextLoc);
-            }
-        } catch (Exception e) {
+        System.out.println("Removing dirt? Count: " + count);
+        if ((count >= 2)) {
+            removeDirt(nextLoc);
         }
     }
 

@@ -13,6 +13,9 @@ public class RatKing {
         // Collect cheese
         CollectCheese.evaluate(weight);
 
+        // Attack anyone you can
+        RatKingAttack.evaluate(weight / 2);
+
         POI poi = ArrayComms.readPOI(0);
         if (poi == null) {
             ArrayComms.writePOI(0, new POI(POI.ID.RUSH, Globals.RC.getLocation()));
@@ -22,7 +25,9 @@ public class RatKing {
             case POI.ID.RUSH:
                 // Spawn rats if we either have less than 16, or we see an enemy
                 if (Globals.getCurrentNumRats() < 16
-                        || Globals.nearbyAllies.get().getNum() < Globals.nearbyEnemies.get().getNum()) {
+                        || Globals.nearbyAllies.get().getNum() < Globals.nearbyEnemies.get().getNum()
+                        || Globals.RC.senseNearbyRobots(-1, Globals.RC.getTeam().opponent()).length > 5) {
+                    System.out.println("Spawning baby");
                     SpawnRat.evaluate(weight);
                 }
 
@@ -33,7 +38,11 @@ public class RatKing {
                     BugNavGoal.evaluate(weight, Globals.mines.get().getClosest(Globals.RC.getLocation()));
                 } else {
                     // If we don't know about a cheese mine, move to follow the rush
-                    BugNavGoal.evaluate(weight, poi.loc);
+                    // But don't get closer than 30 becuase we don't want to get overwhelmed
+                    if (!Globals.RC.getLocation().isWithinDistanceSquared(poi.loc, 30)) {
+                        BugNavGoal.evaluate(weight, poi.loc);
+                    }
+
                 }
 
                 // TODO: logic for updating the POI if we receive info
