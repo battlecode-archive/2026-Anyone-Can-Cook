@@ -13,6 +13,9 @@ public class RatKing {
         // Collect cheese
         CollectCheese.evaluate(weight);
 
+        // Attack anyone you can
+        RatKingAttack.evaluate(weight);
+
         POI poi = ArrayComms.readPOI(0);
         if (poi == null) {
             ArrayComms.writePOI(0, new POI(POI.ID.RUSH, Globals.RC.getLocation()));
