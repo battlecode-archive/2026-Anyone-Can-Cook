@@ -35,7 +35,7 @@ public class BabyRat {
         }
 
         // If we know about an enemy baby rat, fight it
-        if (Globals.nearbyEnemies.get().getNum() > 0) {
+        if (Globals.nearbyEnemies.get().getNearestDist(Direction.CENTER) <= 4) {
             FightBabyRat.evaluate(weight);
             return;
         }

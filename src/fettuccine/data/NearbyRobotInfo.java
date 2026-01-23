@@ -493,6 +493,14 @@ public class NearbyRobotInfo {
         });
     }
 
+    public long dilate(long value) {
+        value |= (value >> 7) | ((value << 7) & FULL_MASK); // North / south
+        // East / west
+        value |= ((value & 0b1111110_1111110_1111110_1111110_1111110_1111110_1111110L) >> 1)
+                | ((value & 0b0111111_0111111_0111111_0111111_0111111_0111111_0111111L) << 1);
+        return value;
+    }
+
     public int getNumInCheby2(Direction dir) {
         // Get the 3x3 within cheby1 of the choice dir
         long cheby1Mask = switch (dir) {
@@ -511,10 +519,7 @@ public class NearbyRobotInfo {
         long reachable = cheby1Mask & ~walls;
 
         // Dilate the reachable tiles
-        //
-        // NOTE: We don't have to worry aobut overflow since we store up to cheby3 away
-        reachable |= (reachable >> 7) | (reachable << 7); // North / south
-        reachable |= (reachable >> 1) | (reachable << 1); // East / west
+        reachable = dilate(reachable);
 
         // Remove walls and cheby1 distances
         reachable &= ~(walls | cheby1Mask);
@@ -540,11 +545,7 @@ public class NearbyRobotInfo {
         // Remove walls
         long reachable = cheby1Mask & ~walls;
 
-        // Dilate the reachable tiles
-        //
-        // NOTE: We don't have to worry aobut overflow since we store up to cheby3 away
-        reachable |= (reachable >> 7) | (reachable << 7); // North / south
-        reachable |= (reachable >> 1) | (reachable << 1); // East / west
+        reachable = dilate(reachable);
 
         // Remove walls
         reachable &= ~walls;
@@ -552,11 +553,7 @@ public class NearbyRobotInfo {
         // We want to ignore cheby 2 when calculating cheby 3
         long reachable2 = reachable;
 
-        // Dilate the reachable tiles
-        reachable |= (reachable >> 7) | ((reachable << 7) & FULL_MASK); // North / south
-        // East / west
-        reachable |= ((reachable & 0b1111110_1111110_1111110_1111110_1111110_1111110_1111110L) >> 1)
-                | ((reachable & 0b0111111_0111111_0111111_0111111_0111111_0111111_0111111L) << 1);
+        reachable = dilate(reachable);
 
         // Remove the walls and cheby2 reachable tiles to only get cheby 3 reachable
         reachable &= ~(walls | reachable2);
@@ -565,8 +562,45 @@ public class NearbyRobotInfo {
         return Long.bitCount(data & reachable);
     }
 
+    public int getNumInCheby4(Direction dir) {
+        // Get the 3x3 within cheby1 of the choice dir
+        long cheby1Mask = switch (dir) {
+            case NORTH -> CHEBY_NORTH_MASK;
+            case NORTHEAST -> CHEBY_NORTHEAST_MASK;
+            case EAST -> CHEBY_EAST_MASK;
+            case SOUTHEAST -> CHEBY_SOUTHEAST_MASK;
+            case SOUTH -> CHEBY_SOUTH_MASK;
+            case SOUTHWEST -> CHEBY_SOUTHWEST_MASK;
+            case WEST -> CHEBY_WEST_MASK;
+            case NORTHWEST -> CHEBY_NORTHWEST_MASK;
+            case CENTER -> CHEBY_CENTER_MASK;
+        };
+
+        // Remove walls to get cheby 1
+        long reachable = cheby1Mask & ~walls;
+
+        // Dilate & remove walls to get cheby 2
+        reachable = dilate(reachable);
+        reachable &= ~walls;
+
+        // Dilate & remove walls to get cheby 3
+        reachable = dilate(reachable);
+        reachable &= ~walls;
+        long reachable3 = reachable;
+
+        // Dildtae, remove walls, remove reachable 3 to get cheby 4 only
+        reachable = dilate(reachable);
+        reachable &= ~(walls | reachable3);
+
+        // Return the mask with the robots
+        return Long.bitCount(data & reachable);
+    }
+
     // NOTE: If we can't reach it in cheby 3, we assume we can reach it in 4 steps
     public int getNearestDist(Direction dir) {
+        if (data == 0) {
+            return Integer.MAX_VALUE;
+        }
         if (getNumInCheby1(dir) != 0) {
             return 1;
         }
@@ -576,7 +610,10 @@ public class NearbyRobotInfo {
         if (getNumInCheby3(dir) != 0) {
             return 3;
         }
-        return 4;
+        if (getNumInCheby4(dir) != 0) {
+            return 4;
+        }
+        return 5;
     }
 
     public int getNum() {
