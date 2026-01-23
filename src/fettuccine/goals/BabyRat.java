@@ -56,7 +56,7 @@ public class BabyRat {
                 POI poi = ArrayComms.readPOI(0);
                 Globals.RC.setIndicatorString("ARMY POI: " + poi.loc);
                 if (poi == null) {
-                    //FIXME: remove resign
+                    // FIXME: remove resign
                     System.out.println("POI at index 0 is NULL. RESIGNING");
                     Globals.RC.resign();
                     return;
@@ -111,16 +111,18 @@ public class BabyRat {
                 break;
 
             case RatRole.MESSENGER:
-                if(Globals.currentMessage == null){
-                    //TODO: figure out why currentMessage is null occasionally
+                if (Globals.currentMessage == null) {
+                    // TODO: figure out why currentMessage is null occasionally
                     role = RatRole.ARMY;
                     break;
                 }
                 Globals.RC.setIndicatorString("Messenger message: " + Globals.currentMessage.loc);
                 BugNavGoal.evaluate(weight, closestAllyKing);
 
-                if(Globals.RC.getLocation().distanceSquaredTo(Globals.allyRatKings.get().getClosest(Globals.RC.getLocation()))<=GameConstants.SQUEAK_RADIUS_SQUARED){
+                if (Globals.RC.getLocation().distanceSquaredTo(Globals.allyRatKings.get()
+                        .getClosest(Globals.RC.getLocation())) <= GameConstants.SQUEAK_RADIUS_SQUARED) {
                     SqueakComms.squeakPOIMessage(Globals.currentMessage);
+                    Globals.currentMessage = null;
                     role = RatRole.ARMY;
                 }
                 break;
