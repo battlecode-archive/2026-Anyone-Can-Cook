@@ -352,30 +352,51 @@ public class Actions {
         }
         MapLocation myLoc = Globals.RC.getLocation();
         MapLocation nextLoc = myLoc.add(Globals.RC.getDirection());
-        if (!Globals.RC.canRemoveDirt(nextLoc)) {
-            return;
-        }
 
-        int count = 0;
-        if (Globals.RC.canSenseLocation(nextLoc.add(Direction.NORTH))
-                && !Globals.RC.senseMapInfo(nextLoc.add(Direction.NORTH)).isPassable()) {
-            ++count;
-        }
-        if (Globals.RC.canSenseLocation(nextLoc.add(Direction.SOUTH))
-                && !Globals.RC.senseMapInfo(nextLoc.add(Direction.SOUTH)).isPassable()) {
-            ++count;
-        }
-        if (Globals.RC.canSenseLocation(nextLoc.add(Direction.EAST))
-                && !Globals.RC.senseMapInfo(nextLoc.add(Direction.EAST)).isPassable()) {
-            ++count;
-        }
-        if (Globals.RC.canSenseLocation(nextLoc.add(Direction.WEST))
-                && !Globals.RC.senseMapInfo(nextLoc.add(Direction.WEST)).isPassable()) {
-            ++count;
-        }
+        if (Globals.RC.getType() == UnitType.BABY_RAT) {
+            // Baby rats only remove dirt in a lattice
+            if (!Globals.RC.canRemoveDirt(nextLoc)) {
+                return;
+            }
+            int count = 0;
+            if (Globals.RC.canSenseLocation(nextLoc.add(Direction.NORTH))
+                    && !Globals.RC.senseMapInfo(nextLoc.add(Direction.NORTH)).isPassable()) {
+                ++count;
+            }
+            if (Globals.RC.canSenseLocation(nextLoc.add(Direction.SOUTH))
+                    && !Globals.RC.senseMapInfo(nextLoc.add(Direction.SOUTH)).isPassable()) {
+                ++count;
+            }
+            if (Globals.RC.canSenseLocation(nextLoc.add(Direction.EAST))
+                    && !Globals.RC.senseMapInfo(nextLoc.add(Direction.EAST)).isPassable()) {
+                ++count;
+            }
+            if (Globals.RC.canSenseLocation(nextLoc.add(Direction.WEST))
+                    && !Globals.RC.senseMapInfo(nextLoc.add(Direction.WEST)).isPassable()) {
+                ++count;
+            }
 
-        if ((count >= 2)) {
-            removeDirt(nextLoc);
+            if ((count >= 2)) {
+                removeDirt(nextLoc);
+            }
+        } else {
+            // Rat king
+            // Always remove dirt
+            MapLocation nextNextLoc = nextLoc.add(Globals.RC.getDirection());
+            if (Globals.RC.canRemoveDirt(nextNextLoc)) {
+                removeDirt(nextNextLoc);
+                return;
+            }
+            nextNextLoc = nextLoc.add(Globals.RC.getDirection().rotateLeft());
+            if (Globals.RC.canRemoveDirt(nextNextLoc)) {
+                removeDirt(nextNextLoc);
+                return;
+            }
+            nextNextLoc = nextLoc.add(Globals.RC.getDirection().rotateRight());
+            if (Globals.RC.canRemoveDirt(nextNextLoc)) {
+                removeDirt(nextNextLoc);
+                return;
+            }
         }
     }
 
