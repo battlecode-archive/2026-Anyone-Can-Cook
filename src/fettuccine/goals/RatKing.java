@@ -27,7 +27,6 @@ public class RatKing {
                 if (Globals.getCurrentNumRats() < 16
                         || Globals.nearbyAllies.get().getNum() < Globals.nearbyEnemies.get().getNum()
                         || Globals.RC.senseNearbyRobots(-1, Globals.RC.getTeam().opponent()).length > 5) {
-                    System.out.println("Spawning baby");
                     SpawnRat.evaluate(weight);
                 }
 

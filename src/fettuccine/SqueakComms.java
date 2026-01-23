@@ -2,6 +2,7 @@ package fettuccine;
 
 import battlecode.common.*;
 import fettuccine.ArrayComms.POI;
+import fettuccine.data.NearbyRobotInfo;
 import fettuccine.goals.BabyRat;
 
 public class SqueakComms {
@@ -169,24 +170,16 @@ public class SqueakComms {
             case ID.WALL: {
                 MapLocation loc;
                 if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 4) & 0b1111111))) != null) {
-                    Globals.walls.getNoReload().set(loc);
-                    Globals.nearbyEnemies.getNoReload().addWall(loc);
-                    Globals.nearbyAllies.getNoReload().addWall(loc);
+                    NearbyRobotInfo.addWall(loc);
                 }
                 if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 11) & 0b1111111))) != null) {
-                    Globals.walls.getNoReload().set(loc);
-                    Globals.nearbyEnemies.getNoReload().addWall(loc);
-                    Globals.nearbyAllies.getNoReload().addWall(loc);
+                    NearbyRobotInfo.addWall(loc);
                 }
                 if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 18) & 0b1111111))) != null) {
-                    Globals.walls.getNoReload().set(loc);
-                    Globals.nearbyEnemies.getNoReload().addWall(loc);
-                    Globals.nearbyAllies.getNoReload().addWall(loc);
+                    NearbyRobotInfo.addWall(loc);
                 }
                 if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 25) & 0b1111111))) != null) {
-                    Globals.walls.getNoReload().set(loc);
-                    Globals.nearbyEnemies.getNoReload().addWall(loc);
-                    Globals.nearbyAllies.getNoReload().addWall(loc);
+                    NearbyRobotInfo.addWall(loc);
                 }
                 break;
             }
