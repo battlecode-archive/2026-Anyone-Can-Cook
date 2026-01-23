@@ -2,6 +2,7 @@ package fettuccine;
 
 import battlecode.common.*;
 import fettuccine.data.NearbyRobotInfo;
+import fettuccine.goals.RatKing;
 
 public class Actions {
 
@@ -285,6 +286,11 @@ public class Actions {
     public static void buildRat(MapLocation loc) throws GameActionException {
         Globals.RC.buildRat(loc);
         Globals.nearbyRobotInfos.reset();
+        RobotInfo spawnedRobot = Globals.RC.senseRobotAtLocation(loc);
+        if(spawnedRobot!=null){
+            RatKing.spawnId = spawnedRobot.getID();
+            RatKing.spawnRound = Globals.RC.getRoundNum();
+        }
     }
 
     public static void carryRat(MapLocation loc) throws GameActionException {

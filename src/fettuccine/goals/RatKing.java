@@ -6,6 +6,10 @@ import fettuccine.*;
 import fettuccine.ArrayComms.POI;
 
 public class RatKing {
+
+    public static int spawnId = -1;
+    public static int spawnRound = -1;
+
     public static void evaluate(int weight) throws GameActionException {
         // Run away from cats
         AvoidCat.evaluate(weight);
@@ -21,15 +25,25 @@ public class RatKing {
             ArrayComms.writePOI(0, new POI(POI.ID.RUSH, Globals.RC.getLocation()));
             return;
         }
+
+        // Spawn rats if we either have less than 16, or we see an enemy
+        if (Globals.getCurrentNumRats() < 16
+                || Globals.nearbyAllies.get().getNum() < Globals.nearbyEnemies.get().getNum()
+                || Globals.RC.senseNearbyRobots(-1, Globals.RC.getTeam().opponent()).length > 5) {
+            SpawnRat.evaluate(weight);
+        }else if(needCheeseRat()){
+            SpawnRat.evaluate(weight);
+        }
+
+        if(spawnId!=-1 && spawnRound==Globals.RC.getRoundNum()){
+            //TODO: Assign a rat with spawnId to the cheese mine
+
+            spawnId=-1;
+            spawnRound=-1;
+        }
+
         switch (poi.id) {
             case POI.ID.RUSH:
-                // Spawn rats if we either have less than 16, or we see an enemy
-                if (Globals.getCurrentNumRats() < 16
-                        || Globals.nearbyAllies.get().getNum() < Globals.nearbyEnemies.get().getNum()
-                        || Globals.RC.senseNearbyRobots(-1, Globals.RC.getTeam().opponent()).length > 5) {
-                    System.out.println("Spawning baby");
-                    SpawnRat.evaluate(weight);
-                }
 
                 // Try to pathfind towards cheese mines if we have been told about one
                 // This avoids having our king run around, we wait until a baby rat comes
@@ -51,5 +65,10 @@ public class RatKing {
                 // TODO: logic for topping up the army supply according to cheese income
                 break;
         }
+    }
+
+    private static boolean needCheeseRat() throws GameActionException {
+        //TODO: fill with logic to check current data to determine if we need more cheese rats
+        return false;
     }
 }

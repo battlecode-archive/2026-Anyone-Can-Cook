@@ -222,6 +222,10 @@ public class SqueakComms {
                 }
                 // If we are a rat king (or a baby rat), put the POI in our memory
                 Globals.pointsOfInterest.get().put(poi);
+                //TODO: make a more general memory update (ie: not just cheese mines)
+                if(poi.id==POI.ID.CHEESE_MINE){
+                    Globals.mines.getNoReload().update(poi.loc);
+                }
                 break;
             }
             default:
