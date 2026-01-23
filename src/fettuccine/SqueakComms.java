@@ -117,7 +117,7 @@ public class SqueakComms {
     }
 
     public static void handleSqueak(Message squeak) throws GameActionException {
-        Globals.nearbyAllies.getNoReload().add(squeak.getSource());
+        Globals.nearbyAllies.getNoReload().addRobot(squeak.getSource());
         int bytes = squeak.getBytes();
         switch (bytes & 0xF) {
             case ID.EMPTY:
@@ -137,16 +137,16 @@ public class SqueakComms {
             case ID.ENEMY_BABY: {
                 MapLocation loc;
                 if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 4) & 0b1111111))) != null) {
-                    Globals.nearbyEnemies.getNoReload().add(loc);
+                    Globals.nearbyEnemies.getNoReload().addRobot(loc);
                 }
                 if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 11) & 0b1111111))) != null) {
-                    Globals.nearbyEnemies.getNoReload().add(loc);
+                    Globals.nearbyEnemies.getNoReload().addRobot(loc);
                 }
                 if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 18) & 0b1111111))) != null) {
-                    Globals.nearbyEnemies.getNoReload().add(loc);
+                    Globals.nearbyEnemies.getNoReload().addRobot(loc);
                 }
                 if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 25) & 0b1111111))) != null) {
-                    Globals.nearbyEnemies.getNoReload().add(loc);
+                    Globals.nearbyEnemies.getNoReload().addRobot(loc);
                 }
                 break;
             }
@@ -170,15 +170,23 @@ public class SqueakComms {
                 MapLocation loc;
                 if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 4) & 0b1111111))) != null) {
                     Globals.walls.getNoReload().set(loc);
+                    Globals.nearbyEnemies.getNoReload().addWall(loc);
+                    Globals.nearbyAllies.getNoReload().addWall(loc);
                 }
                 if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 11) & 0b1111111))) != null) {
                     Globals.walls.getNoReload().set(loc);
+                    Globals.nearbyEnemies.getNoReload().addWall(loc);
+                    Globals.nearbyAllies.getNoReload().addWall(loc);
                 }
                 if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 18) & 0b1111111))) != null) {
                     Globals.walls.getNoReload().set(loc);
+                    Globals.nearbyEnemies.getNoReload().addWall(loc);
+                    Globals.nearbyAllies.getNoReload().addWall(loc);
                 }
                 if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 25) & 0b1111111))) != null) {
                     Globals.walls.getNoReload().set(loc);
+                    Globals.nearbyEnemies.getNoReload().addWall(loc);
+                    Globals.nearbyAllies.getNoReload().addWall(loc);
                 }
                 break;
             }

@@ -1,7 +1,7 @@
 package fettuccine;
 
 import battlecode.common.*;
-import fettuccine.data.NearbyEnemyInfo;
+import fettuccine.data.NearbyRobotInfo;
 
 public class Actions {
 
