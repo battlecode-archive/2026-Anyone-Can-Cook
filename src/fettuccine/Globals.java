@@ -460,8 +460,8 @@ public final class Globals {
         protected void reloadImpl() throws GameActionException {
             POI[] pois = ArrayComms.readPOIs();
             for(int i = pois.length; --i>=0;){
-                if(pois[i].id == POI.ID.EMPTY) continue;
-                put(pois[i]);
+                if(pois[i]==null || pois[i].loc==null || pois[i].id == POI.ID.EMPTY) continue;
+                data.put(pois[i]);
             }
         }
     };

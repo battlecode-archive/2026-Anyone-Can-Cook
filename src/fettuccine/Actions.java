@@ -336,7 +336,7 @@ public class Actions {
         Globals.nearbyEnemies.reset();
         Globals.nearbyAllies.reset();
         Globals.cats.reset();
-        Globals.pois.reset();
+        Globals.pointsOfInterest.reset();
         SqueakComms.readSqueaks();
     }
 
