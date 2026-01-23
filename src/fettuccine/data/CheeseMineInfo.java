@@ -8,16 +8,16 @@ import fettuccine.*;
 
 public class CheeseMineInfo {
 
-    private MapLocation loc1;
-    private MapLocation loc2;
-    private MapLocation loc3;
-    private MapLocation loc4;
-    private MapLocation loc5;
-    private MapLocation loc6;
-    private MapLocation loc7;
-    private MapLocation loc8;
-    private MapLocation loc9;
-    private MapLocation loc10;
+    public MapLocation loc1;
+    public MapLocation loc2;
+    public MapLocation loc3;
+    public MapLocation loc4;
+    public MapLocation loc5;
+    public MapLocation loc6;
+    public MapLocation loc7;
+    public MapLocation loc8;
+    public MapLocation loc9;
+    public MapLocation loc10;
 
     private int round1;
     private int round2;

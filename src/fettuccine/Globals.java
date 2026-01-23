@@ -456,6 +456,16 @@ public final class Globals {
 
     public static IntSet runsBeforeUs = new IntSet();
 
+    public static LazyLoaded<POIInfo> pointsOfInterest = new FlagBasedLazyLoaded<POIInfo>(new POIInfo()) {
+        protected void reloadImpl() throws GameActionException {
+            POI[] pois = ArrayComms.readPOIs();
+            for(int i = pois.length; --i>=0;){
+                if(pois[i]==null || pois[i].loc==null || pois[i].id == POI.ID.EMPTY) continue;
+                data.put(pois[i]);
+            }
+        }
+    };
+
     public static void init(RobotController rc) throws GameActionException {
         RC = rc;
         MapData.init();

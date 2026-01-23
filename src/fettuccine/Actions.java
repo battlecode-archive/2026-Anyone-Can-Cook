@@ -327,6 +327,8 @@ public class Actions {
             Globals.mines.reset();
             Globals.walls.reset();
         }
+        Globals.nearbyEnemies.getNoReload().clear(Globals.RC.getDirection());
+        Globals.nearbyAllies.getNoReload().clear(Globals.RC.getDirection());
         movedCenter = false;
         turnedCenter = false;
         Globals.nearbyMapInfos.reset();
@@ -336,6 +338,7 @@ public class Actions {
         Globals.nearbyEnemies.reset();
         Globals.nearbyAllies.reset();
         Globals.cats.reset();
+        Globals.pointsOfInterest.reset();
         SqueakComms.readSqueaks();
     }
 

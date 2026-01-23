@@ -88,6 +88,14 @@ public class SymmetryManager {
         };
     }
 
+    public static boolean isSymmetric(MapLocation loc1, MapLocation loc2){
+        MapLocation hSym = new MapLocation(Globals.RC.getMapWidth() - loc1.x - 1, loc1.y);
+        MapLocation vSym = new MapLocation(loc1.x, Globals.RC.getMapHeight() - loc1.y - 1);
+        MapLocation rSym = new MapLocation(Globals.RC.getMapWidth() - loc1.x - 1, Globals.RC.getMapHeight() - loc1.y - 1);
+        //Account for off-by 1
+        return loc2.distanceSquaredTo(hSym)<=2 || loc2.distanceSquaredTo(vSym)<=2 || loc2.distanceSquaredTo(rSym)<=2;
+    }
+
     public static void setBase(MapLocation loc) {
         base = loc;
         bR = new MapLocation(Globals.RC.getMapWidth() - base.x - 1, Globals.RC.getMapHeight() - base.y - 1);
