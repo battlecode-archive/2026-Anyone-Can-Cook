@@ -23,17 +23,14 @@ public final class ArrayComms {
         }
     }
 
-    private static final int NUM_CHEESE_MINES_TO_COMM = 10;
-    private static final int NUM_POIS = 10;
+    private static final int NUM_POIS = 15;
 
     private static class Indices {
         static final int KING_LOC_RANGE_BEGIN = 0;
         static final int KING_LOC_RANGE_END = KING_LOC_RANGE_BEGIN + GameConstants.MAX_NUMBER_OF_RAT_KINGS;
         static final int RAT_KING_STATES = KING_LOC_RANGE_END;
-        static final int MINE_LOC_RANGE_BEGIN = RAT_KING_STATES + 1;
-        static final int MINE_LOC_RANGE_END = MINE_LOC_RANGE_BEGIN + NUM_CHEESE_MINES_TO_COMM;
-        static final int POI_RANGE_BEGIN = MINE_LOC_RANGE_END;
-        static final int POI_RANGE_END = POI_RANGE_BEGIN + NUM_POIS * 2;
+        static final int POI_RANGE_BEGIN = RAT_KING_STATES + 1;
+        static final int POI_RANGE_END = POI_RANGE_BEGIN + NUM_POIS * 3;
     }
 
     private static int KING_LOC_INDEX = -1;
@@ -101,34 +98,6 @@ public final class ArrayComms {
         }
     }
 
-    public static int lastReadMine = Indices.MINE_LOC_RANGE_END;
-
-    public static void writeCheeseMine(MapLocation loc) throws GameActionException {
-        for (int index = Indices.MINE_LOC_RANGE_END; --index >= Indices.MINE_LOC_RANGE_BEGIN;) {
-            // Check if we already know about this mine
-            MapLocation arrLoc = Decode.loc(Globals.RC.readSharedArray(index));
-            if (loc.equals(arrLoc)) {
-                return;
-            }
-            // Write it if we find an empty slot
-            if (arrLoc == null) {
-                Globals.RC.writeSharedArray(index, Encode.loc(loc));
-                lastReadMine = index;
-                return;
-            }
-        }
-    }
-
-    public static void readCheesemineLocations() throws GameActionException {
-        for (int index = lastReadMine; --index >= Indices.MINE_LOC_RANGE_BEGIN; --lastReadMine) {
-            MapLocation arrLoc = Decode.loc(Globals.RC.readSharedArray(index));
-            if (arrLoc == null) {
-                return;
-            }
-            Globals.mines.getNoReload().updateFromComms(arrLoc);
-        }
-    }
-
     public static class POI {
         public static class ID {
             public final static int EMPTY = 0;
@@ -155,7 +124,8 @@ public final class ArrayComms {
         }
 
         public StringBuilder toStringBuilder() {
-            return new StringBuilder().append((char) id).append((char) (loc.x * 64 + loc.y)).append(Character.MAX_VALUE);
+            return new StringBuilder().append((char) id).append((char) (loc.x * 64 + loc.y))
+                    .append(Character.MAX_VALUE);
         }
 
         public POI stringbuilderToPOI(StringBuilder s, int index) {
@@ -170,7 +140,7 @@ public final class ArrayComms {
     //
     // NOTE: index is the index for the stored array in globals, not the comms array
     public static void writePOI(int index, POI poi) throws GameActionException {
-        index *= 2;
+        index *= 3;
         int locationIndex = Indices.POI_RANGE_BEGIN + index;
         int idIndex = Indices.POI_RANGE_BEGIN + index + 1;
         Globals.RC.writeSharedArray(locationIndex, Encode.loc(poi.loc));
@@ -178,7 +148,7 @@ public final class ArrayComms {
     }
 
     public static POI readPOI(int index) throws GameActionException {
-        index *= 2;
+        index *= 3;
         int locIndex = Indices.POI_RANGE_BEGIN + index;
         int idIndex = Indices.POI_RANGE_BEGIN + index + 1;
 
@@ -191,6 +161,14 @@ public final class ArrayComms {
         }
         int loc = Globals.RC.readSharedArray(locIndex);
         return new POI(id, Decode.loc(loc));
+    }
+
+    public static void updatePOIRound(int index) throws GameActionException {
+        Globals.RC.writeSharedArray(Indices.POI_RANGE_BEGIN + index * 3 + 2, Globals.RC.getRoundNum() >> 1);
+    }
+
+    public static int readPOILastRound(int index) throws GameActionException {
+        return Globals.RC.readSharedArray(Indices.POI_RANGE_BEGIN + index * 3 + 2) << 1;
     }
 
     public static final POI[] pois = new POI[NUM_POIS];

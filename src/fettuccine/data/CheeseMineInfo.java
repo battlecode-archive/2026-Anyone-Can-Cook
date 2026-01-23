@@ -272,11 +272,6 @@ public class CheeseMineInfo {
                 break;
         }
 
-        if (Globals.RC.getType().isRatKingType()) {
-            // This cheese mine is new to us
-            ArrayComms.writeCheeseMine(loc);
-        }
-
         // If we are full, replace the least recently updated mine
         if (size == 10) {
             int oldestMineNum = 10;

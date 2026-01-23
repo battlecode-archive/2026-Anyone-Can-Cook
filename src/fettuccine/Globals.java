@@ -494,8 +494,8 @@ public final class Globals {
         ArrayComms.registerKing();
     }
 
-    public static void babyRatInit() {
-
+    public static void babyRatInit() throws GameActionException {
+        SqueakComms.readSqueaks(true);
     }
 
 }
