@@ -189,7 +189,6 @@ public class SqueakComms {
             case ID.POI_MESSAGE: {
                 ArrayComms.POI poi = new ArrayComms.POI(bytes >> 16, Decode.absoluteLoc((bytes >> 4) & 0xFFF));
                 if (Globals.RC.getType().isBabyRatType()) {
-                    System.out.println("Received POI squeak from " + squeak.getSenderID());
                     // Someone decided to send a message to the king. If we hear this squeak
                     // in the current round, we were created after the squeaker, and we should
                     // transfer the message for them.
