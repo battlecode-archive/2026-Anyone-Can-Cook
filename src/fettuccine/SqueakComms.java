@@ -226,8 +226,45 @@ public class SqueakComms {
     private static int cachedSqueakID = ID.NONE;
     private static POI cachedPOI = null;
 
+    // Relative location offsets can become out of date if we move, so we instead
+    // cache them and set the bits later
+    private static MapLocation squeakLoc1 = null;
+    private static MapLocation squeakLoc2 = null;
+    private static MapLocation squeakLoc3 = null;
+    private static MapLocation squeakLoc4 = null;
+    private static int relativeLocs = 0;
+
     public static void sendSqueak() {
         if (cachedSqueakID != ID.NONE) {
+            MapLocation myLoc = Globals.RC.getLocation();
+            // We need to calculate relative positions from where we are now, in case we
+            // moved before squeaking
+            switch (cachedSqueakID) {
+                case ID.MINE:
+                case ID.WALL:
+                case ID.ENEMY_BABY:
+                    switch (relativeLocs) {
+                        case 4:
+                            cachedSqueak |= (Encode.relativeLoc(myLoc, squeakLoc4) << 25);
+                        case 3:
+                            cachedSqueak |= (Encode.relativeLoc(myLoc, squeakLoc3) << 18);
+                        case 2:
+                            cachedSqueak |= (Encode.relativeLoc(myLoc, squeakLoc2) << 11);
+                        case 1:
+                            cachedSqueak |= (Encode.relativeLoc(myLoc, squeakLoc1) << 4);
+                            break;
+                        default:
+                            throw new RuntimeException("This should be unreachable");
+                    }
+                    break;
+                case ID.ENEMY_RAT_KING:
+                case ID.CAT:
+                    cachedSqueak |= (Encode.relativeLoc(myLoc, squeakLoc1) << 4);
+                    break;
+                default:
+                    break; // No need to do relative loc encoding for these messages
+            }
+
             Globals.RC.squeak(cachedSqueak);
         }
 
@@ -254,21 +291,25 @@ public class SqueakComms {
         if (cachedSqueakID != ID.MINE) {
             cachedSqueak = ID.MINE;
             cachedSqueakID = ID.MINE;
+            relativeLocs = 0;
         }
-        int locBits = Encode.relativeLoc(Globals.RC.getLocation(), loc);
-        if ((cachedSqueak & (0b1111111 << 4)) == 0) {
-            locBits <<= 4;
-        } else if ((cachedSqueak & (0b1111111 << 11)) == 0) {
-            locBits <<= 11;
-        } else if ((cachedSqueak & (0b1111111 << 18)) == 0) {
-            locBits <<= 18;
-        } else if ((cachedSqueak & (0b1111111 << 25)) == 0) {
-            locBits <<= 25;
-        } else {
-            return;
+        switch (relativeLocs) {
+            case 3:
+                squeakLoc4 = loc;
+                break;
+            case 2:
+                squeakLoc3 = loc;
+                break;
+            case 1:
+                squeakLoc2 = loc;
+                break;
+            case 0:
+                squeakLoc1 = loc;
+                break;
+            default:
+                return;
         }
-
-        cachedSqueak |= locBits;
+        relativeLocs++;
     }
 
     public static void squeakWall(MapLocation loc) {
@@ -278,21 +319,25 @@ public class SqueakComms {
         if (cachedSqueakID != ID.WALL) {
             cachedSqueak = ID.WALL;
             cachedSqueakID = ID.WALL;
+            relativeLocs = 0;
         }
-        int locBits = Encode.relativeLoc(Globals.RC.getLocation(), loc);
-        if ((cachedSqueak & (0b1111111 << 4)) == 0) {
-            locBits <<= 4;
-        } else if ((cachedSqueak & (0b1111111 << 11)) == 0) {
-            locBits <<= 11;
-        } else if ((cachedSqueak & (0b1111111 << 18)) == 0) {
-            locBits <<= 18;
-        } else if ((cachedSqueak & (0b1111111 << 25)) == 0) {
-            locBits <<= 25;
-        } else {
-            return;
+        switch (relativeLocs) {
+            case 3:
+                squeakLoc4 = loc;
+                break;
+            case 2:
+                squeakLoc3 = loc;
+                break;
+            case 1:
+                squeakLoc2 = loc;
+                break;
+            case 0:
+                squeakLoc1 = loc;
+                break;
+            default:
+                return;
         }
-
-        cachedSqueak |= locBits;
+        relativeLocs++;
     }
 
     public static void squeakEnemyRatKing(int id, MapLocation loc) {
@@ -300,8 +345,8 @@ public class SqueakComms {
             return;
         }
         cachedSqueakID = ID.ENEMY_RAT_KING;
-        int locBits = Encode.relativeLoc(Globals.RC.getLocation(), loc);
-        cachedSqueak = ID.ENEMY_RAT_KING | (locBits << 4) | (id << 11);
+        squeakLoc1 = loc;
+        cachedSqueak = ID.ENEMY_RAT_KING | (id << 11);
     }
 
     public static void squeakCat(int id, MapLocation loc) {
@@ -309,8 +354,8 @@ public class SqueakComms {
             return;
         }
         cachedSqueakID = ID.CAT;
-        int locBits = Encode.relativeLoc(Globals.RC.getLocation(), loc);
-        cachedSqueak = ID.CAT | (locBits << 4) | (id << 11);
+        squeakLoc1 = loc;
+        cachedSqueak = ID.CAT | (id << 11);
     }
 
     public static void squeakEnemy(MapLocation loc) {
@@ -320,21 +365,25 @@ public class SqueakComms {
         if (cachedSqueakID != ID.ENEMY_BABY) {
             cachedSqueak = ID.ENEMY_BABY;
             cachedSqueakID = ID.ENEMY_BABY;
+            relativeLocs = 0;
         }
-        int locBits = Encode.relativeLoc(Globals.RC.getLocation(), loc);
-        if ((cachedSqueak & (0b1111111 << 4)) == 0) {
-            locBits <<= 4;
-        } else if ((cachedSqueak & (0b1111111 << 11)) == 0) {
-            locBits <<= 11;
-        } else if ((cachedSqueak & (0b1111111 << 18)) == 0) {
-            locBits <<= 18;
-        } else if ((cachedSqueak & (0b1111111 << 25)) == 0) {
-            locBits <<= 25;
-        } else {
-            return;
+        switch (relativeLocs) {
+            case 3:
+                squeakLoc4 = loc;
+                break;
+            case 2:
+                squeakLoc3 = loc;
+                break;
+            case 1:
+                squeakLoc2 = loc;
+                break;
+            case 0:
+                squeakLoc1 = loc;
+                break;
+            default:
+                return;
         }
-
-        cachedSqueak |= locBits;
+        relativeLocs++;
     }
 
     public static void squeakMineAbsolute(MapLocation loc) {
