@@ -309,6 +309,7 @@ public class Actions {
         SqueakComms.sendSqueak();
         MapLocation lastLoc = Globals.RC.getLocation();
         if (Globals.expectedTurn != Globals.RC.getRoundNum()) {
+            System.out.println("BYTECODE OVERFLOW");
             throw new RuntimeException("BYTECODE OVERFLOW");
         }
         Clock.yield();
@@ -373,7 +374,6 @@ public class Actions {
             ++count;
         }
 
-        System.out.println("Removing dirt? Count: " + count);
         if ((count >= 2)) {
             removeDirt(nextLoc);
         }

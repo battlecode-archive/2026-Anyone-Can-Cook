@@ -63,7 +63,10 @@ public class CollectCheese {
             MapInfo info = mapInfos[i];
             int cheese = info.getCheeseAmount();
             if (cheese > 0) {
-                BugNavGoal.evaluate(cheese, info.getMapLocation());
+                Direction dir = myLoc.directionTo(info.getMapLocation());
+                if (Actions.canMove(dir)) {
+                    Actions.pushAction((char) cheese, Actions.ID.MOVE, dir);
+                }
             }
         }
 
