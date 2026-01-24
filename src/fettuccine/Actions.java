@@ -509,7 +509,7 @@ public class Actions {
 
     public static void transferCheese(MapLocation loc, int amount) throws GameActionException {
         Globals.RC.transferCheese(loc, amount);
-        if (BabyRat.targetPOI != null) {
+        if (BabyRat.targetPOI != null && BabyRat.targetPOI.id == POI.ID.CHEESE_MINE) {
             SqueakComms.squeakReturnCheese(BabyRat.targetPOI.loc);
         } else if (!Globals.mines.get().isEmpty()) {
             SqueakComms.squeakMineAbsolute(Globals.mines.get().getClosest(loc));
