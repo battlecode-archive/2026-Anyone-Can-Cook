@@ -9,7 +9,10 @@ public class SpawnRat {
 
     public static POI spawnPOI;
 
+    public static boolean ranThisTurn = false;
+
     public static void evaluate(int weight, POI poi) throws GameActionException {
+        ranThisTurn = true;
         if (!Globals.RC.isActionReady() || Globals.RC.getGlobalCheese() < Globals.RC.getCurrentRatCost()) {
             return;
         }
