@@ -1,7 +1,9 @@
 package fettuccine;
 
 import battlecode.common.*;
+import fettuccine.ArrayComms.POI;
 import fettuccine.data.NearbyRobotInfo;
+import fettuccine.goals.BabyRat;
 import fettuccine.goals.SpawnRat;
 
 public class Actions {
@@ -285,6 +287,9 @@ public class Actions {
     public static void buildRat(MapLocation loc) throws GameActionException {
         Globals.RC.buildRat(loc);
         // NOTE: We squeak / assign the POI at the start of the next turn
+        if (SpawnRat.spawnPOI != null && SpawnRat.spawnPOI.id == POI.ID.CHEESE_MINE) {
+            ArrayComms.mineReturner(SpawnRat.spawnPOI.loc);
+        }
         Globals.nearbyRobotInfos.reset();
     }
 
@@ -504,7 +509,9 @@ public class Actions {
 
     public static void transferCheese(MapLocation loc, int amount) throws GameActionException {
         Globals.RC.transferCheese(loc, amount);
-        if (!Globals.mines.get().isEmpty()) {
+        if (BabyRat.targetPOI != null) {
+            SqueakComms.squeakReturnCheese(BabyRat.targetPOI.loc);
+        } else if (!Globals.mines.get().isEmpty()) {
             SqueakComms.squeakMineAbsolute(Globals.mines.get().getClosest(loc));
         }
     }

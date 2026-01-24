@@ -32,7 +32,9 @@ public final class ArrayComms {
         static final int RAT_KING_STATES = KING_LOC_RANGE_END;
         static final int MINE_LOC_RANGE_BEGIN = RAT_KING_STATES + 1;
         static final int MINE_LOC_RANGE_END = MINE_LOC_RANGE_BEGIN + NUM_CHEESE_MINES_TO_COMM;
-        static final int POI_RANGE_BEGIN = MINE_LOC_RANGE_END;
+        static final int MINE_LAST_RETURN_BEGIN = MINE_LOC_RANGE_END;
+        static final int MINE_LAST_RETURN_END = MINE_LAST_RETURN_BEGIN + NUM_CHEESE_MINES_TO_COMM;
+        static final int POI_RANGE_BEGIN = MINE_LAST_RETURN_END;
         static final int POI_RANGE_END = POI_RANGE_BEGIN + NUM_POIS * 2;
     }
 
@@ -101,8 +103,6 @@ public final class ArrayComms {
         }
     }
 
-    public static int lastReadMine = Indices.MINE_LOC_RANGE_END;
-
     public static void writeCheeseMine(MapLocation loc) throws GameActionException {
         for (int index = Indices.MINE_LOC_RANGE_END; --index >= Indices.MINE_LOC_RANGE_BEGIN;) {
             // Check if we already know about this mine
@@ -110,22 +110,35 @@ public final class ArrayComms {
             if (loc.equals(arrLoc)) {
                 return;
             }
-            // Write it if we find an empty slot
+            // If we hit null, it is a space we can put it in
             if (arrLoc == null) {
                 Globals.RC.writeSharedArray(index, Encode.loc(loc));
-                lastReadMine = index;
                 return;
             }
         }
     }
 
     public static void readCheesemineLocations() throws GameActionException {
-        for (int index = lastReadMine; --index >= Indices.MINE_LOC_RANGE_BEGIN; --lastReadMine) {
-            MapLocation arrLoc = Decode.loc(Globals.RC.readSharedArray(index));
-            if (arrLoc == null) {
+        for (int index = Indices.MINE_LOC_RANGE_END; --index >= Indices.MINE_LOC_RANGE_BEGIN;) {
+            MapLocation loc = Decode.loc(Globals.RC.readSharedArray(index));
+            if (loc == null) {
                 return;
             }
-            Globals.mines.getNoReload().updateFromComms(arrLoc);
+            Globals.mines.getNoReload().updateFromComms(loc);
+        }
+    }
+
+    public static void mineReturner(MapLocation mineLoc) throws GameActionException {
+        // Find the index of the mine in the array
+        for (int index = Indices.MINE_LOC_RANGE_END; --index >= Indices.MINE_LOC_RANGE_BEGIN;) {
+            MapLocation loc = Decode.loc(Globals.RC.readSharedArray(index));
+            if (loc == null) {
+                return;
+            }
+            if (mineLoc.equals(loc)) {
+                Globals.RC.writeSharedArray(Indices.MINE_LAST_RETURN_BEGIN - Indices.MINE_LOC_RANGE_BEGIN + index,
+                        Globals.RC.getRoundNum());
+            }
         }
     }
 
@@ -155,7 +168,8 @@ public final class ArrayComms {
         }
 
         public StringBuilder toStringBuilder() {
-            return new StringBuilder().append((char) id).append((char) (loc.x * 64 + loc.y)).append(Character.MAX_VALUE);
+            return new StringBuilder().append((char) id).append((char) (loc.x * 64 + loc.y))
+                    .append(Character.MAX_VALUE);
         }
 
         public POI stringbuilderToPOI(StringBuilder s, int index) {
@@ -201,4 +215,5 @@ public final class ArrayComms {
         }
         return pois;
     }
+
 }

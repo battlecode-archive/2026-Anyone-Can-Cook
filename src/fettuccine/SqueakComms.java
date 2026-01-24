@@ -59,6 +59,13 @@ public class SqueakComms {
         // 12 bits to spare
         public static final int POI_MESSAGE = 7;
 
+        // A squeak indicating we returned from our assigned mine with cheese
+        //
+        // 4 bits for Squeak ID
+        // 12 bits for mine absolute location
+        // 16 bits to spare
+        public static final int RETURN_CHEESE = 8;
+
         // Assigns a POI to the robot we spawned this turn
         //
         // 4 bits for Squeak ID
@@ -234,6 +241,12 @@ public class SqueakComms {
                 }
                 // If we are a rat king (or a baby rat), put the POI in our memory
                 Globals.pointsOfInterest.get().put(poi);
+                if (poi.id == POI.ID.CHEESE_MINE) {
+                    Globals.mines.getNoReload().update(poi.loc);
+                    if (Globals.RC.getType().isRatKingType()) {
+                        ArrayComms.writeCheeseMine(poi.loc);
+                    }
+                }
                 break;
             }
             case ID.POI_ASSIGNMENT: {
@@ -251,6 +264,13 @@ public class SqueakComms {
                     default:
                         // TODO: Handle other cases?
                         break;
+                }
+            }
+            case ID.RETURN_CHEESE: {
+                MapLocation loc = Decode.absoluteLoc(bytes >> 4);
+                Globals.mines.getNoReload().update(loc);
+                if (Globals.RC.getType().isRatKingType()) {
+                    ArrayComms.mineReturner(loc);
                 }
             }
             default:
@@ -447,5 +467,14 @@ public class SqueakComms {
         cachedSqueakID = ID.POI_ASSIGNMENT;
         int locBits = Encode.absoluteLoc(poi.loc);
         cachedSqueak = ID.POI_ASSIGNMENT | (locBits << 4) | (poi.id << 16);
+    }
+
+    public static void squeakReturnCheese(MapLocation mineLoc) {
+        if (cachedSqueakID >= ID.RETURN_CHEESE) {
+            return;
+        }
+        cachedSqueakID = ID.RETURN_CHEESE;
+        int locBits = Encode.absoluteLoc(mineLoc);
+        cachedSqueak = ID.RETURN_CHEESE | (locBits << 4);
     }
 }
