@@ -320,6 +320,7 @@ public class Actions {
             throw new RuntimeException("BYTECODE OVERFLOW");
         }
         Clock.yield();
+        SpawnRat.ranThisTurn = false;
         // NOTE: Spawned robots can't hear squeaks on the turn they were spawned, this
         // is a slight workaround to handle that
         if (SpawnRat.spawnPOI != null) {
@@ -356,16 +357,6 @@ public class Actions {
         SqueakComms.readSqueaks();
 
         removeDirt();
-
-        if (Globals.RC.getType().isRatKingType()) {
-            MapLocation loc = ArrayComms.checkForExpiredMiners();
-            if (loc != null) {
-                System.out.println("Spawning baby for mine at " + loc);
-                // Make sure we actually spawn the rat
-                SpawnRat.evaluate(10000, new POI(POI.ID.CHEESE_MINE, loc));
-                Actions.executeChoice();
-            }
-        }
     }
 
     // FIXME: add real dirt removing logic, not this mess

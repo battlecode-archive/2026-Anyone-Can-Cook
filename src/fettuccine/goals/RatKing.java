@@ -21,6 +21,16 @@ public class RatKing {
             focusPOI = new POI(POI.ID.RUSH, Globals.RC.getLocation());
         }
 
+        if (!SpawnRat.ranThisTurn) {
+            MapLocation loc = ArrayComms.checkForExpiredMiners();
+            if (loc != null) {
+                System.out.println("Spawning baby for mine at " + loc);
+                // Make sure we actually spawn the rat
+                SpawnRat.evaluate(10000, new POI(POI.ID.CHEESE_MINE, loc));
+                return;
+            }
+        }
+
         updateRunningCheeseTotal();
         amInDanger = Globals.nearbyAllies.get().getNum() < Globals.nearbyEnemies.get().getNum()
                 || Globals.RC.senseNearbyRobots(-1, Globals.RC.getTeam().opponent()).length > 5;
