@@ -2,6 +2,7 @@ package fettuccine.goals;
 
 import battlecode.common.*;
 import fettuccine.*;
+import fettuccine.ArrayComms.POI;
 
 public class CollectCheese {
 
@@ -72,7 +73,7 @@ public class CollectCheese {
             }
         }
 
-        if (!cheeseFound && BabyRat.targetPOI.id==POI.ID.CHEESE_MINE) {
+        if (!cheeseFound && BabyRat.targetPOI!=null && BabyRat.targetPOI.id==POI.ID.CHEESE_MINE) {
             // circle the mine clockwise
             MapLocation mineLoc = BabyRat.targetPOI.loc;
             if (Globals.RC.getLocation().distanceSquaredTo(mineLoc) > 2) {

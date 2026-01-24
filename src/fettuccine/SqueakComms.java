@@ -138,6 +138,9 @@ public class SqueakComms {
     public static void handleSqueak(Message squeak, boolean init) throws GameActionException {
         Globals.nearbyAllies.getNoReload().addRobot(squeak.getSource());
         int bytes = squeak.getBytes();
+        if(init){
+            System.out.println("Handling init squeak "+(bytes & 0xF) + ", round "+squeak.getRound());
+        }
         switch (bytes & 0xF) {
             case ID.EMPTY:
                 break;
@@ -242,6 +245,7 @@ public class SqueakComms {
                 }
                 // TODO: be smarter about this?
                 POI poi = new ArrayComms.POI(bytes >> 16, Decode.absoluteLoc((bytes >> 4) & 0xFFF));
+                System.out.println("Received poi: "+poi.id+poi.loc);
                 switch (poi.id) {
                     case POI.ID.CHEESE_MINE:
                         BabyRat.role = RatRole.CHEESE;
