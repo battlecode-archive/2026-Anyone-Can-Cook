@@ -72,7 +72,7 @@ public class CollectCheese {
             }
         }
 
-        if (!cheeseFound) {
+        if (!cheeseFound && BabyRat.targetPOI.id==POI.ID.CHEESE_MINE) {
             // circle the mine clockwise
             MapLocation mineLoc = BabyRat.targetPOI.loc;
             if (Globals.RC.getLocation().distanceSquaredTo(mineLoc) > 2) {
