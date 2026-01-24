@@ -34,7 +34,7 @@ public class Attack {
 
                 // If we are about to drop a rat, throw it instead
                 if (Globals.RC.getRoundNum() - grabRound >= GameConstants.MAX_CARRY_DURATION
-                        && Globals.RC.canThrowRat()) {
+                        && Globals.RC.canThrowRat() && (r != null && r.getTeam() != Globals.RC.getTeam())) {
                     return true;
                 }
             }

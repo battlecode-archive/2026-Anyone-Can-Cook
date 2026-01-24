@@ -352,6 +352,7 @@ public class Actions {
         Globals.allyRatKings.reset();
         Globals.nearbyEnemies.reset();
         Globals.nearbyAllies.reset();
+        Globals.mines.reset();
         Globals.cats.reset();
         Globals.pointsOfInterest.reset();
         SqueakComms.readSqueaks();

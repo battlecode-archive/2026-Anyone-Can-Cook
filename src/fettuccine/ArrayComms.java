@@ -115,7 +115,6 @@ public final class ArrayComms {
             }
             // If we hit null, it is a space we can put it in
             if (arrLoc == null) {
-                System.out.println("Writing cheese mine " + loc + " at " + index);
                 Globals.RC.writeSharedArray(index, Encode.loc(loc));
                 return;
             }
