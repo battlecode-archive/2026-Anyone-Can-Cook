@@ -18,9 +18,11 @@ public class ExploreCheese {
             MapLocation closestAllyKing = Globals.allyRatKings.get().getClosest(Globals.RC.getLocation());
             if (Globals.RC.getLocation()
                     .distanceSquaredTo(closestAllyKing) <= GameConstants.SQUEAK_RADIUS_SQUARED) {
-                SqueakComms.squeakMine(mineNotInComms);
+                SqueakComms.squeakMineAbsolute(mineNotInComms);
+                Globals.RC.setIndicatorString("[EXPLORE CHEESE] Close to king. Squeaking "+mineNotInComms);
             }else{
                 BugNavGoal.evaluate(weight, closestAllyKing);
+                Globals.RC.setIndicatorString("[EXPLORE CHEESE] Moving to king so we can squeak "+mineNotInComms);
             }
         } else {
             // If we don't, explore a random map location
@@ -31,6 +33,7 @@ public class ExploreCheese {
                 exploreRoundStart = Globals.RC.getRoundNum();
             }
             BugNavGoal.evaluate(weight, exploreLoc);
+            Globals.RC.setIndicatorString("[EXPLORE CHEESE] Moving to random location "+exploreLoc);
         }
 
     }
