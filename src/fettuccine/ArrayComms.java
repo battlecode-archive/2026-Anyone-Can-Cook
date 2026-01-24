@@ -138,7 +138,7 @@ public final class ArrayComms {
             }
             if (mineLoc.equals(loc)) {
                 Globals.RC.writeSharedArray(Indices.MINE_LAST_RETURN_BEGIN - Indices.MINE_LOC_RANGE_BEGIN + index,
-                        Globals.RC.getRoundNum());
+                        Globals.RC.getRoundNum() >> 1);
             }
         }
     }
@@ -150,7 +150,7 @@ public final class ArrayComms {
                 return null;
             }
             int lastUpdate = Globals.RC
-                    .readSharedArray(Indices.MINE_LAST_RETURN_BEGIN - Indices.MINE_LOC_RANGE_BEGIN + index);
+                    .readSharedArray(Indices.MINE_LAST_RETURN_BEGIN - Indices.MINE_LOC_RANGE_BEGIN + index) << 1;
             if (lastUpdate + MINER_EXPIRE_TIMER < Globals.RC.getRoundNum()) {
                 return loc;
             }
