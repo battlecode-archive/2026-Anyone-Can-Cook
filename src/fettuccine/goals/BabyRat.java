@@ -107,7 +107,8 @@ public class BabyRat {
                 break;
 
             case RatRole.EXPLORE_CHEESE:
-
+                // Note: a rat is initialized to be an EXPLORE_CHEESE rat if it's init POI is POI.ID.ALLY_KING
+                ExploreCheese.evaluate(weight);
                 break;
 
             case RatRole.EXPLORE_POI:

@@ -279,6 +279,9 @@ public class SqueakComms {
                         BabyRat.role = RatRole.CHEESE;
                         BabyRat.targetPOI = poi;
                         break;
+                    case POI.ID.ALLY_KING:
+                        BabyRat.role = RatRole.EXPLORE_CHEESE;
+                        break;
                     default:
                         // TODO: Handle other cases?
                         break;
