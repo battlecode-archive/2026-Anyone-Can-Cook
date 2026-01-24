@@ -11,8 +11,12 @@ public class RatKing {
     public static int[] runningCheeseTotal = { 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500,
             2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500 };
 
+    private static boolean amInDanger = false;
+
     public static void evaluate(int weight) throws GameActionException {
         updateRunningCheeseTotal();
+        amInDanger = Globals.nearbyAllies.get().getNum() < Globals.nearbyEnemies.get().getNum()
+                || Globals.RC.senseNearbyRobots(-1, Globals.RC.getTeam().opponent()).length > 5;
         // Run away from cats
         AvoidCat.evaluate(weight);
 
@@ -22,17 +26,12 @@ public class RatKing {
         // Attack anyone you can
         RatKingAttack.evaluate(weight / 2);
 
-        POI poi = ArrayComms.readPOI(0);
-        if (poi == null) {
-            ArrayComms.writePOI(0, new POI(POI.ID.RUSH, Globals.RC.getLocation()));
-            return;
-        }
+        setPOI();
+        
         switch (poi.id) {
             case POI.ID.RUSH:
-                // Spawn rats if we either have less than 16, or we see an enemy
-                if (shouldSpawnNewArmyRat()
-                        || Globals.nearbyAllies.get().getNum() < Globals.nearbyEnemies.get().getNum()
-                        || Globals.RC.senseNearbyRobots(-1, Globals.RC.getTeam().opponent()).length > 5) {
+                // Spawn rats if we have the income, or we see an enemy
+                if (shouldSpawnNewArmyRat() || amInDanger) {
                     // Below: testing code for cheese rats on DefaultLarge
                     // SpawnRat.evaluate(weight, new POI(POI.ID.CHEESE_MINE, new
                     // MapLocation(24,34)));
@@ -95,5 +94,22 @@ public class RatKing {
         Globals.RC.setIndicatorString("Income rate: "+incomeRate+", currentRatCost: "+currentRatCost+", numRoundsRemaining: "+numRoundsRemaining+", sustainableRatSpawnRate: "+sustainableRatSpawnRate+", shouldSpawn? "+(sustainableRatSpawnRate>0 && Globals.RC.getRoundNum() % sustainableRatSpawnRate == 0));
         return sustainableRatSpawnRate>0 && Globals.RC.getRoundNum() % sustainableRatSpawnRate == 0;
         
+    public static void setPOI() throws GameActionException{
+        // First check if I am in danger:
+        if(amInDanger){
+            //broadcast poi to my location
+            ArrayComms.writePOI(0, new POI(POI.ID.ALLY_KING, Globals.RC.getLocation()));
+        }else if(cheeseMineUnderAttack()!=null){
+            ArrayComms.writePOI(0, new POI(POI.ID.CHEESE_MINE, cheeseMineUnderAttack()));
+        }else if(focusPOI !=null){
+            ArrayComms.writePOI(0, focusPOI);
+        }else{
+            ArrayComms.writePOI(0, new POI(POI.ID.RUSH, Globals.RC.getLocation()));
+        }
+    }
+
+    private static MapLocation cheeseMineUnderAttack(){
+        //TODO: implement
+        return null;
     }
 }
