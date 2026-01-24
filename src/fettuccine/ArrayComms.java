@@ -25,6 +25,7 @@ public final class ArrayComms {
 
     private static final int NUM_CHEESE_MINES_TO_COMM = 10;
     private static final int NUM_POIS = 10;
+    private static final int MINER_EXPIRE_TIMER = 10;
 
     private static class Indices {
         static final int KING_LOC_RANGE_BEGIN = 0;
@@ -140,6 +141,21 @@ public final class ArrayComms {
                         Globals.RC.getRoundNum());
             }
         }
+    }
+
+    public static MapLocation checkForExpiredMiners() throws GameActionException {
+        for (int index = Indices.MINE_LOC_RANGE_END; --index >= Indices.MINE_LOC_RANGE_BEGIN;) {
+            MapLocation loc = Decode.loc(Globals.RC.readSharedArray(index));
+            if (loc == null) {
+                return null;
+            }
+            int lastUpdate = Globals.RC
+                    .readSharedArray(Indices.MINE_LAST_RETURN_BEGIN - Indices.MINE_LOC_RANGE_BEGIN + index);
+            if (lastUpdate + MINER_EXPIRE_TIMER < Globals.RC.getRoundNum()) {
+                return loc;
+            }
+        }
+        return null;
     }
 
     public static class POI {

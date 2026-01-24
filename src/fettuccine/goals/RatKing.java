@@ -28,7 +28,8 @@ public class RatKing {
                         || Globals.nearbyAllies.get().getNum() < Globals.nearbyEnemies.get().getNum()
                         || Globals.RC.senseNearbyRobots(-1, Globals.RC.getTeam().opponent()).length > 5) {
                     // Below: testing code for cheese rats on DefaultLarge
-                    //SpawnRat.evaluate(weight, new POI(POI.ID.CHEESE_MINE, new MapLocation(24,34)));
+                    // SpawnRat.evaluate(weight, new POI(POI.ID.CHEESE_MINE, new
+                    // MapLocation(24,34)));
                     SpawnRat.evaluate(weight, null);
                 }
 
