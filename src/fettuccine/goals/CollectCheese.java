@@ -58,6 +58,7 @@ public class CollectCheese {
         }
 
         // Calculate bugnav to each cheese
+        boolean cheeseFound = false;
         MapInfo[] mapInfos = Globals.nearbyMapInfos.get();
         for (int i = mapInfos.length; --i >= 0;) {
             MapInfo info = mapInfos[i];
@@ -66,13 +67,27 @@ public class CollectCheese {
                 Direction dir = myLoc.directionTo(info.getMapLocation());
                 if (Actions.canMove(dir)) {
                     Actions.pushAction((char) cheese, Actions.ID.MOVE, dir);
+                    cheeseFound = true;
                 }
             }
         }
 
-        // Small influence back to the cheese mine if no other opinions
-        if (!Globals.mines.get().isEmpty()) {
-            BugNavGoal.evaluate(1, Globals.mines.get().getClosest(Globals.RC.getLocation()));
+        if (!cheeseFound) {
+            // circle the mine clockwise
+            MapLocation mineLoc = BabyRat.targetPOI.loc;
+            if (Globals.RC.getLocation().distanceSquaredTo(mineLoc) > 2) {
+                // If we are far away from the mine, make our way to it
+                BugNavGoal.evaluate(1, mineLoc);
+            }else{
+                // Otherwise, identify which adjacent tile we are on (or roughly on) and bugnav to the next one
+                int ordinal = Globals.RC.getLocation().directionTo(mineLoc).ordinal()+1;
+                if(ordinal>= Direction.values().length){
+                    ordinal=1;
+                    // Note: ordinal=0 is CENTER
+                }
+                MapLocation nextLoc = mineLoc.add(Direction.values()[ordinal]);
+                BugNavGoal.evaluate(1, nextLoc);
+            }
         }
     }
 }
