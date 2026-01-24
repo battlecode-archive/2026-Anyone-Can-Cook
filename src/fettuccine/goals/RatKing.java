@@ -7,8 +7,7 @@ import fettuccine.ArrayComms.POI;
 
 public class RatKing {
 
-    public static POI focusPOI;
-
+    public static POI focusPOI = new POI(POI.ID.RUSH, Globals.RC.getLocation());
     public static int[] runningCheeseTotal = { 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500,
             2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500 };
 
@@ -44,15 +43,15 @@ public class RatKing {
         RatKingAttack.evaluate(weight / 2);
 
         setPOI();
-
+        
         switch (focusPOI.id) {
             case POI.ID.RUSH:
                 // Spawn rats if we have the income, or we see an enemy
                 if (shouldSpawnNewArmyRat() || amInDanger) {
-                    // Below: testing code for cheese rats on DefaultLarge
-                    // SpawnRat.evaluate(weight, new POI(POI.ID.CHEESE_MINE, new
-                    // MapLocation(24,34)));
-                    SpawnRat.evaluate(weight, null);
+                    // Below: testing code for explore cheese rats
+                    SpawnRat.evaluate(weight, new POI(POI.ID.ALLY_KING, new
+                     MapLocation(0,0)));
+                    //SpawnRat.evaluate(weight, null);
                 }
 
                 // Try to pathfind towards cheese mines if we have been told about one
