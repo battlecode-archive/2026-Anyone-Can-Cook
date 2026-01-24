@@ -122,10 +122,12 @@ public class SqueakComms {
         readSqueaksInternal(true);
     }
 
+    private static final int MAX_SQUEAKS_TO_READ = 10;
+
     private static void readSqueaksInternal(boolean init) throws GameActionException {
         Message[] squeaks = Globals.RC.readSqueaks(Globals.RC.getRoundNum());
 
-        for (int i = squeaks.length; --i >= 0;) {
+        for (int i = Math.min(squeaks.length, MAX_SQUEAKS_TO_READ); --i >= 0;) {
             Message squeak = squeaks[i];
             Globals.runsBeforeUs.put(squeak.getSenderID());
             handleSqueak(squeak, init);
@@ -133,7 +135,7 @@ public class SqueakComms {
 
         squeaks = Globals.RC.readSqueaks(Globals.RC.getRoundNum() - 1);
 
-        for (int i = squeaks.length; --i >= 0;) {
+        for (int i = Math.min(squeaks.length, MAX_SQUEAKS_TO_READ); --i >= 0;) {
             Message squeak = squeaks[i];
             // If we have it in runsBeforeUs, we already processed this message
             if (!Globals.runsBeforeUs.contains(squeak.getSenderID())) {
