@@ -105,14 +105,17 @@ public final class ArrayComms {
     }
 
     public static void writeCheeseMine(MapLocation loc) throws GameActionException {
+        int encoding = Encode.loc(loc);
         for (int index = Indices.MINE_LOC_RANGE_END; --index >= Indices.MINE_LOC_RANGE_BEGIN;) {
+            int encoded = Globals.RC.readSharedArray(index);
+            MapLocation arrLoc = Decode.loc(encoded);
             // Check if we already know about this mine
-            MapLocation arrLoc = Decode.loc(Globals.RC.readSharedArray(index));
-            if (loc.equals(arrLoc)) {
+            if (encoding == encoded) {
                 return;
             }
             // If we hit null, it is a space we can put it in
             if (arrLoc == null) {
+                System.out.println("Writing cheese mine " + loc + " at " + index);
                 Globals.RC.writeSharedArray(index, Encode.loc(loc));
                 return;
             }
@@ -130,13 +133,15 @@ public final class ArrayComms {
     }
 
     public static void mineReturner(MapLocation mineLoc) throws GameActionException {
+        int encoding = Encode.loc(mineLoc);
         // Find the index of the mine in the array
         for (int index = Indices.MINE_LOC_RANGE_END; --index >= Indices.MINE_LOC_RANGE_BEGIN;) {
-            MapLocation loc = Decode.loc(Globals.RC.readSharedArray(index));
+            int encoded = Globals.RC.readSharedArray(index);
+            MapLocation loc = Decode.loc(encoded);
             if (loc == null) {
                 return;
             }
-            if (mineLoc.equals(loc)) {
+            if (encoding == encoded) {
                 Globals.RC.writeSharedArray(Indices.MINE_LAST_RETURN_BEGIN - Indices.MINE_LOC_RANGE_BEGIN + index,
                         Globals.RC.getRoundNum() >> 1);
             }
