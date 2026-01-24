@@ -356,6 +356,15 @@ public class Actions {
         SqueakComms.readSqueaks();
 
         removeDirt();
+
+        if (Globals.RC.getType().isRatKingType()) {
+            MapLocation loc = ArrayComms.checkForExpiredMiners();
+            if (loc != null) {
+                // Make sure we actually spawn the rat
+                SpawnRat.evaluate(10000, new POI(POI.ID.CHEESE_MINE, loc));
+                Actions.executeChoice();
+            }
+        }
     }
 
     // FIXME: add real dirt removing logic, not this mess
