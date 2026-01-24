@@ -284,10 +284,7 @@ public class Actions {
 
     public static void buildRat(MapLocation loc) throws GameActionException {
         Globals.RC.buildRat(loc);
-        if (SpawnRat.spawnPOI != null) {
-            SqueakComms.squeakAssignPOI(SpawnRat.spawnPOI);
-            SpawnRat.spawnPOI = null;
-        }
+        // NOTE: We squeak / assign the POI at the start of the next turn
         Globals.nearbyRobotInfos.reset();
     }
 
@@ -318,6 +315,12 @@ public class Actions {
             throw new RuntimeException("BYTECODE OVERFLOW");
         }
         Clock.yield();
+        // NOTE: Spawned robots can't hear squeaks on the turn they were spawned, this
+        // is a slight workaround to handle that
+        if (SpawnRat.spawnPOI != null) {
+            SqueakComms.squeakAssignPOI(SpawnRat.spawnPOI);
+            SpawnRat.spawnPOI = null;
+        }
         Globals.expectedTurn++;
         MapLocation myLoc = Globals.RC.getLocation();
         if (Globals.RC.getType().isRatKingType()) {
