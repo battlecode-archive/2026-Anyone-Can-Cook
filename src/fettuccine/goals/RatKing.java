@@ -7,7 +7,7 @@ import fettuccine.ArrayComms.POI;
 
 public class RatKing {
 
-    public static POI focusPOI = null;
+    public static POI focusPOI = new POI(POI.ID.RUSH, Globals.RC.getLocation());
     public static int[] runningCheeseTotal = { 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500,
             2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500 };
 
@@ -28,14 +28,14 @@ public class RatKing {
 
         setPOI();
         
-        switch (poi.id) {
+        switch (focusPOI.id) {
             case POI.ID.RUSH:
                 // Spawn rats if we have the income, or we see an enemy
                 if (shouldSpawnNewArmyRat() || amInDanger) {
-                    // Below: testing code for cheese rats on DefaultLarge
-                    // SpawnRat.evaluate(weight, new POI(POI.ID.CHEESE_MINE, new
-                    // MapLocation(24,34)));
-                    SpawnRat.evaluate(weight, null);
+                    // Below: testing code for explore cheese rats
+                    SpawnRat.evaluate(weight, new POI(POI.ID.ALLY_KING, new
+                     MapLocation(0,0)));
+                    //SpawnRat.evaluate(weight, null);
                 }
 
                 // Try to pathfind towards cheese mines if we have been told about one
@@ -47,8 +47,8 @@ public class RatKing {
                 } else {
                     // If we don't know about a cheese mine, move to follow the rush
                     // But don't get closer than 30 becuase we don't want to get overwhelmed
-                    if (!Globals.RC.getLocation().isWithinDistanceSquared(poi.loc, 30)) {
-                        BugNavGoal.evaluate(weight, poi.loc);
+                    if (!Globals.RC.getLocation().isWithinDistanceSquared(focusPOI.loc, 30)) {
+                        BugNavGoal.evaluate(weight, focusPOI.loc);
                     }
 
                 }
@@ -93,6 +93,7 @@ public class RatKing {
 
         Globals.RC.setIndicatorString("Income rate: "+incomeRate+", currentRatCost: "+currentRatCost+", numRoundsRemaining: "+numRoundsRemaining+", sustainableRatSpawnRate: "+sustainableRatSpawnRate+", shouldSpawn? "+(sustainableRatSpawnRate>0 && Globals.RC.getRoundNum() % sustainableRatSpawnRate == 0));
         return sustainableRatSpawnRate>0 && Globals.RC.getRoundNum() % sustainableRatSpawnRate == 0;
+    }
         
     public static void setPOI() throws GameActionException{
         // First check if I am in danger:
