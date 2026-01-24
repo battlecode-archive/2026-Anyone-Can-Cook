@@ -5,6 +5,7 @@ import fettuccine.ArrayComms.POI;
 import fettuccine.data.NearbyRobotInfo;
 import fettuccine.goals.BabyRat;
 import fettuccine.goals.BabyRat.RatRole;
+import fettuccine.goals.RatKing;
 
 public class SqueakComms {
 
@@ -57,14 +58,22 @@ public class SqueakComms {
         // 12 bits for POI absolute location
         // 4 bits for POI type
         // 12 bits to spare
-        public static final int POI_MESSAGE = 7;
+        public static final int NEW_POI_MESSAGE = 7;
+
+        // A squeak that we decided to focus on a new POI
+        //
+        // 4 bits for Squeak ID
+        // 12 bits for POI absolute location
+        // 4 bits for POI type
+        // 12 bits to spare
+        public static final int FOCUS_POI_MESSAGE = 8;
 
         // A squeak indicating we returned from our assigned mine with cheese
         //
         // 4 bits for Squeak ID
         // 12 bits for mine absolute location
         // 16 bits to spare
-        public static final int RETURN_CHEESE = 8;
+        public static final int RETURN_CHEESE = 9;
 
         // Assigns a POI to the robot we spawned this turn
         //
@@ -145,7 +154,8 @@ public class SqueakComms {
     public static void handleSqueak(Message squeak, boolean init) throws GameActionException {
         Globals.nearbyAllies.getNoReload().addRobot(squeak.getSource());
         int bytes = squeak.getBytes();
-        switch (bytes & 0xF) {
+        int msgID = bytes & 0xF;
+        switch (msgID) {
             case ID.EMPTY:
                 break;
             case ID.ENEMY_RAT_KING: {
@@ -212,7 +222,8 @@ public class SqueakComms {
                 Globals.mines.getNoReload().update(Decode.absoluteLoc(bytes >> 4));
                 break;
             }
-            case ID.POI_MESSAGE: {
+            case ID.FOCUS_POI_MESSAGE: // Intentional fallthrough
+            case ID.NEW_POI_MESSAGE: {
                 ArrayComms.POI poi = new ArrayComms.POI(bytes >> 16, Decode.absoluteLoc((bytes >> 4) & 0xFFF));
                 if (Globals.RC.getType().isBabyRatType()) {
                     // Someone decided to send a message to the king. If we hear this squeak
@@ -228,7 +239,11 @@ public class SqueakComms {
                     if (Globals.RC.getRoundNum() == squeak.getRound()) {
                         // Globals.currentMessage = poi;
                         // We should try to hand-off the squeak to someone else
-                        squeakPOIMessage(poi);
+                        if (msgID == ID.NEW_POI_MESSAGE) {
+                            squeakNewPOIMessage(poi);
+                        } else {
+                            squeakFocusPOIMessage(poi);
+                        }
                         cachedPOI = poi;
                     } else {
                         // Someone else is handling the POI
@@ -247,6 +262,9 @@ public class SqueakComms {
                         ArrayComms.writeCheeseMine(poi.loc);
                     }
                 }
+                if (msgID == ID.FOCUS_POI_MESSAGE && Globals.RC.getType().isRatKingType()) {
+                    RatKing.focusPOI = poi;
+                }
                 break;
             }
             case ID.POI_ASSIGNMENT: {
@@ -255,7 +273,7 @@ public class SqueakComms {
                 }
                 // TODO: be smarter about this?
                 POI poi = new ArrayComms.POI(bytes >> 16, Decode.absoluteLoc((bytes >> 4) & 0xFFF));
-                System.out.println("Received poi: "+poi.id+poi.loc);
+                System.out.println("Received poi: " + poi.id + poi.loc);
                 switch (poi.id) {
                     case POI.ID.CHEESE_MINE:
                         BabyRat.role = RatRole.CHEESE;
@@ -451,13 +469,22 @@ public class SqueakComms {
         cachedSqueak = ID.MINE_ABSOLUTE | (locBits << 4);
     }
 
-    public static void squeakPOIMessage(ArrayComms.POI poi) {
-        if (cachedSqueakID >= ID.POI_MESSAGE) {
+    public static void squeakNewPOIMessage(ArrayComms.POI poi) {
+        if (cachedSqueakID >= ID.NEW_POI_MESSAGE) {
             return;
         }
-        cachedSqueakID = ID.POI_MESSAGE;
+        cachedSqueakID = ID.NEW_POI_MESSAGE;
         int locBits = Encode.absoluteLoc(poi.loc);
-        cachedSqueak = ID.POI_MESSAGE | (locBits << 4) | (poi.id << 16);
+        cachedSqueak = ID.NEW_POI_MESSAGE | (locBits << 4) | (poi.id << 16);
+    }
+
+    public static void squeakFocusPOIMessage(ArrayComms.POI poi) {
+        if (cachedSqueakID >= ID.FOCUS_POI_MESSAGE) {
+            return;
+        }
+        cachedSqueakID = ID.FOCUS_POI_MESSAGE;
+        int locBits = Encode.absoluteLoc(poi.loc);
+        cachedSqueak = ID.FOCUS_POI_MESSAGE | (locBits << 4) | (poi.id << 16);
     }
 
     public static void squeakAssignPOI(ArrayComms.POI poi) {

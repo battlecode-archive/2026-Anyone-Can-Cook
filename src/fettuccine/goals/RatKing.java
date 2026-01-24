@@ -6,6 +6,9 @@ import fettuccine.*;
 import fettuccine.ArrayComms.POI;
 
 public class RatKing {
+
+    public static POI focusPOI = null;
+
     public static void evaluate(int weight) throws GameActionException {
         // Run away from cats
         AvoidCat.evaluate(weight);
