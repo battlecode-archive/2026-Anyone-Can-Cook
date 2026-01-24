@@ -24,10 +24,12 @@ public class RatKing {
         switch (poi.id) {
             case POI.ID.RUSH:
                 // Spawn rats if we either have less than 16, or we see an enemy
-                if (Globals.getCurrentNumRats() < 2
+                if (Globals.getCurrentNumRats() < 16
                         || Globals.nearbyAllies.get().getNum() < Globals.nearbyEnemies.get().getNum()
                         || Globals.RC.senseNearbyRobots(-1, Globals.RC.getTeam().opponent()).length > 5) {
-                    SpawnRat.evaluate(weight, new POI(POI.ID.CHEESE_MINE, new MapLocation(24,34)));
+                    // Below: testing code for cheese rats on DefaultLarge
+                    //SpawnRat.evaluate(weight, new POI(POI.ID.CHEESE_MINE, new MapLocation(24,34)));
+                    SpawnRat.evaluate(weight, null);
                 }
 
                 // Try to pathfind towards cheese mines if we have been told about one

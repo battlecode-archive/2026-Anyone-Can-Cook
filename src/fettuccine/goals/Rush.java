@@ -12,7 +12,6 @@ public class Rush {
         int newNumCheeseMines = Globals.mines.get().size;
         // Check for a good choke point or cheese mine on the opponent's side of the map
         if (newNumCheeseMines > numCheeseMines && foundEnemyCheeseMine() /* || we find a lot of walls */) {
-            System.out.println("Found enemy cheese mine");
             // Logic for sending a messenger rat home
             POI stoppingPOI = new POI(POI.ID.CHEESE_MINE, Globals.mines.get().getClosest(Globals.RC.getLocation()));
             if (Globals.pointsOfInterest.get().put(stoppingPOI)) {

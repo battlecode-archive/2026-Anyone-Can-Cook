@@ -138,9 +138,6 @@ public class SqueakComms {
     public static void handleSqueak(Message squeak, boolean init) throws GameActionException {
         Globals.nearbyAllies.getNoReload().addRobot(squeak.getSource());
         int bytes = squeak.getBytes();
-        if(init){
-            System.out.println("Handling init squeak "+(bytes & 0xF) + ", round "+squeak.getRound());
-        }
         switch (bytes & 0xF) {
             case ID.EMPTY:
                 break;
