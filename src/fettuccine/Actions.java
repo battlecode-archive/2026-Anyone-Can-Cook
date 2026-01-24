@@ -2,6 +2,7 @@ package fettuccine;
 
 import battlecode.common.*;
 import fettuccine.data.NearbyRobotInfo;
+import fettuccine.goals.SpawnRat;
 
 public class Actions {
 
@@ -283,6 +284,10 @@ public class Actions {
 
     public static void buildRat(MapLocation loc) throws GameActionException {
         Globals.RC.buildRat(loc);
+        if (SpawnRat.spawnPOI != null) {
+            SqueakComms.squeakAssignPOI(SpawnRat.spawnPOI);
+            SpawnRat.spawnPOI = null;
+        }
         Globals.nearbyRobotInfos.reset();
     }
 

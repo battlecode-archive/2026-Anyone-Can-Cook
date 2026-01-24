@@ -27,14 +27,15 @@ public class RatKing {
                 if (Globals.getCurrentNumRats() < 16
                         || Globals.nearbyAllies.get().getNum() < Globals.nearbyEnemies.get().getNum()
                         || Globals.RC.senseNearbyRobots(-1, Globals.RC.getTeam().opponent()).length > 5) {
-                    SpawnRat.evaluate(weight);
+                    SpawnRat.evaluate(weight, null);
                 }
 
                 // Try to pathfind towards cheese mines if we have been told about one
                 // This avoids having our king run around, we wait until a baby rat comes
                 // back and reports a cheese mine to us
                 if (!Globals.mines.get().isEmpty() && Globals.nearbyEnemies.get().getNum() == 0) {
-                    BugNavGoal.evaluate(weight, Globals.mines.get().getClosest(Globals.RC.getLocation()));
+                    MapLocation closestMine = Globals.mines.get().getClosest(Globals.RC.getLocation());
+                    BugNavGoal.evaluate(weight, closestMine);
                 } else {
                     // If we don't know about a cheese mine, move to follow the rush
                     // But don't get closer than 30 becuase we don't want to get overwhelmed

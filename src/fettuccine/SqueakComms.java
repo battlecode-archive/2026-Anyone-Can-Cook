@@ -4,6 +4,7 @@ import battlecode.common.*;
 import fettuccine.ArrayComms.POI;
 import fettuccine.data.NearbyRobotInfo;
 import fettuccine.goals.BabyRat;
+import fettuccine.goals.BabyRat.RatRole;
 
 public class SqueakComms {
 
@@ -57,6 +58,14 @@ public class SqueakComms {
         // 4 bits for POI type
         // 12 bits to spare
         public static final int POI_MESSAGE = 7;
+
+        // Assigns a POI to the robot we spawned this turn
+        //
+        // 4 bits for Squeak ID
+        // 12 bits for POI absolute location
+        // 4 bits for POI type
+        // 12 bits to spare
+        public static final int POI_ASSIGNMENT = 15;
     }
 
     private static class Encode {
@@ -90,12 +99,20 @@ public class SqueakComms {
     }
 
     public static void readSqueaks() throws GameActionException {
+        readSqueaksInternal(false);
+    }
+
+    public static void readSqueaksInit() throws GameActionException {
+        readSqueaksInternal(true);
+    }
+
+    private static void readSqueaksInternal(boolean init) throws GameActionException {
         Message[] squeaks = Globals.RC.readSqueaks(Globals.RC.getRoundNum());
 
         for (int i = squeaks.length; --i >= 0;) {
             Message squeak = squeaks[i];
             Globals.runsBeforeUs.put(squeak.getSenderID());
-            handleSqueak(squeak);
+            handleSqueak(squeak, init);
         }
 
         squeaks = Globals.RC.readSqueaks(Globals.RC.getRoundNum() - 1);
@@ -104,7 +121,7 @@ public class SqueakComms {
             Message squeak = squeaks[i];
             // If we have it in runsBeforeUs, we already processed this message
             if (!Globals.runsBeforeUs.contains(squeak.getSenderID())) {
-                handleSqueak(squeak);
+                handleSqueak(squeak, init);
             }
         }
 
@@ -118,7 +135,7 @@ public class SqueakComms {
         }
     }
 
-    public static void handleSqueak(Message squeak) throws GameActionException {
+    public static void handleSqueak(Message squeak, boolean init) throws GameActionException {
         Globals.nearbyAllies.getNoReload().addRobot(squeak.getSource());
         int bytes = squeak.getBytes();
         switch (bytes & 0xF) {
@@ -218,6 +235,22 @@ public class SqueakComms {
                 // If we are a rat king (or a baby rat), put the POI in our memory
                 Globals.pointsOfInterest.get().put(poi);
                 break;
+            }
+            case ID.POI_ASSIGNMENT: {
+                if (!init) {
+                    break;
+                }
+                // TODO: be smarter about this?
+                POI poi = new ArrayComms.POI(bytes >> 16, Decode.absoluteLoc((bytes >> 4) & 0xFFF));
+                switch (poi.id) {
+                    case POI.ID.CHEESE_MINE:
+                        BabyRat.role = RatRole.CHEESE;
+                        BabyRat.targetPOI = poi;
+                        break;
+                    default:
+                        // TODO: Handle other cases?
+                        break;
+                }
             }
             default:
                 new RuntimeException("Received unknown squeak type");
@@ -404,5 +437,14 @@ public class SqueakComms {
         cachedSqueakID = ID.POI_MESSAGE;
         int locBits = Encode.absoluteLoc(poi.loc);
         cachedSqueak = ID.POI_MESSAGE | (locBits << 4) | (poi.id << 16);
+    }
+
+    public static void squeakAssignPOI(ArrayComms.POI poi) {
+        if (cachedSqueakID >= ID.POI_ASSIGNMENT) {
+            return;
+        }
+        cachedSqueakID = ID.POI_ASSIGNMENT;
+        int locBits = Encode.absoluteLoc(poi.loc);
+        cachedSqueak = ID.POI_ASSIGNMENT | (locBits << 4) | (poi.id << 16);
     }
 }

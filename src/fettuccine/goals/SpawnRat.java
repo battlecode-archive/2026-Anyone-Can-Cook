@@ -3,12 +3,18 @@ package fettuccine.goals;
 import battlecode.common.*;
 
 import fettuccine.*;
+import fettuccine.ArrayComms.POI;
 
 public class SpawnRat {
-    public static void evaluate(int weight) throws GameActionException {
+
+    public static POI spawnPOI;
+
+    public static void evaluate(int weight, POI poi) throws GameActionException {
         if (!Globals.RC.isActionReady() || Globals.RC.getGlobalCheese() < Globals.RC.getCurrentRatCost()) {
             return;
         }
+
+        spawnPOI = poi;
 
         // If we can see an enemy, try to spawn towards that, otherwise spawn towards
         // map center
