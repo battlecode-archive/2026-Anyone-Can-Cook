@@ -23,8 +23,8 @@ public final class ArrayComms {
         }
     }
 
-    private static final int NUM_CHEESE_MINES_TO_COMM = 10;
-    private static final int NUM_POIS = 10;
+    private static final int NUM_CHEESE_MINES_TO_COMM = 20;
+    private static final int NUM_POIS = 5;
     private static final int MINER_EXPIRE_TIMER = 25;
 
     private static class Indices {
