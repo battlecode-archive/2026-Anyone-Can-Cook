@@ -429,61 +429,51 @@ public class CheeseMineInfo {
         switch (size) {
             case 10:
                 if (loc.isWithinDistanceSquared(loc10, 2)) {
-                    round10 = Globals.RC.getRoundNum();
                     inComms10 = true;
                     return;
                 }
             case 9:
                 if (loc.isWithinDistanceSquared(loc9, 2)) {
-                    round9 = Globals.RC.getRoundNum();
                     inComms9 = true;
                     return;
                 }
             case 8:
                 if (loc.isWithinDistanceSquared(loc8, 2)) {
-                    round8 = Globals.RC.getRoundNum();
                     inComms8 = true;
                     return;
                 }
             case 7:
                 if (loc.isWithinDistanceSquared(loc7, 2)) {
-                    round7 = Globals.RC.getRoundNum();
                     inComms7 = true;
                     return;
                 }
             case 6:
                 if (loc.isWithinDistanceSquared(loc6, 2)) {
-                    round6 = Globals.RC.getRoundNum();
                     inComms6 = true;
                     return;
                 }
             case 5:
                 if (loc.isWithinDistanceSquared(loc5, 2)) {
-                    round5 = Globals.RC.getRoundNum();
                     inComms5 = true;
                     return;
                 }
             case 4:
                 if (loc.isWithinDistanceSquared(loc4, 2)) {
-                    round4 = Globals.RC.getRoundNum();
                     inComms4 = true;
                     return;
                 }
             case 3:
                 if (loc.isWithinDistanceSquared(loc3, 2)) {
-                    round3 = Globals.RC.getRoundNum();
                     inComms3 = true;
                     return;
                 }
             case 2:
                 if (loc.isWithinDistanceSquared(loc2, 2)) {
-                    round2 = Globals.RC.getRoundNum();
                     inComms2 = true;
                     return;
                 }
             case 1:
                 if (loc.isWithinDistanceSquared(loc1, 2)) {
-                    round1 = Globals.RC.getRoundNum();
                     inComms1 = true;
                     return;
                 }
@@ -491,101 +481,9 @@ public class CheeseMineInfo {
                 break;
         }
 
-        // If we are full, replace the least recently updated mine
+        // Don't let comm array mines overwrite sensed ones
         if (size == 10) {
-            int oldestMineNum = 10;
-            int oldestRound = round10;
-            if (round9 < oldestRound) {
-                oldestMineNum = 9;
-                oldestRound = round9;
-            }
-            if (round8 < oldestRound) {
-                oldestMineNum = 8;
-                oldestRound = round8;
-            }
-            if (round7 < oldestRound) {
-                oldestMineNum = 7;
-                oldestRound = round7;
-            }
-            if (round6 < oldestRound) {
-                oldestMineNum = 6;
-                oldestRound = round6;
-            }
-            if (round5 < oldestRound) {
-                oldestMineNum = 5;
-                oldestRound = round5;
-            }
-            if (round4 < oldestRound) {
-                oldestMineNum = 4;
-                oldestRound = round4;
-            }
-            if (round3 < oldestRound) {
-                oldestMineNum = 3;
-                oldestRound = round3;
-            }
-            if (round2 < oldestRound) {
-                oldestMineNum = 2;
-                oldestRound = round2;
-            }
-            if (round1 < oldestRound) {
-                oldestMineNum = 1;
-                oldestRound = round1;
-            }
-
-            switch (oldestMineNum) {
-                case 10:
-                    loc10 = loc;
-                    round10 = Globals.RC.getRoundNum();
-                    inComms10 = true;
-                    return;
-                case 9:
-                    loc9 = loc;
-                    round9 = Globals.RC.getRoundNum();
-                    inComms9 = true;
-                    return;
-                case 8:
-                    loc8 = loc;
-                    round8 = Globals.RC.getRoundNum();
-                    inComms8 = true;
-                    return;
-                case 7:
-                    loc7 = loc;
-                    round7 = Globals.RC.getRoundNum();
-                    inComms7 = true;
-                    return;
-                case 6:
-                    loc6 = loc;
-                    round6 = Globals.RC.getRoundNum();
-                    inComms6 = true;
-                    return;
-                case 5:
-                    loc5 = loc;
-                    round5 = Globals.RC.getRoundNum();
-                    inComms5 = true;
-                    return;
-                case 4:
-                    loc4 = loc;
-                    round4 = Globals.RC.getRoundNum();
-                    inComms4 = true;
-                    return;
-                case 3:
-                    loc3 = loc;
-                    round3 = Globals.RC.getRoundNum();
-                    inComms3 = true;
-                    return;
-                case 2:
-                    loc2 = loc;
-                    round2 = Globals.RC.getRoundNum();
-                    inComms2 = true;
-                    return;
-                case 1:
-                    loc1 = loc;
-                    round1 = Globals.RC.getRoundNum();
-                    inComms1 = true;
-                    return;
-                default:
-                    throw new RuntimeException("Unreachable");
-            }
+            return;
         }
 
         // We didn't find an existing ID with that entry, so we can now add one
