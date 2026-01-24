@@ -25,7 +25,7 @@ public final class ArrayComms {
 
     private static final int NUM_CHEESE_MINES_TO_COMM = 10;
     private static final int NUM_POIS = 10;
-    private static final int MINER_EXPIRE_TIMER = 10;
+    private static final int MINER_EXPIRE_TIMER = 25;
 
     private static class Indices {
         static final int KING_LOC_RANGE_BEGIN = 0;

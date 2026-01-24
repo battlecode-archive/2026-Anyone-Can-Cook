@@ -360,6 +360,7 @@ public class Actions {
         if (Globals.RC.getType().isRatKingType()) {
             MapLocation loc = ArrayComms.checkForExpiredMiners();
             if (loc != null) {
+                System.out.println("Spawning baby for mine at " + loc);
                 // Make sure we actually spawn the rat
                 SpawnRat.evaluate(10000, new POI(POI.ID.CHEESE_MINE, loc));
                 Actions.executeChoice();
