@@ -4,6 +4,7 @@ import battlecode.common.*;
 
 import fettuccine.*;
 import fettuccine.ArrayComms.POI;
+import fettuccine.util.FastMath;
 
 public class RatKing {
 
@@ -43,15 +44,16 @@ public class RatKing {
         RatKingAttack.evaluate(weight / 2);
 
         setPOI();
-        
+
         switch (focusPOI.id) {
             case POI.ID.RUSH:
                 // Spawn rats if we have the income, or we see an enemy
                 if (shouldSpawnNewArmyRat() || amInDanger) {
-                    // Below: testing code for explore cheese rats
-                    SpawnRat.evaluate(weight, new POI(POI.ID.ALLY_KING, new
-                     MapLocation(0,0)));
-                    //SpawnRat.evaluate(weight, null);
+                    if (Globals.RC.getRoundNum() == 9 || Globals.RC.getRoundNum() == 10 || FastMath.rand256() > 200) {
+                        SpawnRat.evaluate(weight, new POI(POI.ID.ALLY_KING, new MapLocation(0, 0)));
+                    } else {
+                        SpawnRat.evaluate(weight, null);
+                    }
                 }
 
                 // Try to pathfind towards cheese mines if we have been told about one
