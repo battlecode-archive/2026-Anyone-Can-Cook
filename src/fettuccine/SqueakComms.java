@@ -286,6 +286,7 @@ public class SqueakComms {
                         // TODO: Handle other cases?
                         break;
                 }
+                break;
             }
             case ID.RETURN_CHEESE: {
                 MapLocation loc = Decode.absoluteLoc(bytes >> 4);
@@ -362,6 +363,9 @@ public class SqueakComms {
     }
 
     public static void squeakMine(MapLocation loc) {
+        if (!Globals.RC.onTheMap(loc)) {
+            throw new RuntimeException("Squeaking mine " + loc + " not on the map");
+        }
         if (cachedSqueakID > ID.MINE) {
             return;
         }
@@ -491,6 +495,9 @@ public class SqueakComms {
     }
 
     public static void squeakAssignPOI(ArrayComms.POI poi) {
+        if (!Globals.RC.onTheMap(poi.loc)) {
+            throw new RuntimeException("Squeaking poi " + poi.loc + " not on the map");
+        }
         if (cachedSqueakID >= ID.POI_ASSIGNMENT) {
             return;
         }
