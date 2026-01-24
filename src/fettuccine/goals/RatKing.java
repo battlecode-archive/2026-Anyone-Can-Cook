@@ -7,13 +7,20 @@ import fettuccine.ArrayComms.POI;
 
 public class RatKing {
 
-    public static POI focusPOI = null;
+    public static POI focusPOI;
+
     public static int[] runningCheeseTotal = { 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500,
             2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500 };
 
     private static boolean amInDanger = false;
 
     public static void evaluate(int weight) throws GameActionException {
+
+        // TODO: Take this out?
+        if (focusPOI == null) {
+            focusPOI = new POI(POI.ID.RUSH, Globals.RC.getLocation());
+        }
+
         updateRunningCheeseTotal();
         amInDanger = Globals.nearbyAllies.get().getNum() < Globals.nearbyEnemies.get().getNum()
                 || Globals.RC.senseNearbyRobots(-1, Globals.RC.getTeam().opponent()).length > 5;
@@ -27,8 +34,8 @@ public class RatKing {
         RatKingAttack.evaluate(weight / 2);
 
         setPOI();
-        
-        switch (poi.id) {
+
+        switch (focusPOI.id) {
             case POI.ID.RUSH:
                 // Spawn rats if we have the income, or we see an enemy
                 if (shouldSpawnNewArmyRat() || amInDanger) {
@@ -47,8 +54,8 @@ public class RatKing {
                 } else {
                     // If we don't know about a cheese mine, move to follow the rush
                     // But don't get closer than 30 becuase we don't want to get overwhelmed
-                    if (!Globals.RC.getLocation().isWithinDistanceSquared(poi.loc, 30)) {
-                        BugNavGoal.evaluate(weight, poi.loc);
+                    if (!Globals.RC.getLocation().isWithinDistanceSquared(focusPOI.loc, 30)) {
+                        BugNavGoal.evaluate(weight, focusPOI.loc);
                     }
 
                 }
@@ -77,39 +84,43 @@ public class RatKing {
                 / runningCheeseTotal.length;
     }
 
-    public static boolean shouldSpawnNewArmyRat(){
-        //Hard code to spawn 16 rats at the beginning of every game
-        if(Globals.RC.getRoundNum()<20 && Globals.getCurrentNumRats() < 16){
+    public static boolean shouldSpawnNewArmyRat() {
+        // Hard code to spawn 16 rats at the beginning of every game
+        if (Globals.RC.getRoundNum() < 20 && Globals.getCurrentNumRats() < 16) {
             Globals.RC.setIndicatorString("Hard coded spawning");
             return true;
         }
         // Track our current income rate, rat cost, and rounds remaining
         int incomeRate = getCheeseIncomeRate();
         int currentRatCost = Globals.RC.getCurrentRatCost();
-        int numRoundsRemaining = 2000-Globals.RC.getRoundNum();
+        int numRoundsRemaining = 2000 - Globals.RC.getRoundNum();
 
         // Calculate our sustainable rat spawn rate
-        int sustainableRatSpawnRate = (Globals.RC.getGlobalCheese()/numRoundsRemaining + incomeRate) / currentRatCost;
+        int sustainableRatSpawnRate = (Globals.RC.getGlobalCheese() / numRoundsRemaining + incomeRate) / currentRatCost;
 
-        Globals.RC.setIndicatorString("Income rate: "+incomeRate+", currentRatCost: "+currentRatCost+", numRoundsRemaining: "+numRoundsRemaining+", sustainableRatSpawnRate: "+sustainableRatSpawnRate+", shouldSpawn? "+(sustainableRatSpawnRate>0 && Globals.RC.getRoundNum() % sustainableRatSpawnRate == 0));
-        return sustainableRatSpawnRate>0 && Globals.RC.getRoundNum() % sustainableRatSpawnRate == 0;
-        
-    public static void setPOI() throws GameActionException{
+        Globals.RC.setIndicatorString("Income rate: " + incomeRate + ", currentRatCost: " + currentRatCost
+                + ", numRoundsRemaining: " + numRoundsRemaining + ", sustainableRatSpawnRate: "
+                + sustainableRatSpawnRate + ", shouldSpawn? "
+                + (sustainableRatSpawnRate > 0 && Globals.RC.getRoundNum() % sustainableRatSpawnRate == 0));
+        return sustainableRatSpawnRate > 0 && Globals.RC.getRoundNum() % sustainableRatSpawnRate == 0;
+    }
+
+    public static void setPOI() throws GameActionException {
         // First check if I am in danger:
-        if(amInDanger){
-            //broadcast poi to my location
+        if (amInDanger) {
+            // broadcast poi to my location
             ArrayComms.writePOI(0, new POI(POI.ID.ALLY_KING, Globals.RC.getLocation()));
-        }else if(cheeseMineUnderAttack()!=null){
+        } else if (cheeseMineUnderAttack() != null) {
             ArrayComms.writePOI(0, new POI(POI.ID.CHEESE_MINE, cheeseMineUnderAttack()));
-        }else if(focusPOI !=null){
+        } else if (focusPOI != null) {
             ArrayComms.writePOI(0, focusPOI);
-        }else{
+        } else {
             ArrayComms.writePOI(0, new POI(POI.ID.RUSH, Globals.RC.getLocation()));
         }
     }
 
-    private static MapLocation cheeseMineUnderAttack(){
-        //TODO: implement
+    private static MapLocation cheeseMineUnderAttack() {
+        // TODO: implement
         return null;
     }
 }
