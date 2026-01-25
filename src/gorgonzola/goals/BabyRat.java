@@ -43,6 +43,13 @@ public class BabyRat {
             return;
         }
 
+        // If we hear a squeak from an enemy, move towards it
+        if(Globals.nearbyEnemies.get().heardEnemy!=null){
+            Globals.RC.setIndicatorString("Moving to help heard enemy "+Globals.nearbyEnemies.get().heardEnemy);
+            BugNavGoal.evaluate(weight, Globals.nearbyEnemies.get().heardEnemy);
+            return;
+        }
+
         CollectCheese.evaluate(weight / 5);
 
         if (cheeseMineAssignment != null) {

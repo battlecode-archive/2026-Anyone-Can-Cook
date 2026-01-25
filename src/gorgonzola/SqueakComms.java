@@ -133,15 +133,19 @@ public class SqueakComms {
                 MapLocation loc;
                 if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 4) & 0b1111111))) != null) {
                     Globals.nearbyEnemies.getNoReload().addRobot(loc);
+                    Globals.nearbyEnemies.getNoReload().addRobotHeard(loc);
                 }
                 if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 11) & 0b1111111))) != null) {
                     Globals.nearbyEnemies.getNoReload().addRobot(loc);
+                    Globals.nearbyEnemies.getNoReload().addRobotHeard(loc);
                 }
                 if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 18) & 0b1111111))) != null) {
                     Globals.nearbyEnemies.getNoReload().addRobot(loc);
+                    Globals.nearbyEnemies.getNoReload().addRobotHeard(loc);
                 }
                 if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 25) & 0b1111111))) != null) {
                     Globals.nearbyEnemies.getNoReload().addRobot(loc);
+                    Globals.nearbyEnemies.getNoReload().addRobotHeard(loc);
                 }
                 break;
             }

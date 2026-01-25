@@ -5,6 +5,8 @@ import battlecode.common.*;
 import gorgonzola.*;
 
 public class NearbyRobotInfo {
+    public MapLocation heardEnemy = null;
+    public int heardEnemyRound = 0;
 
     // We want to store the map of enemies around us. We do this by assigning a bit
     // to each location.
@@ -276,6 +278,13 @@ public class NearbyRobotInfo {
         }
         // Eliminate any overflow and remove center from enemy list
         data &= 0b1111111_1111111_1111111_1110111_1111111_1111111_1111111L;
+
+        // Clear heard enemy if we see it
+        if (heardEnemy != null && (Globals.RC.getLocation().isWithinDistanceSquared(heardEnemy,
+                UnitType.BABY_RAT.getVisionRadiusSquared(), dir, UnitType.BABY_RAT.getVisionAngle())
+                || Globals.RC.getRoundNum() - heardEnemyRound > 10)) {
+            heardEnemy = null;
+        }
     }
 
     public static void addWall(MapLocation loc) {
@@ -402,6 +411,11 @@ public class NearbyRobotInfo {
             case 0x66 -> 0b0000001_0000000_0000000_0000000_0000000_0000000_0000000L;
             default -> 0; // The coordinate was not in the grid
         };
+    }
+
+    public void addRobotHeard(MapLocation loc) {
+        heardEnemy = loc;
+        heardEnemyRound = Globals.RC.getRoundNum();
     }
 
     public void removeRobot(MapLocation loc) {
