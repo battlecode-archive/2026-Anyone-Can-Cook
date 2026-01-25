@@ -10,14 +10,14 @@ public class Actions {
 
     // This is used as the starter value for the action, making END_TURN the default
     // behavior, but with weight 0 so it will be overridden by any non-zero choice
-    private static char[] starterValues = { 0, Character.MAX_VALUE, ID.END_TURN };
+    public static char[] starterValues = { 0, Character.MAX_VALUE, ID.END_TURN };
 
     // The stringbuilder used to store actions and their associated weights
     //
     // Each action has the format: Weight | Char Max | Action ID | Args...
     //
     // This allows us to perform lookups by weight or action
-    private static StringBuilder actionWeights = new StringBuilder().append(starterValues);
+    public static StringBuilder actionWeights = new StringBuilder().append(starterValues);
 
     // FIXME: Remove this method, it is expensive and should only be for debugging
     private static void printActionString() {
@@ -30,7 +30,7 @@ public class Actions {
     }
 
     // We track the maximum weight so we can quickly identify the chosen action
-    private static int maxWeight = 0;
+    public static int maxWeight = 0;
 
     // Action identifiers to be used in the string builder
     public static class ID {
