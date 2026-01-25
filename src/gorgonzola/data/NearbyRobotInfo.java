@@ -220,6 +220,7 @@ public class NearbyRobotInfo {
                 walls <<= 8;
                 break;
             case SOUTH:
+                walls <<= 7;
                 break;
             case SOUTHWEST:
                 walls &= 0b1111110_1111110_1111110_1111110_1111110_1111110_1111110L;
