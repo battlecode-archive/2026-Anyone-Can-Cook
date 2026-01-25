@@ -275,8 +275,8 @@ public class Actions {
 
     public static void becomeRatKing() throws GameActionException {
         Globals.RC.becomeRatKing();
-        endTurn();
         Globals.ratKingInit();
+        endTurn();
         Globals.nearbyMapInfos.reset();
         Globals.nearbyRobotInfos.reset();
         Globals.enemyRatKings.reset();

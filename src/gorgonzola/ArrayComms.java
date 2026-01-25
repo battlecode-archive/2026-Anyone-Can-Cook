@@ -76,6 +76,8 @@ public final class ArrayComms {
             throw new RuntimeException("King ended up with invalid index: " + KING_LOC_INDEX);
         }
 
+        System.out.println("Registered king with index " + KING_LOC_INDEX);
+
         // Set a heartbeat index
         KING_HEARTBEAT_MASK = (mask << 5);
 
