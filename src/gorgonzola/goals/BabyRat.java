@@ -7,6 +7,7 @@ import gorgonzola.util.*;
 
 public class BabyRat {
     public static MapLocation cheeseMineAssignment = null;
+    public static MapLocation lastMineAssignment = null;
 
     public static void evaluate(int weight) throws GameActionException {
         // If we are being carried, do nothing (maybe squeak)
@@ -50,14 +51,20 @@ public class BabyRat {
             if (Globals.RC.getRawCheese() >= 20) {
                 Globals.RC.setIndicatorString("Bringing cheese back to king " + closestAllyKing);
                 BugNavGoal.evaluate(weight, closestAllyKing);
-            } else if (FastMath.chebyshevDistance(Globals.RC.getLocation(), cheeseMineAssignment) > 5) {
-                // Move to cheese mine
-                Globals.RC.setIndicatorString("Moving to mine " + cheeseMineAssignment);
-                BugNavGoal.evaluate(weight, cheeseMineAssignment);
             } else {
-                Globals.RC.setIndicatorString("Collecting cheese " + cheeseMineAssignment);
-                // Look for cheese mine / collect cheese around it
-                CollectCheese.evaluate(weight / 5);
+                // Only squeak this every other round to avoid drowning out
+                if (Globals.RC.getRoundNum() % 2 == 0) {
+                    SqueakComms.squeakMineAssignment(cheeseMineAssignment);
+                }
+                if (FastMath.chebyshevDistance(Globals.RC.getLocation(), cheeseMineAssignment) > 5) {
+                    // Move to cheese mine
+                    Globals.RC.setIndicatorString("Moving to mine " + cheeseMineAssignment);
+                    BugNavGoal.evaluate(weight, cheeseMineAssignment);
+                } else {
+                    Globals.RC.setIndicatorString("Collecting cheese " + cheeseMineAssignment);
+                    // Look for cheese mine / collect cheese around it
+                    CollectCheese.evaluate(weight / 5);
+                }
             }
         } else {
             ExploreCheese.evaluate(weight);

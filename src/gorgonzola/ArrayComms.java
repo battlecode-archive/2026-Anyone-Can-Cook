@@ -21,13 +21,11 @@ public final class ArrayComms {
     }
 
     public static void flushCache() throws GameActionException {
-        for (int i = cache.size(); --i >= 0;) {
-            Globals.RC.writeSharedArray(cache.keyAt(i), cache.valAt(i));
+        if (Globals.RC.getType().isRatKingType()) {
+            for (int i = cache.size(); --i >= 0;) {
+                Globals.RC.writeSharedArray(cache.keyAt(i), cache.valAt(i));
+            }
         }
-        resetCache();
-    }
-
-    public static void resetCache() {
         cache.reset();
     }
 
