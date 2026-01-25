@@ -30,39 +30,36 @@ public class ExploreCheese {
 
     }
 
-    public static MapLocation getCheeseMineNotInGlobalArray() throws GameActionException{
+    public static MapLocation getCheeseMineNotSaturated() throws GameActionException{
         CheeseMineInfo mines = Globals.mines.get();
-        if (!mines.inComms1 && mines.loc1 != null) {
+        if (mines.loc1 != null && getCheeseMineLastUpdate(mines.loc1) < Globals.SATURATION_TIMER) {
             return mines.loc1;
         }
-        if (!mines.inComms2 && mines.loc2 != null) {
+        if (mines.loc2 != null && getCheeseMineLastUpdate(mines.loc2) < Globals.SATURATION_TIMER) {
             return mines.loc2;
         }
-        if (!mines.inComms3 && mines.loc3 != null) {
+        if (mines.loc3 != null && getCheeseMineLastUpdate(mines.loc3) < Globals.SATURATION_TIMER) {
             return mines.loc3;
         }
-        if (!mines.inComms4 && mines.loc4 != null) {
+        if (mines.loc4 != null && getCheeseMineLastUpdate(mines.loc4) < Globals.SATURATION_TIMER) {
             return mines.loc4;
         }
-        if (!mines.inComms4 && mines.loc4 != null) {
-            return mines.loc4;
-        }
-        if (!mines.inComms5 && mines.loc5 != null) {
+        if (mines.loc5 != null && getCheeseMineLastUpdate(mines.loc5) < Globals.SATURATION_TIMER) {
             return mines.loc5;
         }
-        if (!mines.inComms6 && mines.loc6 != null) {
+        if (mines.loc6 != null && getCheeseMineLastUpdate(mines.loc6) < Globals.SATURATION_TIMER) {
             return mines.loc6;
         }
-        if (!mines.inComms7 && mines.loc7 != null) {
+        if (mines.loc7 != null && getCheeseMineLastUpdate(mines.loc7) < Globals.SATURATION_TIMER) {
             return mines.loc7;
         }
-        if (!mines.inComms8 && mines.loc8 != null) {
+        if (mines.loc8 != null && getCheeseMineLastUpdate(mines.loc8) < Globals.SATURATION_TIMER) {
             return mines.loc8;
         }
-        if (!mines.inComms9 && mines.loc9 != null) {
+        if (mines.loc9 != null && getCheeseMineLastUpdate(mines.loc9) < Globals.SATURATION_TIMER) {
             return mines.loc9;
         }
-        if (!mines.inComms10 && mines.loc10 != null) {
+        if (mines.loc10 != null && getCheeseMineLastUpdate(mines.loc10) < Globals.SATURATION_TIMER) {
             return mines.loc10;
         }
         return null;

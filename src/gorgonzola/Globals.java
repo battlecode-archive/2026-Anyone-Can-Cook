@@ -12,6 +12,8 @@ public final class Globals {
 
     public static MapLocation MAP_CENTER;
 
+    public static final int SATURATION_TIMER = 12;
+
     // Used for overflow detection
     public static int expectedTurn;
 
