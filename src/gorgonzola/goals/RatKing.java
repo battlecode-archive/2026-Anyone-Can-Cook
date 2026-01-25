@@ -31,6 +31,24 @@ public class RatKing {
             SpawnRat.evaluate(weight);
         }
 
+        // Run away from nearest enemy
+        MapLocation nearestEnemy = Globals.nearbyEnemies.get().getNearest();
+        if(nearestEnemy!=null){
+            Direction dirAwayFromEnemy = nearestEnemy.directionTo(Globals.RC.getLocation());
+            if(Actions.canMove(dirAwayFromEnemy)){
+                Actions.pushAction((char)weight, Actions.ID.MOVE, dirAwayFromEnemy);
+                return;
+            }
+            if(Actions.canMove(dirAwayFromEnemy.rotateLeft())){
+                Actions.pushAction((char)weight, Actions.ID.MOVE, dirAwayFromEnemy.rotateLeft());
+                return;
+            }
+            if(Actions.canMove(dirAwayFromEnemy.rotateRight())){
+                Actions.pushAction((char)weight, Actions.ID.MOVE, dirAwayFromEnemy.rotateRight());
+                return;
+            }
+        }
+
         // Try to pathfind towards cheese mines if we have been told about one
         // This avoids having our king run around, we wait until a baby rat comes
         // back and reports a cheese mine to us
