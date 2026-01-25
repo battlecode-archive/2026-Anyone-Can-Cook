@@ -47,9 +47,9 @@ public class Attack {
 
             // Place a trap when we are cheby 2 away from an enemy
             MapLocation nearestEnemy = Globals.nearbyEnemies.get().getNearest();
-            if(nearestEnemy!=null && FastMath.chebyshevDistance(nearestEnemy, myLoc) <= 3){
+            if (nearestEnemy != null && FastMath.chebyshevDistance(nearestEnemy, myLoc) <= 3) {
                 MapLocation trapLocation = myLoc.add(myLoc.directionTo(nearestEnemy));
-                if(Globals.RC.canPlaceRatTrap(trapLocation)){
+                if (Globals.RC.canPlaceRatTrap(trapLocation)) {
                     Actions.pushAction(Character.MAX_VALUE, Actions.ID.PLACE_RAT_TRAP, trapLocation);
                 }
             }
@@ -97,7 +97,6 @@ public class Attack {
 
             // Otherwise, bite an enemy
             bite(weight);
-
 
         } else {
             // canAttack == true, so just throw if possible lol
