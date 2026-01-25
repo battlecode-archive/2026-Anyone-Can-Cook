@@ -34,7 +34,7 @@ public class BabyRat {
         }
 
         // If we know about a cat, avoid it
-        if (!Globals.cats.get().isEmpty()) {
+        if (!Globals.cats.get().isEmpty() && Globals.RC.getRoundNum()<1800) {
             MapLocation closestCat = Globals.cats.get().getClosest(Globals.RC.getLocation());
             if (Globals.RC.getRoundNum() - Globals.cats.get().getLastUpdate(closestCat) < 10) {
                 AvoidCat.evaluate(weight);
