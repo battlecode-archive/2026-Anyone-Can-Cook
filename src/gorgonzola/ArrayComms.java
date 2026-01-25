@@ -24,6 +24,7 @@ public final class ArrayComms {
         for (int i = cache.size(); --i >= 0;) {
             Globals.RC.writeSharedArray(cache.keyAt(i), cache.valAt(i));
         }
+        resetCache();
     }
 
     public static void resetCache() {

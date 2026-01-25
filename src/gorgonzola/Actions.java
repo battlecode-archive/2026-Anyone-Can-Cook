@@ -348,7 +348,6 @@ public class Actions {
         Globals.mines.reset();
         Globals.cats.reset();
         SqueakComms.readSqueaks();
-        ArrayComms.resetCache();
         removeDirt();
     }
 
