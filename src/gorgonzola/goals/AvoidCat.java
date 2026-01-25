@@ -76,6 +76,23 @@ public class AvoidCat {
                 // Chances are, cat is locked onto us
                 // Squeak the cat's location
                 SqueakComms.squeakCat(catInfo.getID(), catInfo.getLocation());
+                // Try building a cat trap
+                MapLocation buildLoc1 = myLoc.add(myLoc.directionTo(catLoc));
+                MapLocation buildLoc2 = myLoc.add(myLoc.directionTo(catLoc).rotateRight());
+                MapLocation buildLoc3 = myLoc.add(myLoc.directionTo(catLoc).rotateLeft());
+                Globals.RC.setIndicatorDot(buildLoc1, 255, 0, 0);
+                if (Globals.RC.canPlaceCatTrap(buildLoc1)) {
+                    Actions.pushAction((char) weight, Actions.ID.PLACE_CAT_TRAP, buildLoc1);
+                    weight /= 2;
+                }
+                if (Globals.RC.canPlaceCatTrap(buildLoc2)) {
+                    Actions.pushAction((char) (weight), Actions.ID.PLACE_CAT_TRAP, buildLoc2);
+                    weight /= 2;
+                }
+                if (Globals.RC.canPlaceCatTrap(buildLoc3)) {
+                    Actions.pushAction((char) (weight), Actions.ID.PLACE_CAT_TRAP, buildLoc3);
+                    weight /= 2;
+                }
                 if (Globals.enemyRatKings.get().isEmpty()) {
                     // Run away from nearest ally king
                     baitCat(weight, Globals.allyRatKings.get().getClosest(myLoc).directionTo(myLoc), catLoc);
