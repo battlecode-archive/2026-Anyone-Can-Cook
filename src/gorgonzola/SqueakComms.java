@@ -2,6 +2,7 @@ package gorgonzola;
 
 import battlecode.common.*;
 import gorgonzola.data.NearbyRobotInfo;
+import gorgonzola.goals.BabyRat;
 
 public class SqueakComms {
 
@@ -48,6 +49,13 @@ public class SqueakComms {
         // 1 bit for if they got cheese from the mine
         // 15 bits to spare
         public static final int MINE_ABSOLUTE = 6;
+
+        // Reports the mine target a baby rat is going to
+        //
+        // 4 biits for squeak ID
+        // 12 bits for absolute location
+        // 15 bits to spare
+        public static final int MINE_ASSIGNMENT = 7;
     }
 
     private static class Encode {
@@ -185,10 +193,28 @@ public class SqueakComms {
                 Globals.mines.getNoReload().update(Decode.absoluteLoc((bytes >> 4) & 0xFFF), (bytes >> 16) != 0);
                 break;
             }
+            case ID.MINE_ASSIGNMENT: {
+                MapLocation loc = Decode.absoluteLoc((bytes >> 4));
+                // If someone squeaks about the same mine in the same round before us, find
+                // another one
+                if (squeak.getRound() == Globals.RC.getRoundNum() && BabyRat.cheeseMineAssignment != null
+                        && loc.isWithinDistanceSquared(BabyRat.cheeseMineAssignment, 2)) {
+                    if (idWithSameAssignment != -1 && idWithSameAssignment != squeak.getSenderID()) {
+                        idWithSameAssignment = -1;
+                        BabyRat.lastMineAssignment = BabyRat.cheeseMineAssignment;
+                        BabyRat.cheeseMineAssignment = null;
+                    } else {
+                        idWithSameAssignment = squeak.getSenderID();
+                    }
+                }
+                break;
+            }
             default:
                 new RuntimeException("Received unknown squeak type");
         }
     }
+
+    private static int idWithSameAssignment = -1;
 
     private static int cachedSqueak = 0;
     private static int cachedSqueakID = ID.NONE;
@@ -362,11 +388,20 @@ public class SqueakComms {
     }
 
     public static void squeakCheeseTransfer(MapLocation loc) {
-        if (cachedSqueakID >= ID.MINE_ABSOLUTE) {
+        if (cachedSqueakID > ID.MINE_ABSOLUTE) {
             return;
         }
         cachedSqueakID = ID.MINE_ABSOLUTE;
         int locBits = Encode.absoluteLoc(loc);
         cachedSqueak = ID.MINE_ABSOLUTE | (locBits << 4) | (1 << 16);
+    }
+
+    public static void squeakMineAssignment(MapLocation loc) {
+        if (cachedSqueakID > ID.MINE_ASSIGNMENT) {
+            return;
+        }
+        cachedSqueakID = ID.MINE_ASSIGNMENT;
+        int locBits = Encode.absoluteLoc(loc);
+        cachedSqueak = ID.MINE_ASSIGNMENT | (locBits << 4);
     }
 }

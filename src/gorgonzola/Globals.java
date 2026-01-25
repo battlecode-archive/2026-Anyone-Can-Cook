@@ -2,6 +2,7 @@ package gorgonzola;
 
 import battlecode.common.*;
 import gorgonzola.data.*;
+import gorgonzola.goals.BabyRat;
 import gorgonzola.util.*;
 
 public final class Globals {
@@ -202,6 +203,10 @@ public final class Globals {
                 NearbyRobotInfo.addWall(loc);
                 SqueakComms.squeakWall(loc);
             } else if (info.hasCheeseMine()) {
+                if (BabyRat.cheeseMineAssignment == null && (BabyRat.lastMineAssignment == null
+                        || BabyRat.lastMineAssignment.isWithinDistanceSquared(loc, 2))) {
+                    BabyRat.cheeseMineAssignment = loc;
+                }
                 mines.getNoReload().update(loc, false);
                 SqueakComms.squeakMine(info.getMapLocation());
                 if (Globals.RC.getType().isRatKingType()) {
