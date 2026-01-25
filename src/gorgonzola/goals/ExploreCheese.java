@@ -17,7 +17,18 @@ public class ExploreCheese {
                     FastMath.nextIntBounded(Globals.RC.getMapHeight()));
             exploreRoundStart = Globals.RC.getRoundNum();
         }
+        // Look for visible cheese
         if (Actions.canMove()) {
+            boolean cheeseFound = false;
+            MapInfo[] mapInfos = Globals.nearbyMapInfos.get();
+            for (int i = mapInfos.length; --i >= 0;) {
+                MapInfo info = mapInfos[i];
+                int cheese = info.getCheeseAmount();
+                if (cheese > 0) {
+                    Actions.pushAction((char) weight, Actions.ID.BUGNAV_MOVE, info.getMapLocation());
+                    return;
+                }
+            }
             Actions.pushAction((char) weight, Actions.ID.BUGNAV_MOVE, exploreLoc);
         }
         Globals.RC.setIndicatorString("[EXPLORE CHEESE] Moving to random location " + exploreLoc);
