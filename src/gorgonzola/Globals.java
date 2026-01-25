@@ -463,6 +463,8 @@ public final class Globals {
 
         BUG_NAV = new BugNav();
 
+        FastMath.initRand();
+
         expectedTurn = Globals.RC.getRoundNum();
 
         MAP_CENTER = new MapLocation(Globals.RC.getMapWidth() / 2, Globals.RC.getMapHeight() / 2);
