@@ -46,6 +46,29 @@ public class AvoidCat {
                 SqueakComms.squeakCat(catInfo.getID(), catInfo.getLocation());
 
                 if (Globals.RC.getType() == UnitType.RAT_KING) {
+                    // Place dirt/trap
+                    MapLocation buildLoc1 = myLoc.add(myLoc.directionTo(catLoc)).add(myLoc.directionTo(catLoc));
+                    MapLocation buildLoc2 = myLoc.add(myLoc.directionTo(catLoc)).add(myLoc.directionTo(catLoc).rotateRight());
+                    MapLocation buildLoc3 = myLoc.add(myLoc.directionTo(catLoc)).add(myLoc.directionTo(catLoc).rotateLeft());
+                    if(Globals.RC.canPlaceCatTrap(buildLoc1)){
+                        Actions.pushAction((char)weight, Actions.ID.PLACE_CAT_TRAP, buildLoc1);
+                    }
+                    if(Globals.RC.canPlaceCatTrap(buildLoc2)){
+                        Actions.pushAction((char)(weight-1), Actions.ID.PLACE_CAT_TRAP, buildLoc2);
+                    }
+                    if(Globals.RC.canPlaceCatTrap(buildLoc3)){
+                        Actions.pushAction((char)(weight-1), Actions.ID.PLACE_CAT_TRAP, buildLoc3);
+                    }
+                    if(Globals.RC.canPlaceDirt(buildLoc1)){
+                        Actions.pushAction((char)(weight-2), Actions.ID.PLACE_DIRT, buildLoc1);
+                    }
+                    if(Globals.RC.canPlaceDirt(buildLoc2)){
+                        Actions.pushAction((char)(weight-3), Actions.ID.PLACE_DIRT, buildLoc2);
+                    }
+                    if(Globals.RC.canPlaceDirt(buildLoc3)){
+                        Actions.pushAction((char)(weight-3), Actions.ID.PLACE_DIRT, buildLoc3);
+                    }
+
                     // Rat kings always want to run away
                     // sneakAwayFromCats should do that
                     sneakAwayFromCats(weight);
