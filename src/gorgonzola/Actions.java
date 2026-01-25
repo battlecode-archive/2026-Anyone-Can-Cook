@@ -316,6 +316,7 @@ public class Actions {
         if (Globals.expectedTurn != Globals.RC.getRoundNum()) {
             System.out.println("BYTECODE OVERFLOW");
         }
+        removeDirt();
         Clock.yield();
         SpawnRat.ranThisTurn = false;
         // NOTE: Spawned robots can't hear squeaks on the turn they were spawned, this
@@ -348,7 +349,6 @@ public class Actions {
         Globals.mines.reset();
         Globals.cats.reset();
         SqueakComms.readSqueaks();
-        removeDirt();
     }
 
     // FIXME: add real dirt removing logic, not this mess
