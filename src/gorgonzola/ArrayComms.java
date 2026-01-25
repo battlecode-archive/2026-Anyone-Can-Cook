@@ -1,6 +1,5 @@
 package gorgonzola;
 
-import gorgonzola.util.SymmetryManager;
 import battlecode.common.*;
 
 import gorgonzola.data.*;
