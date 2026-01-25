@@ -106,6 +106,8 @@ public final class ArrayComms {
             int encodedEntry = Globals.RC.readSharedArray(index);
             // Check if we already know about this mine
             if (encoding == encodedEntry) {
+                Globals.RC.writeSharedArray(index - Indices.MINE_LOC_RANGE_BEGIN + Indices.MINE_UPDATE_RANGE_BEGIN,
+                        encoding);
                 return;
             }
             // If we hit null, it is a space we can put it in
