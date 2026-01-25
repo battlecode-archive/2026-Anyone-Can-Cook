@@ -34,9 +34,11 @@ public class BabyRat {
         }
 
         // If we know about a cat, avoid it
-        if (!Globals.cats.get().isEmpty() && Globals.RC.getRoundNum()<1800) {
+        if (!Globals.cats.get().isEmpty() && Globals.RC.getRoundNum() < 1800) {
             MapLocation closestCat = Globals.cats.get().getClosest(Globals.RC.getLocation());
-            if (Globals.RC.getRoundNum() - Globals.cats.get().getLastUpdate(closestCat) < 10) {
+            if (Globals.RC.getRoundNum() - Globals.cats.get().getLastUpdate(closestCat) < 10
+                    && FastMath.chebyshevDistance(closestAllyKing, closestCat) > FastMath
+                            .chebyshevDistance(Globals.RC.getLocation(), closestCat)) {
                 AvoidCat.evaluate(weight);
             }
         }
