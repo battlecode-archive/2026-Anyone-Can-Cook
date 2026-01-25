@@ -3,7 +3,6 @@ package gorgonzola.goals;
 import battlecode.common.*;
 
 import gorgonzola.*;
-import gorgonzola.ArrayComms.POI;
 import gorgonzola.util.*;
 
 public class BabyRat {
@@ -44,7 +43,8 @@ public class BabyRat {
             return;
         }
 
-
+/* TODO: REPLACE THIS LOGIC
+ *
         if(cheeseMineAssignment!=null){
                 // If we have enough cheese, head back to our rat king
                 if (Globals.RC.getRawCheese() >= 20) {
@@ -59,6 +59,7 @@ public class BabyRat {
         }else{
             ExploreCheese.evaluate(weight);
         }
+        */
 
         // This is just for the case that we are holding an enemy rat
         if (Attack.canAttack()) {

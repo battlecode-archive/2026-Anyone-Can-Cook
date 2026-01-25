@@ -1,7 +1,6 @@
 package gorgonzola;
 
 import battlecode.common.*;
-import gorgonzola.ArrayComms.POI;
 import gorgonzola.data.*;
 import gorgonzola.util.*;
 
@@ -21,9 +20,6 @@ public final class Globals {
                 * GameConstants.NUM_ROBOTS_FOR_COST_INCREASE
                 / GameConstants.BUILD_ROBOT_COST_INCREASE;
     }
-
-    // If this is set, we are the designated message carrier
-    public static POI currentMessage;
 
     public static LazyLoaded<MapInfo[]> nearbyMapInfos = new SimpleLazyLoaded<MapInfo[]>() {
         protected void reload() throws GameActionException {
@@ -458,17 +454,6 @@ public final class Globals {
     };
 
     public static IntSet runsBeforeUs = new IntSet();
-
-    public static LazyLoaded<POIInfo> pointsOfInterest = new FlagBasedLazyLoaded<POIInfo>(new POIInfo()) {
-        protected void reloadImpl() throws GameActionException {
-            POI[] pois = ArrayComms.readPOIs();
-            for (int i = pois.length; --i >= 0;) {
-                if (pois[i] == null || pois[i].loc == null || pois[i].id == POI.ID.EMPTY)
-                    continue;
-                data.put(pois[i]);
-            }
-        }
-    };
 
     public static void init(RobotController rc) throws GameActionException {
         RC = rc;

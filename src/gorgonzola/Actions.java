@@ -1,7 +1,6 @@
 package gorgonzola;
 
 import battlecode.common.*;
-import gorgonzola.ArrayComms.POI;
 import gorgonzola.data.NearbyRobotInfo;
 import gorgonzola.goals.BabyRat;
 import gorgonzola.goals.SpawnRat;
@@ -286,10 +285,6 @@ public class Actions {
 
     public static void buildRat(MapLocation loc) throws GameActionException {
         Globals.RC.buildRat(loc);
-        // NOTE: We squeak / assign the POI at the start of the next turn
-        if (SpawnRat.spawnPOI != null && SpawnRat.spawnPOI.id == POI.ID.CHEESE_MINE) {
-            ArrayComms.mineReturner(SpawnRat.spawnPOI.loc);
-        }
         Globals.nearbyRobotInfos.reset();
     }
 
@@ -322,10 +317,6 @@ public class Actions {
         SpawnRat.ranThisTurn = false;
         // NOTE: Spawned robots can't hear squeaks on the turn they were spawned, this
         // is a slight workaround to handle that
-        if (SpawnRat.spawnPOI != null) {
-            SqueakComms.squeakAssignPOI(SpawnRat.spawnPOI);
-            SpawnRat.spawnPOI = null;
-        }
         Globals.expectedTurn++;
         MapLocation myLoc = Globals.RC.getLocation();
         if (Globals.RC.getType().isRatKingType()) {
@@ -353,7 +344,6 @@ public class Actions {
         Globals.nearbyAllies.reset();
         Globals.mines.reset();
         Globals.cats.reset();
-        Globals.pointsOfInterest.reset();
         SqueakComms.readSqueaks();
 
         removeDirt();
@@ -510,11 +500,7 @@ public class Actions {
 
     public static void transferCheese(MapLocation loc, int amount) throws GameActionException {
         Globals.RC.transferCheese(loc, amount);
-        if (BabyRat.targetPOI != null && BabyRat.targetPOI.id == POI.ID.CHEESE_MINE) {
-            SqueakComms.squeakReturnCheese(BabyRat.targetPOI.loc);
-        } else if (!Globals.mines.get().isEmpty()) {
-            SqueakComms.squeakMineAbsolute(Globals.mines.get().getClosest(loc));
-        }
+        SqueakComms.squeakMineAbsolute(Globals.mines.get().getClosest(loc));
     }
 
     public static void turn(Direction dir) throws GameActionException {

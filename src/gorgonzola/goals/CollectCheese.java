@@ -2,7 +2,6 @@ package gorgonzola.goals;
 
 import battlecode.common.*;
 import gorgonzola.*;
-import gorgonzola.ArrayComms.POI;
 
 public class CollectCheese {
 
@@ -73,17 +72,18 @@ public class CollectCheese {
             }
         }
 
-        if (!cheeseFound && BabyRat.targetPOI!=null && BabyRat.targetPOI.id==POI.ID.CHEESE_MINE) {
+        if (!cheeseFound) {
             // circle the mine clockwise
-            MapLocation mineLoc = BabyRat.targetPOI.loc;
+            MapLocation mineLoc = Globals.mines.get().getClosest(Globals.RC.getLocation());
             if (Globals.RC.getLocation().distanceSquaredTo(mineLoc) > 2) {
                 // If we are far away from the mine, make our way to it
                 BugNavGoal.evaluate(1, mineLoc);
-            }else{
-                // Otherwise, identify which adjacent tile we are on (or roughly on) and bugnav to the next one
-                int ordinal = Globals.RC.getLocation().directionTo(mineLoc).ordinal()+1;
-                if(ordinal>= Direction.values().length){
-                    ordinal=1;
+            } else {
+                // Otherwise, identify which adjacent tile we are on (or roughly on) and bugnav
+                // to the next one
+                int ordinal = Globals.RC.getLocation().directionTo(mineLoc).ordinal() + 1;
+                if (ordinal >= Direction.values().length) {
+                    ordinal = 1;
                     // Note: ordinal=0 is CENTER
                 }
                 MapLocation nextLoc = mineLoc.add(Direction.values()[ordinal]);
