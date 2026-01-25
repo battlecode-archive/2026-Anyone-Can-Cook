@@ -81,11 +81,12 @@ public class BabyRat {
                     Actions.pushAction((char) weight, Actions.ID.BUGNAV_MOVE, closestAllyKing);
                 }
                 // Try to become a king
-                if (rawCheese >= 50
+                if ((rawCheese >= 50
                         && !closestAllyKing.isWithinDistanceSquared(Globals.RC.getLocation(),
                                 GameConstants.CHEESE_TRANSFER_RADIUS_SQUARED)
                         && Globals.allyRatKings.get().size < 5 && Globals.nearbyEnemies.get().getNum() == 0
-                        && Globals.getCurrentNumRats() >= 20) {
+                        && Globals.getCurrentNumRats() >= 20)
+                        || (ArrayComms.getClosestKingInDanger() != null && Globals.allyRatKings.get().size == 1)) {
                     SqueakComms.squeakWantToBeKing();
                     // Immediately become rat king if we can
                     if (Globals.RC.canBecomeRatKing()) {
