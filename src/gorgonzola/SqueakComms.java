@@ -228,6 +228,9 @@ public class SqueakComms {
     private static int relativeLocs = 0;
 
     public static void sendSqueak() {
+        if (Globals.RC.getType().isRatKingType()) {
+            return;
+        }
         if (cachedSqueakID != ID.NONE) {
             MapLocation myLoc = Globals.RC.getLocation();
             // We need to calculate relative positions from where we are now, in case we
