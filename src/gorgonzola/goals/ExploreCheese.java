@@ -22,9 +22,11 @@ public class ExploreCheese {
     }
 
     public static MapLocation getTarget() throws GameActionException {
-        MapLocation loc = Globals.mines.get().getUnclaimed();
-        if (loc != null) {
-            return loc;
+        if (FastMath.rand256() <= 25) {
+            MapLocation loc = Globals.mines.get().getUnclaimed();
+            if (loc != null) {
+                return loc;
+            }
         }
         return new MapLocation(FastMath.nextIntBounded(Globals.RC.getMapWidth()),
                 FastMath.nextIntBounded(Globals.RC.getMapHeight()));
