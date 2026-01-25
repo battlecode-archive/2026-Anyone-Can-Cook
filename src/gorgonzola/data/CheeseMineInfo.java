@@ -30,16 +30,16 @@ public class CheeseMineInfo {
     private int round9;
     private int round10;
 
-    public boolean inComms1 = false;
-    public boolean inComms2 = false;
-    public boolean inComms3 = false;
-    public boolean inComms4 = false;
-    public boolean inComms5 = false;
-    public boolean inComms6 = false;
-    public boolean inComms7 = false;
-    public boolean inComms8 = false;
-    public boolean inComms9 = false;
-    public boolean inComms10 = false;
+    public boolean claimed1 = false;
+    public boolean claimed2 = false;
+    public boolean claimed3 = false;
+    public boolean claimed4 = false;
+    public boolean claimed5 = false;
+    public boolean claimed6 = false;
+    public boolean claimed7 = false;
+    public boolean claimed8 = false;
+    public boolean claimed9 = false;
+    public boolean claimed10 = false;
 
     public int size = 0;
 
@@ -87,6 +87,137 @@ public class CheeseMineInfo {
                 }
             default:
                 return -1;
+        }
+    }
+
+    public MapLocation getUnclaimed() {
+        switch (size) {
+            case 10:
+                if (!claimed10) {
+                    return loc10;
+                }
+            case 9:
+                if (!claimed9) {
+                    return loc9;
+                }
+            case 8:
+                if (!claimed8) {
+                    return loc8;
+                }
+            case 7:
+                if (!claimed7) {
+                    return loc7;
+                }
+            case 6:
+                if (!claimed6) {
+                    return loc6;
+                }
+            case 5:
+                if (!claimed5) {
+                    return loc5;
+                }
+            case 4:
+                if (!claimed4) {
+                    return loc4;
+                }
+            case 3:
+                if (!claimed3) {
+                    return loc3;
+                }
+            case 2:
+                if (!claimed2) {
+                    return loc2;
+                }
+            case 1:
+                if (!claimed1) {
+                    return loc1;
+                }
+            default:
+                return null;
+        }
+    }
+
+    public void resetClaimed() {
+        switch (size) {
+            case 10:
+                claimed10 = false;
+            case 9:
+                claimed9 = false;
+            case 8:
+                claimed8 = false;
+            case 7:
+                claimed7 = false;
+            case 6:
+                claimed6 = false;
+            case 5:
+                claimed5 = false;
+            case 4:
+                claimed4 = false;
+            case 3:
+                claimed3 = false;
+            case 2:
+                claimed2 = false;
+            case 1:
+                claimed1 = false;
+            default:
+                return;
+        }
+    }
+
+    public void markClaimed(MapLocation loc) {
+        switch (size) {
+            case 10:
+                if (loc.isWithinDistanceSquared(loc10, 2)) {
+                    claimed10 = true;
+                    return;
+                }
+            case 9:
+                if (loc.isWithinDistanceSquared(loc9, 2)) {
+                    claimed9 = true;
+                    return;
+                }
+            case 8:
+                if (loc.isWithinDistanceSquared(loc8, 2)) {
+                    claimed8 = true;
+                    return;
+                }
+            case 7:
+                if (loc.isWithinDistanceSquared(loc7, 2)) {
+                    claimed7 = true;
+                    return;
+                }
+            case 6:
+                if (loc.isWithinDistanceSquared(loc6, 2)) {
+                    claimed6 = true;
+                    return;
+                }
+            case 5:
+                if (loc.isWithinDistanceSquared(loc5, 2)) {
+                    claimed5 = true;
+                    return;
+                }
+            case 4:
+                if (loc.isWithinDistanceSquared(loc4, 2)) {
+                    claimed4 = true;
+                    return;
+                }
+            case 3:
+                if (loc.isWithinDistanceSquared(loc3, 2)) {
+                    claimed3 = true;
+                    return;
+                }
+            case 2:
+                if (loc.isWithinDistanceSquared(loc2, 2)) {
+                    claimed2 = true;
+                    return;
+                }
+            case 1:
+                if (loc.isWithinDistanceSquared(loc1, 2)) {
+                    claimed1 = true;
+                    return;
+                }
+            default:
+                return;
         }
     }
 
@@ -424,52 +555,52 @@ public class CheeseMineInfo {
         switch (size) {
             case 10:
                 if (loc.isWithinDistanceSquared(loc10, 2)) {
-                    inComms10 = true;
+                    claimed10 = false;
                     return;
                 }
             case 9:
                 if (loc.isWithinDistanceSquared(loc9, 2)) {
-                    inComms9 = true;
+                    claimed9 = false;
                     return;
                 }
             case 8:
                 if (loc.isWithinDistanceSquared(loc8, 2)) {
-                    inComms8 = true;
+                    claimed8 = false;
                     return;
                 }
             case 7:
                 if (loc.isWithinDistanceSquared(loc7, 2)) {
-                    inComms7 = true;
+                    claimed7 = false;
                     return;
                 }
             case 6:
                 if (loc.isWithinDistanceSquared(loc6, 2)) {
-                    inComms6 = true;
+                    claimed6 = false;
                     return;
                 }
             case 5:
                 if (loc.isWithinDistanceSquared(loc5, 2)) {
-                    inComms5 = true;
+                    claimed5 = false;
                     return;
                 }
             case 4:
                 if (loc.isWithinDistanceSquared(loc4, 2)) {
-                    inComms4 = true;
+                    claimed4 = false;
                     return;
                 }
             case 3:
                 if (loc.isWithinDistanceSquared(loc3, 2)) {
-                    inComms3 = true;
+                    claimed3 = false;
                     return;
                 }
             case 2:
                 if (loc.isWithinDistanceSquared(loc2, 2)) {
-                    inComms2 = true;
+                    claimed2 = false;
                     return;
                 }
             case 1:
                 if (loc.isWithinDistanceSquared(loc1, 2)) {
-                    inComms1 = true;
+                    claimed1 = false;
                     return;
                 }
             case 0:
@@ -489,52 +620,52 @@ public class CheeseMineInfo {
             case 10:
                 loc10 = loc;
                 round10 = Globals.RC.getRoundNum();
-                inComms10 = true;
+                claimed10 = false;
                 return;
             case 9:
                 loc9 = loc;
                 round9 = Globals.RC.getRoundNum();
-                inComms9 = true;
+                claimed9 = false;
                 return;
             case 8:
                 loc8 = loc;
                 round8 = Globals.RC.getRoundNum();
-                inComms8 = true;
+                claimed8 = false;
                 return;
             case 7:
                 loc7 = loc;
                 round7 = Globals.RC.getRoundNum();
-                inComms7 = true;
+                claimed7 = false;
                 return;
             case 6:
                 loc6 = loc;
                 round6 = Globals.RC.getRoundNum();
-                inComms6 = true;
+                claimed6 = false;
                 return;
             case 5:
                 loc5 = loc;
                 round5 = Globals.RC.getRoundNum();
-                inComms5 = true;
+                claimed5 = false;
                 return;
             case 4:
                 loc4 = loc;
                 round4 = Globals.RC.getRoundNum();
-                inComms4 = true;
+                claimed4 = false;
                 return;
             case 3:
                 loc3 = loc;
                 round3 = Globals.RC.getRoundNum();
-                inComms3 = true;
+                claimed3 = false;
                 return;
             case 2:
                 loc2 = loc;
                 round2 = Globals.RC.getRoundNum();
-                inComms2 = true;
+                claimed2 = false;
                 return;
             case 1:
                 loc1 = loc;
                 round1 = Globals.RC.getRoundNum();
-                inComms1 = true;
+                claimed1 = false;
                 return;
         }
     }

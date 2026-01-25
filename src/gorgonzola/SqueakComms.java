@@ -207,6 +207,7 @@ public class SqueakComms {
                         && loc.isWithinDistanceSquared(BabyRat.cheeseMineAssignment, 2)) {
                     if (idWithSameAssignment != -1 && idWithSameAssignment != squeak.getSenderID()) {
                         idWithSameAssignment = -1;
+                        Globals.mines.get().markClaimed(BabyRat.cheeseMineAssignment);
                         BabyRat.lastMineAssignment = BabyRat.cheeseMineAssignment;
                         BabyRat.cheeseMineAssignment = null;
                     } else {

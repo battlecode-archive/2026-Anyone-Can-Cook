@@ -20,4 +20,13 @@ public class ExploreCheese {
         BugNavGoal.evaluate(weight, exploreLoc);
         Globals.RC.setIndicatorString("[EXPLORE CHEESE] Moving to random location " + exploreLoc);
     }
+
+    public static MapLocation getTarget() throws GameActionException {
+        MapLocation loc = Globals.mines.get().getUnclaimed();
+        if (loc != null) {
+            return loc;
+        }
+        return new MapLocation(FastMath.nextIntBounded(Globals.RC.getMapWidth()),
+                FastMath.nextIntBounded(Globals.RC.getMapHeight()));
+    }
 }

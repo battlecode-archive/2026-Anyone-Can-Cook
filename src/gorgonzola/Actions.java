@@ -508,6 +508,7 @@ public class Actions {
     public static void transferCheese(MapLocation loc, int amount) throws GameActionException {
         Globals.RC.transferCheese(loc, amount);
         if (BabyRat.cheeseMineAssignment != null) {
+            Globals.mines.getNoReload().resetClaimed();
             SqueakComms.squeakCheeseTransfer(BabyRat.cheeseMineAssignment);
         }
     }
