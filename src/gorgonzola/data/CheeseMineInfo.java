@@ -459,42 +459,52 @@ public class CheeseMineInfo {
                 case 10:
                     loc10 = loc;
                     round10 = Globals.RC.getRoundNum();
+                    claimed10 = false;
                     return;
                 case 9:
                     loc9 = loc;
                     round9 = Globals.RC.getRoundNum();
+                    claimed9 = false;
                     return;
                 case 8:
                     loc8 = loc;
                     round8 = Globals.RC.getRoundNum();
+                    claimed8 = false;
                     return;
                 case 7:
                     loc7 = loc;
                     round7 = Globals.RC.getRoundNum();
+                    claimed7 = false;
                     return;
                 case 6:
                     loc6 = loc;
                     round6 = Globals.RC.getRoundNum();
+                    claimed6 = false;
                     return;
                 case 5:
                     loc5 = loc;
                     round5 = Globals.RC.getRoundNum();
+                    claimed5 = false;
                     return;
                 case 4:
                     loc4 = loc;
                     round4 = Globals.RC.getRoundNum();
+                    claimed4 = false;
                     return;
                 case 3:
                     loc3 = loc;
                     round3 = Globals.RC.getRoundNum();
+                    claimed3 = false;
                     return;
                 case 2:
                     loc2 = loc;
                     round2 = Globals.RC.getRoundNum();
+                    claimed2 = false;
                     return;
                 case 1:
                     loc1 = loc;
                     round1 = Globals.RC.getRoundNum();
+                    claimed1 = false;
                     return;
                 default:
                     throw new RuntimeException("Unreachable");
