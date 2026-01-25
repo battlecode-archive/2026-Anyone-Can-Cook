@@ -81,15 +81,16 @@ public class RatKing {
                 / runningCheeseTotal.length;
     }
 
-    public static boolean shouldSpawnNewArmyRat() {
+    public static boolean shouldSpawnNewArmyRat() throws GameActionException {
         // Hard code to spawn 16 rats at the beginning of every game
         if (initialRatKing && builtRats < 16) {
             Globals.RC.setIndicatorString("Hard coded spawning");
             return true;
         }
         // We never want to be stuck without rats
-        if (Globals.getCurrentNumRats() < 12)
+        if (Globals.getCurrentNumRats() < 12) {
             return true;
+        }
         // Track our current income rate, rat cost, and rounds remaining
         int incomeRate = getCheeseIncomeRate();
         int currentRatCost = Globals.RC.getCurrentRatCost();
@@ -98,9 +99,15 @@ public class RatKing {
             return Globals.RC.getGlobalCheese() >= currentRatCost;
         }
 
-        // Calculate our sustainable rat spawn rate
-        if ((Globals.RC.getGlobalCheese() / numRoundsRemaining + incomeRate) <= 0)
+        // If we are not the latest king, don't spawn unless we need to
+        if (!ArrayComms.amILastKing()) {
             return false;
+        }
+
+        // Calculate our sustainable rat spawn rate
+        if ((Globals.RC.getGlobalCheese() / numRoundsRemaining + incomeRate) <= 0) {
+            return false;
+        }
         int sustainableRatSpawnRate = currentRatCost / (Globals.RC.getGlobalCheese() / numRoundsRemaining + incomeRate);
 
         Globals.RC.setIndicatorString("Income rate: " + incomeRate + ", currentRatCost: " + currentRatCost
