@@ -41,7 +41,6 @@ public class ExploreCheese {
                 return loc;
             }
         }
-        return new MapLocation(FastMath.nextIntBounded(Globals.RC.getMapWidth()),
-                FastMath.nextIntBounded(Globals.RC.getMapHeight()));
+        return Globals.EXPLORE.getExplore3Target();
     }
 }

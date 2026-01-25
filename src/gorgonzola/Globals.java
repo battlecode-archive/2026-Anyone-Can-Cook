@@ -12,6 +12,8 @@ public final class Globals {
 
     public static BugNav BUG_NAV;
 
+    public static Explore EXPLORE;
+
     public static MapLocation MAP_CENTER;
 
     public static final int SATURATION_TIMER = 12;
@@ -469,6 +471,8 @@ public final class Globals {
         BUG_NAV = new BugNav();
 
         FastMath.initRand();
+
+        EXPLORE = new Explore();
 
         expectedTurn = Globals.RC.getRoundNum();
 
