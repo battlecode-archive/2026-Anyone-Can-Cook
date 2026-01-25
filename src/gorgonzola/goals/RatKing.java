@@ -3,13 +3,16 @@ package gorgonzola.goals;
 import battlecode.common.*;
 import gorgonzola.util.SymmetryManager;
 import gorgonzola.*;
-import gorgonzola.util.FastMath;
 
 public class RatKing {
     public static int[] runningCheeseTotal = { 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500,
             2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500 };
 
     private static boolean amInDanger = false;
+
+    public static boolean initialRatKing = false;
+
+    public static int builtRats = 0;
 
     public static void evaluate(int weight) throws GameActionException {
 
@@ -80,7 +83,7 @@ public class RatKing {
 
     public static boolean shouldSpawnNewArmyRat() {
         // Hard code to spawn 16 rats at the beginning of every game
-        if (Globals.RC.getRoundNum() < 20 && Globals.getCurrentNumRats() < 16) {
+        if (initialRatKing && builtRats < 16) {
             Globals.RC.setIndicatorString("Hard coded spawning");
             return true;
         }

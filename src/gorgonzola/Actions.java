@@ -3,6 +3,7 @@ package gorgonzola;
 import battlecode.common.*;
 import gorgonzola.data.NearbyRobotInfo;
 import gorgonzola.goals.BabyRat;
+import gorgonzola.goals.RatKing;
 import gorgonzola.goals.SpawnRat;
 
 public class Actions {
@@ -285,6 +286,7 @@ public class Actions {
 
     public static void buildRat(MapLocation loc) throws GameActionException {
         Globals.RC.buildRat(loc);
+        RatKing.builtRats++;
         Globals.nearbyRobotInfos.reset();
     }
 

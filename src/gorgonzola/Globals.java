@@ -3,6 +3,7 @@ package gorgonzola;
 import battlecode.common.*;
 import gorgonzola.data.*;
 import gorgonzola.goals.BabyRat;
+import gorgonzola.goals.RatKing;
 import gorgonzola.util.*;
 
 public final class Globals {
@@ -489,6 +490,11 @@ public final class Globals {
 
     public static void ratKingInit() throws GameActionException {
         ArrayComms.registerKing();
+        // Idk if this runs round 0 or 1 but whatever we won't have a new king within
+        // round 5
+        if (Globals.RC.getRoundNum() < 5) {
+            RatKing.initialRatKing = true;
+        }
     }
 
     public static void babyRatInit() throws GameActionException {
