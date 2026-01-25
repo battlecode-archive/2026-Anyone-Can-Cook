@@ -107,14 +107,14 @@ public final class ArrayComms {
             // Check if we already know about this mine
             if (encoding == encodedEntry) {
                 Globals.RC.writeSharedArray(index - Indices.MINE_LOC_RANGE_BEGIN + Indices.MINE_UPDATE_RANGE_BEGIN,
-                        encoding);
+                        Globals.RC.getRoundNum() >> 1);
                 return;
             }
             // If we hit null, it is a space we can put it in
             if (Decode.loc(encodedEntry) == null) {
                 Globals.RC.writeSharedArray(index, encoding);
                 Globals.RC.writeSharedArray(index - Indices.MINE_LOC_RANGE_BEGIN + Indices.MINE_UPDATE_RANGE_BEGIN,
-                        encoding);
+                        Globals.RC.getRoundNum() >> 1);
                 return;
             }
         }
@@ -126,7 +126,7 @@ public final class ArrayComms {
             int encodedEntry = Globals.RC.readSharedArray(index);
             if (encoding == encodedEntry) {
                 return Globals.RC
-                        .readSharedArray(index - Indices.MINE_LOC_RANGE_BEGIN + Indices.MINE_UPDATE_RANGE_BEGIN);
+                        .readSharedArray(index - Indices.MINE_LOC_RANGE_BEGIN + Indices.MINE_UPDATE_RANGE_BEGIN) << 1;
             }
         }
         return -1;
