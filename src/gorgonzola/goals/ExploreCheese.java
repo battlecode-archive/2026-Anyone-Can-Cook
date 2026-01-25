@@ -15,15 +15,7 @@ public class ExploreCheese {
         MapLocation mineNotInComms = getCheeseMineNotInGlobalArray();
         if (mineNotInComms != null) {
             // If we do, move to the nearest king so we can squeak that information
-            MapLocation closestAllyKing = Globals.allyRatKings.get().getClosest(Globals.RC.getLocation());
-            if (Globals.RC.getLocation()
-                    .distanceSquaredTo(closestAllyKing) <= GameConstants.SQUEAK_RADIUS_SQUARED) {
-                SqueakComms.squeakMineAbsolute(mineNotInComms);
-                Globals.RC.setIndicatorString("[EXPLORE CHEESE] Close to king. Squeaking "+mineNotInComms);
-            }else{
-                BugNavGoal.evaluate(weight, closestAllyKing);
-                Globals.RC.setIndicatorString("[EXPLORE CHEESE] Moving to king so we can squeak "+mineNotInComms);
-            }
+            BabyRat.cheeseMineAssignment = mineNotInComms;
         } else {
             // If we don't, explore a random map location
 

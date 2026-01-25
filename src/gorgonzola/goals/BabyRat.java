@@ -43,15 +43,15 @@ public class BabyRat {
             return;
         }
 
-/* TODO: REPLACE THIS LOGIC
- *
+        CollectCheese.evaluate(weight / 5);
+
         if(cheeseMineAssignment!=null){
                 // If we have enough cheese, head back to our rat king
                 if (Globals.RC.getRawCheese() >= 20) {
                     BugNavGoal.evaluate(weight, closestAllyKing);
-                } else if (FastMath.chebyshevDistance(Globals.RC.getLocation(), targetPOI.loc) > 5) {
+                } else if (FastMath.chebyshevDistance(Globals.RC.getLocation(), cheeseMineAssignment) > 5) {
                     // Move to cheese mine
-                    BugNavGoal.evaluate(weight, targetPOI.loc);
+                    BugNavGoal.evaluate(weight, cheeseMineAssignment);
                 } else {
                     // Look for cheese mine / collect cheese around it
                     CollectCheese.evaluate(weight / 5);
@@ -59,7 +59,6 @@ public class BabyRat {
         }else{
             ExploreCheese.evaluate(weight);
         }
-        */
 
         // This is just for the case that we are holding an enemy rat
         if (Attack.canAttack()) {
