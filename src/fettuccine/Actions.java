@@ -317,7 +317,6 @@ public class Actions {
         MapLocation lastLoc = Globals.RC.getLocation();
         if (Globals.expectedTurn != Globals.RC.getRoundNum()) {
             System.out.println("BYTECODE OVERFLOW");
-            throw new RuntimeException("BYTECODE OVERFLOW");
         }
         Clock.yield();
         SpawnRat.ranThisTurn = false;

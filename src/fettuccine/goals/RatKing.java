@@ -15,7 +15,6 @@ public class RatKing {
     private static boolean amInDanger = false;
 
     public static void evaluate(int weight) throws GameActionException {
-
         // TODO: Take this out?
         if (focusPOI == null) {
             focusPOI = new POI(POI.ID.RUSH, Globals.RC.getLocation());

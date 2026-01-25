@@ -20,6 +20,10 @@ public class BabyRat {
 
     public static POI rushStoppingPOI = null;
 
+    // Stores the POI and Role we had before we got switched to messenger
+    public static POI preMessagePOI = null;
+    public static RatRole preMessageRole = null;
+
     public static void evaluate(int weight) throws GameActionException {
         // If we are being carried, do nothing (maybe squeak)
         if (Globals.RC.isBeingCarried()) {
@@ -107,7 +111,8 @@ public class BabyRat {
                 break;
 
             case RatRole.EXPLORE_CHEESE:
-                // Note: a rat is initialized to be an EXPLORE_CHEESE rat if it's init POI is POI.ID.ALLY_KING
+                // Note: a rat is initialized to be an EXPLORE_CHEESE rat if it's init POI is
+                // POI.ID.ALLY_KING
                 Globals.RC.setIndicatorString("I AM A CHEESE RAT");
                 ExploreCheese.evaluate(weight);
                 break;
@@ -119,7 +124,12 @@ public class BabyRat {
             case RatRole.MESSENGER:
                 if (Globals.currentMessage == null) {
                     // TODO: figure out why currentMessage is null occasionally
-                    role = RatRole.ARMY;
+                    if (preMessageRole != null) {
+                        role = preMessageRole;
+                        targetPOI = preMessagePOI;
+                    } else {
+                        role = RatRole.ARMY;
+                    }
                     break;
                 }
                 Globals.RC.setIndicatorString("Messenger message: " + Globals.currentMessage.loc);
@@ -129,7 +139,8 @@ public class BabyRat {
                         .distanceSquaredTo(closestAllyKing) <= GameConstants.SQUEAK_RADIUS_SQUARED) {
                     SqueakComms.squeakNewPOIMessage(Globals.currentMessage);
                     Globals.currentMessage = null;
-                    role = RatRole.ARMY;
+                    role = preMessageRole;
+                    targetPOI = preMessagePOI;
                 }
                 break;
         }
