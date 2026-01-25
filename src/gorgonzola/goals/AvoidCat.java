@@ -32,6 +32,39 @@ public class AvoidCat {
         // further cat is in vision (due to vision cone angles)
         MapLocation catLoc = convertBottomLeftCatLocToRealCatLoc(closestCat, myLoc);
 
+        if (Globals.RC.getType() == UnitType.RAT_KING) {
+            Globals.RC.setIndicatorString("AHHH! Cat sees us!");
+            // Place dirt/trap
+            MapLocation buildLoc1 = myLoc.add(myLoc.directionTo(catLoc)).add(myLoc.directionTo(catLoc));
+            MapLocation buildLoc2 = myLoc.add(myLoc.directionTo(catLoc))
+                    .add(myLoc.directionTo(catLoc).rotateRight());
+            MapLocation buildLoc3 = myLoc.add(myLoc.directionTo(catLoc))
+                    .add(myLoc.directionTo(catLoc).rotateLeft());
+            if (Globals.RC.canPlaceCatTrap(buildLoc1)) {
+                Actions.pushAction((char) weight, Actions.ID.PLACE_CAT_TRAP, buildLoc1);
+            }
+            if (Globals.RC.canPlaceCatTrap(buildLoc2)) {
+                Actions.pushAction((char) (weight - 1), Actions.ID.PLACE_CAT_TRAP, buildLoc2);
+            }
+            if (Globals.RC.canPlaceCatTrap(buildLoc3)) {
+                Actions.pushAction((char) (weight - 1), Actions.ID.PLACE_CAT_TRAP, buildLoc3);
+            }
+            if (Globals.RC.canPlaceDirt(buildLoc1)) {
+                Actions.pushAction((char) (weight - 2), Actions.ID.PLACE_DIRT, buildLoc1);
+            }
+            if (Globals.RC.canPlaceDirt(buildLoc2)) {
+                Actions.pushAction((char) (weight - 3), Actions.ID.PLACE_DIRT, buildLoc2);
+            }
+            if (Globals.RC.canPlaceDirt(buildLoc3)) {
+                Actions.pushAction((char) (weight - 3), Actions.ID.PLACE_DIRT, buildLoc3);
+            }
+
+            // Rat kings always want to run away
+            // sneakAwayFromCats should do that
+            sneakAwayFromCats(weight);
+            return;
+        }
+
         // Is cat within our vision?
         if (Globals.RC.canSenseRobotAtLocation(catLoc)) {
             // Pretty sure just sensing the cat is more efficient than iterating through the
@@ -41,50 +74,19 @@ public class AvoidCat {
             // Can cat see us?
             if (Vision.canSee180(catInfo.getLocation(), catInfo.getDirection(), myLoc)) {
                 // Chances are, cat is locked onto us
-
                 // Squeak the cat's location
                 SqueakComms.squeakCat(catInfo.getID(), catInfo.getLocation());
-
-                if (Globals.RC.getType() == UnitType.RAT_KING) {
-                    // Place dirt/trap
-                    MapLocation buildLoc1 = myLoc.add(myLoc.directionTo(catLoc)).add(myLoc.directionTo(catLoc));
-                    MapLocation buildLoc2 = myLoc.add(myLoc.directionTo(catLoc)).add(myLoc.directionTo(catLoc).rotateRight());
-                    MapLocation buildLoc3 = myLoc.add(myLoc.directionTo(catLoc)).add(myLoc.directionTo(catLoc).rotateLeft());
-                    if(Globals.RC.canPlaceCatTrap(buildLoc1)){
-                        Actions.pushAction((char)weight, Actions.ID.PLACE_CAT_TRAP, buildLoc1);
-                    }
-                    if(Globals.RC.canPlaceCatTrap(buildLoc2)){
-                        Actions.pushAction((char)(weight-1), Actions.ID.PLACE_CAT_TRAP, buildLoc2);
-                    }
-                    if(Globals.RC.canPlaceCatTrap(buildLoc3)){
-                        Actions.pushAction((char)(weight-1), Actions.ID.PLACE_CAT_TRAP, buildLoc3);
-                    }
-                    if(Globals.RC.canPlaceDirt(buildLoc1)){
-                        Actions.pushAction((char)(weight-2), Actions.ID.PLACE_DIRT, buildLoc1);
-                    }
-                    if(Globals.RC.canPlaceDirt(buildLoc2)){
-                        Actions.pushAction((char)(weight-3), Actions.ID.PLACE_DIRT, buildLoc2);
-                    }
-                    if(Globals.RC.canPlaceDirt(buildLoc3)){
-                        Actions.pushAction((char)(weight-3), Actions.ID.PLACE_DIRT, buildLoc3);
-                    }
-
-                    // Rat kings always want to run away
-                    // sneakAwayFromCats should do that
-                    sneakAwayFromCats(weight);
+                if (Globals.enemyRatKings.get().isEmpty()) {
+                    // Run away from nearest ally king
+                    baitCat(weight, Globals.allyRatKings.get().getClosest(myLoc).directionTo(myLoc), catLoc);
                     return;
                 } else {
-                    if (Globals.enemyRatKings.get().isEmpty()) {
-                        // Run away from nearest ally king
-                        baitCat(weight, Globals.allyRatKings.get().getClosest(myLoc).directionTo(myLoc), catLoc);
-                        return;
-                    } else {
-                        // Run towards nearest enemy king
-                        baitCat(weight, myLoc.directionTo(Globals.enemyRatKings.get().getClosest(myLoc)),
-                                catLoc);
-                        return;
-                    }
+                    // Run towards nearest enemy king
+                    baitCat(weight, myLoc.directionTo(Globals.enemyRatKings.get().getClosest(myLoc)),
+                            catLoc);
+                    return;
                 }
+
             }
 
             // Cat can't see us
