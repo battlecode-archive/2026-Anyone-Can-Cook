@@ -275,6 +275,7 @@ public class Actions {
 
     public static void becomeRatKing() throws GameActionException {
         Globals.RC.becomeRatKing();
+        endTurn();
         Globals.ratKingInit();
         Globals.nearbyMapInfos.reset();
         Globals.nearbyRobotInfos.reset();
@@ -348,6 +349,7 @@ public class Actions {
         Globals.nearbyAllies.reset();
         Globals.mines.reset();
         Globals.cats.reset();
+        BabyRat.nearbyWantToBeKing = null; // They'll squeak about it again
         SqueakComms.readSqueaks();
     }
 

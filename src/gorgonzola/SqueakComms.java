@@ -50,12 +50,18 @@ public class SqueakComms {
         // 15 bits to spare
         public static final int MINE_ABSOLUTE = 6;
 
+        // Squeaks that we are trying to become a king
+        //
+        // 4 bits for squeak ID
+        // 28 bits to spare
+        public static final int BECOME_KING = 7;
+
         // Reports the mine target a baby rat is going to
         //
         // 4 biits for squeak ID
         // 12 bits for absolute location
         // 15 bits to spare
-        public static final int MINE_ASSIGNMENT = 7;
+        public static final int MINE_ASSIGNMENT = 8;
     }
 
     private static class Encode {
@@ -207,6 +213,10 @@ public class SqueakComms {
                         idWithSameAssignment = squeak.getSenderID();
                     }
                 }
+                break;
+            }
+            case ID.BECOME_KING: {
+                BabyRat.nearbyWantToBeKing = squeak.getSource();
                 break;
             }
             default:
@@ -406,5 +416,14 @@ public class SqueakComms {
         cachedSqueakID = ID.MINE_ASSIGNMENT;
         int locBits = Encode.absoluteLoc(loc);
         cachedSqueak = ID.MINE_ASSIGNMENT | (locBits << 4);
+    }
+
+    public static void squeakWantToBeKing() {
+        if (cachedSqueakID >= ID.BECOME_KING) {
+            return;
+        }
+        cachedSqueakID = ID.BECOME_KING;
+        cachedSqueak = ID.BECOME_KING;
+
     }
 }

@@ -9,6 +9,8 @@ public class BabyRat {
     public static MapLocation cheeseMineAssignment = null;
     public static MapLocation lastMineAssignment = null;
 
+    public static MapLocation nearbyWantToBeKing = null;
+
     public static void evaluate(int weight) throws GameActionException {
         // If we are being carried, do nothing (maybe squeak)
         if (Globals.RC.isBeingCarried()) {
@@ -25,7 +27,7 @@ public class BabyRat {
         }
 
         // If we know about an enemy baby rat, fight it
-        if ( Globals.nearbyEnemies.get().getNearestDist(Direction.CENTER) <= 4) {
+        if (Globals.nearbyEnemies.get().getNearestDist(Direction.CENTER) <= 4) {
             Globals.RC.setIndicatorString("Fight fight fight");
             FightBabyRat.evaluate(weight);
             return;
@@ -46,15 +48,22 @@ public class BabyRat {
         }
 
         // If we hear a squeak from an enemy, move towards it
-        if (Globals.RC.getHealth() > FightBabyRat.HURT_HP && Globals.nearbyEnemies.get().heardEnemy != null) {
+        if (Globals.RC.getHealth() > FightBabyRat.HURT_HP && Globals.nearbyEnemies.get().heardEnemy != null
+                && Actions.canMove()) {
             Globals.RC.setIndicatorString("Moving to help heard enemy " + Globals.nearbyEnemies.get().heardEnemy);
             BugNavGoal.evaluate(weight, Globals.nearbyEnemies.get().heardEnemy);
             return;
         }
 
+        // If we hear nearby rat that wants to be a king, go to it
+        if (nearbyWantToBeKing != null && Actions.canMove()) {
+            BugNavGoal.evaluate(weight, nearbyWantToBeKing);
+            return;
+        }
+
         // Check if we should help our king
         MapLocation kingInDanger = ArrayComms.getClosestKingInDanger();
-        if (kingInDanger != null) {
+        if (kingInDanger != null && Actions.canMove()) {
             if (Globals.RC.getID() % 5 == 0) {
                 BugNavGoal.evaluate(weight, kingInDanger);
             }
@@ -64,9 +73,23 @@ public class BabyRat {
 
         if (cheeseMineAssignment != null) {
             // If we have enough cheese, head back to our rat king
-            if (Globals.RC.getRawCheese() >= 20) {
+            if (rawCheese >= 20) {
                 Globals.RC.setIndicatorString("Bringing cheese back to king " + closestAllyKing);
                 BugNavGoal.evaluate(weight, closestAllyKing);
+                // Try to become a king
+                if (rawCheese >= 50
+                        && !closestAllyKing.isWithinDistanceSquared(Globals.RC.getLocation(),
+                                GameConstants.CHEESE_TRANSFER_RADIUS_SQUARED)
+                        && Globals.allyRatKings.get().size < 5 && Globals.nearbyEnemies.get().getNum() == 0
+                        && Globals.getCurrentNumRats() >= 20) {
+                    SqueakComms.squeakWantToBeKing();
+                    // Immediately become rat king if we can
+                    if (Globals.RC.canBecomeRatKing()) {
+                        Actions.becomeRatKing();
+                        return;
+                    }
+                }
+
             } else {
                 // Only squeak this every other round to avoid drowning out
                 if (Globals.RC.getRoundNum() % 2 == 0) {
