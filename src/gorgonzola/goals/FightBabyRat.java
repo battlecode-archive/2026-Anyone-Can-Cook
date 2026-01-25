@@ -3,9 +3,7 @@ package gorgonzola.goals;
 import gorgonzola.Globals;
 import gorgonzola.data.NearbyRobotInfo;
 import gorgonzola.Actions;
-import gorgonzola.util.FastMath;
 import battlecode.common.*;
-import fettuccine.goals.BugNavGoal;
 
 public class FightBabyRat {
 
@@ -79,9 +77,11 @@ public class FightBabyRat {
                     }
                     break;
                 default:
-                    // Move towards nearest enemy
-                    // TODO: change to make repositioning smarter
-                    Actions.pushAction((char)weight, Actions.ID.BUGNAV_MOVE, nearbyEnemies.getNearest());
+                    if (Actions.canMove()) {
+                        // Move towards nearest enemy
+                        // TODO: change to make repositioning smarter
+                        Actions.pushAction((char) weight, Actions.ID.BUGNAV_MOVE, nearbyEnemies.getNearest());
+                    }
                     break;
             }
         } else {

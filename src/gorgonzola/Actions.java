@@ -124,10 +124,7 @@ public class Actions {
             case ID.REMOVE_CAT_TRAP:
             case ID.REMOVE_RAT_TRAP:
             case ID.REMOVE_DIRT:
-                break;
             case ID.BUGNAV_MOVE:
-                if (!Actions.canMove())
-                    return;
                 break;
             default:
                 throw new RuntimeException("Action ID encountered with wrong arguments (loc) - " + (int) id);
@@ -263,7 +260,7 @@ public class Actions {
                 break;
             case ID.BUGNAV_MOVE:
                 Globals.BUG_NAV.moveTo(Decode.loc(maxIndex + 1));
-                if(Globals.RC.isMovementReady()){
+                if (Globals.RC.isMovementReady()) {
                     Actions.move(Direction.CENTER);
                 }
                 break;

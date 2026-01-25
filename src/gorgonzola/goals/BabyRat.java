@@ -51,13 +51,13 @@ public class BabyRat {
         if (Globals.RC.getHealth() > FightBabyRat.HURT_HP && Globals.nearbyEnemies.get().heardEnemy != null
                 && Actions.canMove()) {
             Globals.RC.setIndicatorString("Moving to help heard enemy " + Globals.nearbyEnemies.get().heardEnemy);
-            Actions.pushAction((char)weight, Actions.ID.BUGNAV_MOVE, Globals.nearbyEnemies.get().heardEnemy);
+            Actions.pushAction((char) weight, Actions.ID.BUGNAV_MOVE, Globals.nearbyEnemies.get().heardEnemy);
             return;
         }
 
         // If we hear nearby rat that wants to be a king, go to it
         if (nearbyWantToBeKing != null && Actions.canMove()) {
-            Actions.pushAction((char)weight, Actions.ID.BUGNAV_MOVE, nearbyWantToBeKing);
+            Actions.pushAction((char) weight, Actions.ID.BUGNAV_MOVE, nearbyWantToBeKing);
             return;
         }
 
@@ -65,11 +65,11 @@ public class BabyRat {
         MapLocation kingInDanger = ArrayComms.getClosestKingInDanger();
         if (kingInDanger != null && Actions.canMove()) {
             if (Globals.RC.getID() % 5 == 0) {
-                Actions.pushAction((char)weight, Actions.ID.BUGNAV_MOVE, kingInDanger);
+                Actions.pushAction((char) weight, Actions.ID.BUGNAV_MOVE, kingInDanger);
             }
         }
 
-        if (!Globals.RC.isMovementReady()) {
+        if (!Actions.canMove()) {
             CollectCheese.evaluate(weight / 5);
         }
 
@@ -77,7 +77,9 @@ public class BabyRat {
             // If we have enough cheese, head back to our rat king
             if (rawCheese >= 20) {
                 Globals.RC.setIndicatorString("Bringing cheese back to king " + closestAllyKing);
-                Actions.pushAction((char)weight, Actions.ID.BUGNAV_MOVE, closestAllyKing);
+                if (Actions.canMove()) {
+                    Actions.pushAction((char) weight, Actions.ID.BUGNAV_MOVE, closestAllyKing);
+                }
                 // Try to become a king
                 if (rawCheese >= 50
                         && !closestAllyKing.isWithinDistanceSquared(Globals.RC.getLocation(),
@@ -97,10 +99,11 @@ public class BabyRat {
                 if (Globals.RC.getRoundNum() % 2 == 0) {
                     SqueakComms.squeakMineAssignment(cheeseMineAssignment);
                 }
-                if (FastMath.chebyshevDistance(Globals.RC.getLocation(), cheeseMineAssignment) > 5) {
+                if (FastMath.chebyshevDistance(Globals.RC.getLocation(), cheeseMineAssignment) > 5
+                        && Actions.canMove()) {
                     // Move to cheese mine
                     Globals.RC.setIndicatorString("Moving to mine " + cheeseMineAssignment);
-                    Actions.pushAction((char)weight, Actions.ID.BUGNAV_MOVE, cheeseMineAssignment);
+                    Actions.pushAction((char) weight, Actions.ID.BUGNAV_MOVE, cheeseMineAssignment);
                 } else {
                     Globals.RC.setIndicatorString("Collecting cheese " + cheeseMineAssignment);
                     // Look for cheese mine / collect cheese around it

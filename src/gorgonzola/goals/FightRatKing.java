@@ -1,7 +1,6 @@
 package gorgonzola.goals;
 
 import battlecode.common.*;
-import fettuccine.goals.BugNavGoal;
 import gorgonzola.Actions;
 import gorgonzola.Globals;
 import gorgonzola.data.RatKingInfo;
@@ -26,8 +25,8 @@ public class FightRatKing {
         Globals.RC.setIndicatorLine(myLoc, kingLoc, 0, 255, 0);
 
         // Move to king if we are out of range
-        if (myLoc.distanceSquaredTo(kingLoc) > GameConstants.RAT_KING_ATTACK_DISTANCE_SQUARED) {
-            Actions.pushAction((char)weight, Actions.ID.BUGNAV_MOVE, kingLoc);
+        if (myLoc.distanceSquaredTo(kingLoc) > GameConstants.RAT_KING_ATTACK_DISTANCE_SQUARED && Actions.canMove()) {
+            Actions.pushAction((char) weight, Actions.ID.BUGNAV_MOVE, kingLoc);
             return;
         }
 

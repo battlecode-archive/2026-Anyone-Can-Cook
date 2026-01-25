@@ -1,7 +1,6 @@
 package gorgonzola.goals;
 
 import battlecode.common.*;
-import fettuccine.goals.BugNavGoal;
 import gorgonzola.util.SymmetryManager;
 import gorgonzola.*;
 
@@ -56,13 +55,14 @@ public class RatKing {
         // Try to pathfind towards cheese mines if we have been told about one
         // This avoids having our king run around, we wait until a baby rat comes
         // back and reports a cheese mine to us
-        if (!Globals.mines.get().isEmpty() && Globals.nearbyEnemies.get().getNum() == 0) {
-            MapLocation closestMine = Globals.mines.get().getClosest(Globals.RC.getLocation());
-            Actions.pushAction((char)weight, Actions.ID.BUGNAV_MOVE, closestMine);
-        } else {
-            // If we don't know about a cheese mine, move to follow the rush
-            Actions.pushAction((char)weight, Actions.ID.BUGNAV_MOVE, SymmetryManager.getBestExpectedTarget());
-
+        if (Actions.canMove()) {
+            if (!Globals.mines.get().isEmpty() && Globals.nearbyEnemies.get().getNum() == 0) {
+                MapLocation closestMine = Globals.mines.get().getClosest(Globals.RC.getLocation());
+                Actions.pushAction((char) weight, Actions.ID.BUGNAV_MOVE, closestMine);
+            } else {
+                // If we don't know about a cheese mine, move to follow the rush
+                Actions.pushAction((char) weight, Actions.ID.BUGNAV_MOVE, SymmetryManager.getBestExpectedTarget());
+            }
         }
     }
 
