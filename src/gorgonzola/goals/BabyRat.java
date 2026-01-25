@@ -69,7 +69,9 @@ public class BabyRat {
             }
         }
 
-        CollectCheese.evaluate(weight / 5);
+        if (!Globals.RC.isMovementReady()) {
+            CollectCheese.evaluate(weight / 5);
+        }
 
         if (cheeseMineAssignment != null) {
             // If we have enough cheese, head back to our rat king
