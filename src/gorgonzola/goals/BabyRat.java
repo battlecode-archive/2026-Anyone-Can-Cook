@@ -48,11 +48,14 @@ public class BabyRat {
         if(cheeseMineAssignment!=null){
                 // If we have enough cheese, head back to our rat king
                 if (Globals.RC.getRawCheese() >= 20) {
+                    Globals.RC.setIndicatorString("Bringing cheese back to king "+closestAllyKing);
                     BugNavGoal.evaluate(weight, closestAllyKing);
                 } else if (FastMath.chebyshevDistance(Globals.RC.getLocation(), cheeseMineAssignment) > 5) {
                     // Move to cheese mine
+                    Globals.RC.setIndicatorString("Moving to mine "+cheeseMineAssignment);
                     BugNavGoal.evaluate(weight, cheeseMineAssignment);
                 } else {
+                    Globals.RC.setIndicatorString("Collecting cheese "+cheeseMineAssignment);
                     // Look for cheese mine / collect cheese around it
                     CollectCheese.evaluate(weight / 5);
                 }

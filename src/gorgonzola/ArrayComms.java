@@ -26,6 +26,10 @@ public final class ArrayComms {
         }
     }
 
+    public static void resetCache() {
+        cache.reset();
+    }
+
     private static class Encode {
         static int loc(MapLocation loc) {
             return (((loc.x >> 1) << 5) | (loc.y >> 1)) + 1;
