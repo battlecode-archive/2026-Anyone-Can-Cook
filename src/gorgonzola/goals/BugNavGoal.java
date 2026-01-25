@@ -15,6 +15,8 @@ public class BugNavGoal {
     private static MapLocation lastLoc = null;
 
     public static void evaluate(int weight, MapLocation target) {
+        if(!Globals.RC.isMovementReady())
+            return;
         if (Globals.RC.getLocation() != lastLoc || target != lastTarget || lastDir == null
                 || lastDir == Direction.CENTER) {
             lastLoc = Globals.RC.getLocation();
