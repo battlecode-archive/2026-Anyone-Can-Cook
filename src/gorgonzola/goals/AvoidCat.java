@@ -80,7 +80,6 @@ public class AvoidCat {
                 MapLocation buildLoc1 = myLoc.add(myLoc.directionTo(catLoc));
                 MapLocation buildLoc2 = myLoc.add(myLoc.directionTo(catLoc).rotateRight());
                 MapLocation buildLoc3 = myLoc.add(myLoc.directionTo(catLoc).rotateLeft());
-                Globals.RC.setIndicatorDot(buildLoc1, 255, 0, 0);
                 if (Globals.RC.canPlaceCatTrap(buildLoc1)) {
                     Actions.pushAction((char) weight, Actions.ID.PLACE_CAT_TRAP, buildLoc1);
                     weight /= 2;

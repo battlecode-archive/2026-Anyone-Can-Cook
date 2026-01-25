@@ -25,7 +25,8 @@ public class BabyRat {
         }
 
         // If we know about an enemy baby rat, fight it
-        if (Globals.nearbyEnemies.get().getNearestDist(Direction.CENTER) <= 4) {
+        if ( Globals.nearbyEnemies.get().getNearestDist(Direction.CENTER) <= 4) {
+            Globals.RC.setIndicatorString("Fight fight fight");
             FightBabyRat.evaluate(weight);
             return;
         }
@@ -45,7 +46,7 @@ public class BabyRat {
         }
 
         // If we hear a squeak from an enemy, move towards it
-        if (Globals.nearbyEnemies.get().heardEnemy != null) {
+        if (Globals.RC.getHealth() > FightBabyRat.HURT_HP && Globals.nearbyEnemies.get().heardEnemy != null) {
             Globals.RC.setIndicatorString("Moving to help heard enemy " + Globals.nearbyEnemies.get().heardEnemy);
             BugNavGoal.evaluate(weight, Globals.nearbyEnemies.get().heardEnemy);
             return;

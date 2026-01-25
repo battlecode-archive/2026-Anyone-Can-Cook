@@ -8,7 +8,7 @@ import battlecode.common.*;
 
 public class FightBabyRat {
 
-    public static final int HURT_HP = 15;
+    public static final int HURT_HP = 50;
     static boolean alwaysInRange = false;
 
     public static void evaluate(int weight) throws GameActionException {
@@ -301,6 +301,7 @@ public class FightBabyRat {
         Direction bestTurnDir = getBestTurnDir(myLoc.add(bestDir));
 
         Actions.pushAction((char) weight, Actions.ID.STRAFE, bestTurnDir, bestDir);
+        Globals.RC.setIndicatorString("Keeping move distance of 2");
     }
 
     // This function should be pretty universal to all actions
