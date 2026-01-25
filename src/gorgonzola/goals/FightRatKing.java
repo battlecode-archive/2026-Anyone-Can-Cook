@@ -1,6 +1,7 @@
 package gorgonzola.goals;
 
 import battlecode.common.*;
+import fettuccine.goals.BugNavGoal;
 import gorgonzola.Actions;
 import gorgonzola.Globals;
 import gorgonzola.data.RatKingInfo;
@@ -26,7 +27,7 @@ public class FightRatKing {
 
         // Move to king if we are out of range
         if (myLoc.distanceSquaredTo(kingLoc) > GameConstants.RAT_KING_ATTACK_DISTANCE_SQUARED) {
-            BugNavGoal.evaluate(weight, kingLoc);
+            Actions.pushAction((char)weight, Actions.ID.BUGNAV_MOVE, kingLoc);
             return;
         }
 

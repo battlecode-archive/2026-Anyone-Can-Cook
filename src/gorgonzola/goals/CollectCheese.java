@@ -1,6 +1,7 @@
 package gorgonzola.goals;
 
 import battlecode.common.*;
+import fettuccine.goals.BugNavGoal;
 import gorgonzola.*;
 
 public class CollectCheese {
@@ -78,7 +79,7 @@ public class CollectCheese {
             if(mineLoc==null) return;
             if (Globals.RC.getLocation().distanceSquaredTo(mineLoc) > 2) {
                 // If we are far away from the mine, make our way to it
-                BugNavGoal.evaluate(1, mineLoc);
+                Actions.pushAction((char)weight, Actions.ID.BUGNAV_MOVE, mineLoc);
             } else {
                 // Otherwise, identify which adjacent tile we are on (or roughly on) and bugnav
                 // to the next one
@@ -88,7 +89,7 @@ public class CollectCheese {
                     // Note: ordinal=0 is CENTER
                 }
                 MapLocation nextLoc = mineLoc.add(Direction.values()[ordinal]);
-                BugNavGoal.evaluate(1, nextLoc);
+                Actions.pushAction((char)weight, Actions.ID.BUGNAV_MOVE, nextLoc);
             }
         }
     }

@@ -55,6 +55,7 @@ public class Actions {
         public static final char TRANSFER_CHEESE = 18;
         public static final char TURN = 19;
         public static final char STRAFE = 20;
+        public static final char BUGNAV_MOVE = 21;
     }
 
     private static class Encode {
@@ -123,6 +124,10 @@ public class Actions {
             case ID.REMOVE_CAT_TRAP:
             case ID.REMOVE_RAT_TRAP:
             case ID.REMOVE_DIRT:
+                break;
+            case ID.BUGNAV_MOVE:
+                if(!Actions.canMove())
+                    return;
                 break;
             default:
                 throw new RuntimeException("Action ID encountered with wrong arguments (loc) - " + (int) id);
@@ -255,6 +260,9 @@ public class Actions {
                 break;
             case ID.STRAFE:
                 strafe(Decode.dir(maxIndex + 1), Decode.dir(maxIndex + 2));
+                break;
+            case ID.BUGNAV_MOVE:
+                Globals.BUG_NAV.moveTo(Decode.loc(maxIndex + 1));
                 break;
             default:
                 // FIXME: This case should be impossible, for final submission handle gracefully

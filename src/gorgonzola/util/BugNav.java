@@ -4,63 +4,80 @@ import battlecode.common.*;
 import gorgonzola.*;
 
 /**
- * Bugnav copied from XSquare's 2023 code.
- * Modified to return directions instead of executing movements
+ * Out implementation of BugNav. There's nothing really sophisticated here, it
+ * is just an enhanced version of the AI Coliseum sample code
+ * that tries to account for collisions with other units. It is not very
+ * successful with that, though :)
  */
-public final class BugNav {
+
+public class BugNav {
+
+    RobotController rc;
+
+    static int H, W;
 
     public BugNav() {
-        states = new int[Globals.RC.getMapWidth()][Globals.RC.getMapHeight()];
+        this.rc = Globals.RC;
+        H = rc.getMapHeight();
+        W = rc.getMapWidth();
+        states = new int[W][];
+    }
+
+    int arrayIndex = 0;
+
+    boolean finished() {
+        return arrayIndex >= W;
+    }
+
+    void run() {
+        while (arrayIndex < W && Clock.getBytecodesLeft() > 300) {
+            states[arrayIndex++] = new int[H];
+        }
     }
 
     int bugPathIndex = 0;
 
     Boolean rotateRight = null; // if I should rotate right or left
-    // Boolean rotateRightAux = null;
     MapLocation lastObstacleFound = null; // latest obstacle I've found in my way
 
-    MapLocation lastCurrent = null;
     int minDistToTarget = Integer.MAX_VALUE; // minimum distance I've been to the enemy while going around an obstacle
     MapLocation minLocationToTarget = null;
     MapLocation prevTarget = null; // previous target
-    Direction[] dirs = Direction.values();
-    // HashSet<Integer> states = new HashSet<>();
 
     int[][] states;
 
     MapLocation myLoc;
-    // boolean[] canMoveArray;
     int round;
 
     int turnsMovingToObstacle = 0;
     final int MAX_TURNS_MOVING_TO_OBSTACLE = 2;
     final int MIN_DIST_RESET = 3;
 
-    void update() {
-        if (!Actions.canMove())
-            return;
-        myLoc = Globals.RC.getLocation();
-        round = Globals.RC.getRoundNum();
+    boolean isUsingBugnav() {
+        return lastObstacleFound != null;
     }
 
-    public Direction directionTo(MapLocation target) {
+    void update() {
+        if (!rc.isMovementReady())
+            return;
+        myLoc = rc.getLocation();
+        round = rc.getRoundNum();
+    }
+
+    public void moveTo(MapLocation target) {
 
         // No target? ==> bye!
-        if (!Actions.canMove())
-            return null;
+        if (!rc.isMovementReady())
+            return;
         if (target == null)
-            target = Globals.RC.getLocation();
-        // if (Constants.DEBUG == 1)
-        // Globals.RC.setIndicatorLine(Globals.RC.getLocation(), target, 255, 0, 255);
+            target = rc.getLocation();
 
         update();
-        // if (target == null) return;
 
         // different target? ==> previous data does not help!
         if (prevTarget == null) {
             resetPathfinding();
             rotateRight = null;
-            // rotateRightAux = null;
         }
 
         else {
@@ -68,7 +85,6 @@ public final class BugNav {
             if (distTargets > 0) {
                 if (distTargets >= MIN_DIST_RESET) {
                     rotateRight = null;
-                    // rotateRightAux = null;
                     resetPathfinding();
                 } else {
                     softReset(target);
@@ -80,11 +96,11 @@ public final class BugNav {
         prevTarget = target;
 
         checkState();
-        myLoc = Globals.RC.getLocation();
+        myLoc = rc.getLocation();
 
         int d = myLoc.distanceSquaredTo(target);
         if (d == 0) {
-            return Direction.CENTER;
+            return;
         }
 
         // If I'm at a minimum distance to the target, I'm free!
@@ -98,29 +114,31 @@ public final class BugNav {
         // going to the target directly
         Direction dir = myLoc.directionTo(target);
         if (lastObstacleFound == null) {
-            Direction greedyDirection = getGreedyMove();
-            if (greedyDirection != null) {
+            if (tryGreedyMove()) {
                 resetPathfinding();
-                return greedyDirection;
+                return;
             }
         } else {
             dir = myLoc.directionTo(lastObstacleFound);
-            // Globals.RC.setIndicatorDot(lastObstacleFound, 0, 255, 0);
-            // if (lastCurrent != null) Globals.RC.setIndicatorDot(lastCurrent, 255, 0, 0);
+            // rc.setIndicatorDot(lastObstacleFound, 0, 255, 0);
+            // if (lastCurrent != null) rc.setIndicatorDot(lastCurrent, 255, 0, 0);
         }
 
         try {
+
             if (Actions.canMove(dir)) {
+                Actions.move(dir);
+                ;
                 if (lastObstacleFound != null) {
                     ++turnsMovingToObstacle;
-                    lastObstacleFound = Globals.RC.getLocation().add(dir);
+                    lastObstacleFound = rc.getLocation().add(dir);
                     if (turnsMovingToObstacle >= MAX_TURNS_MOVING_TO_OBSTACLE) {
                         resetPathfinding();
-                    } else if (!Globals.RC.onTheMap(lastObstacleFound)) {
+                    } else if (!rc.onTheMap(lastObstacleFound)) {
                         resetPathfinding();
                     }
                 }
-                return dir;
+                return;
             } else
                 turnsMovingToObstacle = 0;
 
@@ -133,10 +151,11 @@ public final class BugNav {
             int i = 16;
             while (i-- > 0) {
                 if (Actions.canMove(dir)) {
-                    return dir;
+                    Actions.move(dir);
+                    return;
                 }
                 MapLocation newLoc = myLoc.add(dir);
-                if (!Globals.RC.onTheMap(newLoc))
+                if (!rc.onTheMap(newLoc))
                     rotateRight = !rotateRight;
                 // If I could not go in that direction and it was not outside of the map, then
                 // this is the latest obstacle found
@@ -149,48 +168,49 @@ public final class BugNav {
             }
 
             if (Actions.canMove(dir)) {
-                return dir;
+                Actions.move(dir);
+                return;
             }
         } catch (Throwable t) {
             t.printStackTrace();
         }
-        return null;
     }
 
-    Direction getGreedyMove() {
+    boolean tryGreedyMove() {
         try {
             // if (rotateRightAux != null) return false;
-            MapLocation myLoc = Globals.RC.getLocation();
+            MapLocation myLoc = rc.getLocation();
             Direction dir = myLoc.directionTo(prevTarget);
             if (Actions.canMove(dir)) {
-                return dir;
+                Actions.move(dir);
+                return true;
             }
             int dist = myLoc.distanceSquaredTo(prevTarget);
             int dist1 = Integer.MAX_VALUE, dist2 = Integer.MAX_VALUE;
             Direction dir1 = dir.rotateRight();
             MapLocation newLoc = myLoc.add(dir1);
-            if (Actions.canMove(dir))
+            if (Actions.canMove(dir1))
                 dist1 = newLoc.distanceSquaredTo(prevTarget);
             Direction dir2 = dir.rotateLeft();
             newLoc = myLoc.add(dir2);
-            if (Actions.canMove(dir))
+            if (Actions.canMove(dir2))
                 dist2 = newLoc.distanceSquaredTo(prevTarget);
             if (dist1 < dist && dist1 < dist2) {
                 // rotateRightAux = true;
-                return dir1;
+                Actions.move(dir1);
+                return true;
             }
             if (dist2 < dist && dist2 < dist1) {
                 // rotateRightAux = false;
-                return dir2;
+                Actions.move(dir2);
+                return true;
             }
         } catch (Throwable t) {
             t.printStackTrace();
         }
-        return null;
+        return false;
     }
 
-    // TODO: check remaining cases
-    // TODO: move obstacle if can move to obstacle lol
     void checkRotate(Direction dir) throws GameActionException {
         if (rotateRight != null)
             return;
@@ -228,7 +248,7 @@ public final class BugNav {
 
     void softReset(MapLocation target) {
         /*
-         * if (Globals.RC.getType() == RobotType.AMPLIFIER){
+         * if (rc.getType() == MyRobotType.AMPLIFIER){
          * resetPathfinding();
          * return;
          * }
@@ -240,25 +260,22 @@ public final class BugNav {
     }
 
     void checkState() {
-        int x, y;
-        if (lastObstacleFound == null) {
-            x = 61;
-            y = 61;
-        } else {
-            x = lastObstacleFound.x;
-            y = lastObstacleFound.y;
-        }
-        int state = (bugPathIndex << 14) | (x << 8) | (y << 2);
+        if (!finished())
+            return;
+        if (lastObstacleFound == null)
+            return;
+        int dir = myLoc.directionTo(lastObstacleFound).ordinal();
+        int state = (bugPathIndex << 6);
         if (rotateRight != null) {
             if (rotateRight)
                 state |= 1;
             else
                 state |= 2;
         }
+        state |= (dir << 2);
         if (states[myLoc.x][myLoc.y] == state) {
             resetPathfinding();
         }
-
         states[myLoc.x][myLoc.y] = state;
     }
 

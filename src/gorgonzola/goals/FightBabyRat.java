@@ -5,6 +5,7 @@ import gorgonzola.data.NearbyRobotInfo;
 import gorgonzola.Actions;
 import gorgonzola.util.FastMath;
 import battlecode.common.*;
+import fettuccine.goals.BugNavGoal;
 
 public class FightBabyRat {
 
@@ -80,7 +81,7 @@ public class FightBabyRat {
                 default:
                     // Move towards nearest enemy
                     // TODO: change to make repositioning smarter
-                    BugNavGoal.evaluate(weight, nearbyEnemies.getNearest());
+                    Actions.pushAction((char)weight, Actions.ID.BUGNAV_MOVE, nearbyEnemies.getNearest());
                     break;
             }
         } else {

@@ -12,6 +12,9 @@ public class BabyRat {
     public static MapLocation nearbyWantToBeKing = null;
 
     public static void evaluate(int weight) throws GameActionException {
+        if(Globals.RC.getRoundNum()>20){
+            Globals.RC.resign();
+        }
         // If we are being carried, do nothing (maybe squeak)
         if (Globals.RC.isBeingCarried()) {
             // Being carried can result in some bugs in other actions
@@ -51,13 +54,13 @@ public class BabyRat {
         if (Globals.RC.getHealth() > FightBabyRat.HURT_HP && Globals.nearbyEnemies.get().heardEnemy != null
                 && Actions.canMove()) {
             Globals.RC.setIndicatorString("Moving to help heard enemy " + Globals.nearbyEnemies.get().heardEnemy);
-            BugNavGoal.evaluate(weight, Globals.nearbyEnemies.get().heardEnemy);
+            Actions.pushAction((char)weight, Actions.ID.BUGNAV_MOVE, Globals.nearbyEnemies.get().heardEnemy);
             return;
         }
 
         // If we hear nearby rat that wants to be a king, go to it
         if (nearbyWantToBeKing != null && Actions.canMove()) {
-            BugNavGoal.evaluate(weight, nearbyWantToBeKing);
+            Actions.pushAction((char)weight, Actions.ID.BUGNAV_MOVE, nearbyWantToBeKing);
             return;
         }
 
@@ -65,7 +68,7 @@ public class BabyRat {
         MapLocation kingInDanger = ArrayComms.getClosestKingInDanger();
         if (kingInDanger != null && Actions.canMove()) {
             if (Globals.RC.getID() % 5 == 0) {
-                BugNavGoal.evaluate(weight, kingInDanger);
+                Actions.pushAction((char)weight, Actions.ID.BUGNAV_MOVE, kingInDanger);
             }
         }
 
@@ -77,7 +80,7 @@ public class BabyRat {
             // If we have enough cheese, head back to our rat king
             if (rawCheese >= 20) {
                 Globals.RC.setIndicatorString("Bringing cheese back to king " + closestAllyKing);
-                BugNavGoal.evaluate(weight, closestAllyKing);
+                Actions.pushAction((char)weight, Actions.ID.BUGNAV_MOVE, closestAllyKing);
                 // Try to become a king
                 if (rawCheese >= 50
                         && !closestAllyKing.isWithinDistanceSquared(Globals.RC.getLocation(),
@@ -100,7 +103,7 @@ public class BabyRat {
                 if (FastMath.chebyshevDistance(Globals.RC.getLocation(), cheeseMineAssignment) > 5) {
                     // Move to cheese mine
                     Globals.RC.setIndicatorString("Moving to mine " + cheeseMineAssignment);
-                    BugNavGoal.evaluate(weight, cheeseMineAssignment);
+                    Actions.pushAction((char)weight, Actions.ID.BUGNAV_MOVE, cheeseMineAssignment);
                 } else {
                     Globals.RC.setIndicatorString("Collecting cheese " + cheeseMineAssignment);
                     // Look for cheese mine / collect cheese around it

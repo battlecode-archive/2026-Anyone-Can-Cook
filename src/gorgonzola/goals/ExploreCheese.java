@@ -1,6 +1,7 @@
 package gorgonzola.goals;
 
 import battlecode.common.*;
+import fettuccine.goals.BugNavGoal;
 import gorgonzola.*;
 import gorgonzola.util.FastMath;
 
@@ -17,7 +18,7 @@ public class ExploreCheese {
                     FastMath.nextIntBounded(Globals.RC.getMapHeight()));
             exploreRoundStart = Globals.RC.getRoundNum();
         }
-        BugNavGoal.evaluate(weight, exploreLoc);
+        Actions.pushAction((char)weight, Actions.ID.BUGNAV_MOVE, exploreLoc);
         Globals.RC.setIndicatorString("[EXPLORE CHEESE] Moving to random location " + exploreLoc);
     }
 
