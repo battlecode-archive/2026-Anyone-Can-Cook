@@ -125,7 +125,7 @@ public final class ArrayComms {
     }
 
     public static boolean amILastKing() throws GameActionException {
-        return Indices.KING_LOC_RANGE_END - KING_LOC_INDEX + 1 == Globals.allyRatKings.get().size;
+        return Indices.KING_LOC_RANGE_END - KING_LOC_INDEX == Globals.allyRatKings.get().size;
     }
 
     public static void setImInDanger() {
