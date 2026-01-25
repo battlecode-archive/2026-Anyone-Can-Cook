@@ -204,7 +204,7 @@ public final class Globals {
                 SqueakComms.squeakWall(loc);
             } else if (info.hasCheeseMine()) {
                 if (BabyRat.cheeseMineAssignment == null && (BabyRat.lastMineAssignment == null
-                        || BabyRat.lastMineAssignment.isWithinDistanceSquared(loc, 2))) {
+                        || !BabyRat.lastMineAssignment.isWithinDistanceSquared(loc, 2))) {
                     BabyRat.cheeseMineAssignment = loc;
                 }
                 mines.getNoReload().update(loc, false);
