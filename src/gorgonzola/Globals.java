@@ -209,9 +209,6 @@ public final class Globals {
                 }
                 mines.getNoReload().update(loc, false);
                 SqueakComms.squeakMine(info.getMapLocation());
-                if (Globals.RC.getType().isRatKingType()) {
-                    ArrayComms.writeCheeseMine(info.getMapLocation(), false);
-                }
             }
         }
     };
@@ -419,7 +416,6 @@ public final class Globals {
     public static LazyLoaded<CheeseMineInfo> mines = new FlagBasedLazyLoaded<CheeseMineInfo>(new CheeseMineInfo()) {
         protected void reloadImpl() throws GameActionException {
             nearbyMapInfos.get();
-            ArrayComms.readCheesemineLocations();
         }
     };
 

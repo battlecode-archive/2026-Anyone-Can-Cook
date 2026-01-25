@@ -45,16 +45,10 @@ public final class ArrayComms {
         }
     }
 
-    private static final int NUM_CHEESE_MINES_TO_COMM = 20;
-
     private static class Indices {
         static final int KING_LOC_RANGE_BEGIN = 0;
         static final int KING_LOC_RANGE_END = KING_LOC_RANGE_BEGIN + GameConstants.MAX_NUMBER_OF_RAT_KINGS;
         static final int RAT_KING_STATES = KING_LOC_RANGE_END;
-        static final int MINE_LOC_RANGE_BEGIN = RAT_KING_STATES + 1;
-        static final int MINE_LOC_RANGE_END = MINE_LOC_RANGE_BEGIN + NUM_CHEESE_MINES_TO_COMM;
-        static final int MINE_UPDATE_RANGE_BEGIN = MINE_LOC_RANGE_END;
-        static final int MINE_UPDATE_RANGE_END = MINE_LOC_RANGE_BEGIN + NUM_CHEESE_MINES_TO_COMM;
     }
 
     private static int KING_LOC_INDEX = -1;
@@ -122,49 +116,4 @@ public final class ArrayComms {
         }
     }
 
-    public static void writeCheeseMine(MapLocation loc, boolean updateRound) throws GameActionException {
-        int encoding = Encode.loc(loc);
-        for (int index = Indices.MINE_LOC_RANGE_END; --index >= Indices.MINE_LOC_RANGE_BEGIN;) {
-            int encodedEntry = read(index);
-            // Check if we already know about this mine
-            if (encoding == encodedEntry) {
-                if (updateRound) {
-                    write(index - Indices.MINE_LOC_RANGE_BEGIN + Indices.MINE_UPDATE_RANGE_BEGIN,
-                            Globals.RC.getRoundNum() >> 1);
-                }
-                return;
-            }
-            // If we hit null, it is a space we can put it in
-            if (encodedEntry == 0) {
-                write(index, encoding);
-                if (updateRound) {
-                    write(index - Indices.MINE_LOC_RANGE_BEGIN + Indices.MINE_UPDATE_RANGE_BEGIN,
-                            Globals.RC.getRoundNum() >> 1);
-                }
-                return;
-            }
-        }
-    }
-
-    public static int getCheeseMineLastUpdate(MapLocation loc) throws GameActionException {
-        int encoding = Encode.loc(loc);
-        for (int index = Indices.MINE_LOC_RANGE_END; --index >= Indices.MINE_LOC_RANGE_BEGIN;) {
-            int encodedEntry = read(index);
-            if (encoding == encodedEntry) {
-                return Globals.RC
-                        .readSharedArray(index - Indices.MINE_LOC_RANGE_BEGIN + Indices.MINE_UPDATE_RANGE_BEGIN) << 1;
-            }
-        }
-        return -1;
-    }
-
-    public static void readCheesemineLocations() throws GameActionException {
-        for (int index = Indices.MINE_LOC_RANGE_END; --index >= Indices.MINE_LOC_RANGE_BEGIN;) {
-            MapLocation loc = Decode.loc(read(index));
-            if (loc == null) {
-                return;
-            }
-            Globals.mines.getNoReload().updateFromComms(loc);
-        }
-    }
 }

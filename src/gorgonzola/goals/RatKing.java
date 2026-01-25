@@ -33,18 +33,18 @@ public class RatKing {
 
         // Run away from nearest enemy
         MapLocation nearestEnemy = Globals.nearbyEnemies.get().getNearest();
-        if(nearestEnemy!=null){
+        if (nearestEnemy != null) {
             Direction dirAwayFromEnemy = nearestEnemy.directionTo(Globals.RC.getLocation());
-            if(Actions.canMove(dirAwayFromEnemy)){
-                Actions.pushAction((char)weight, Actions.ID.MOVE, dirAwayFromEnemy);
+            if (Actions.canMove(dirAwayFromEnemy)) {
+                Actions.pushAction((char) weight, Actions.ID.MOVE, dirAwayFromEnemy);
                 return;
             }
-            if(Actions.canMove(dirAwayFromEnemy.rotateLeft())){
-                Actions.pushAction((char)weight, Actions.ID.MOVE, dirAwayFromEnemy.rotateLeft());
+            if (Actions.canMove(dirAwayFromEnemy.rotateLeft())) {
+                Actions.pushAction((char) weight, Actions.ID.MOVE, dirAwayFromEnemy.rotateLeft());
                 return;
             }
-            if(Actions.canMove(dirAwayFromEnemy.rotateRight())){
-                Actions.pushAction((char)weight, Actions.ID.MOVE, dirAwayFromEnemy.rotateRight());
+            if (Actions.canMove(dirAwayFromEnemy.rotateRight())) {
+                Actions.pushAction((char) weight, Actions.ID.MOVE, dirAwayFromEnemy.rotateRight());
                 return;
             }
         }
@@ -85,12 +85,15 @@ public class RatKing {
             return true;
         }
         // We never want to be stuck without rats
-        if(Globals.getCurrentNumRats() < 4)
+        if (Globals.getCurrentNumRats() < 4)
             return true;
         // Track our current income rate, rat cost, and rounds remaining
         int incomeRate = getCheeseIncomeRate();
         int currentRatCost = Globals.RC.getCurrentRatCost();
         int numRoundsRemaining = 2000 - Globals.RC.getRoundNum();
+        if (numRoundsRemaining == 0) {
+            return Globals.RC.getGlobalCheese() >= currentRatCost;
+        }
 
         // Calculate our sustainable rat spawn rate
         if ((Globals.RC.getGlobalCheese() / numRoundsRemaining + incomeRate) <= 0)
