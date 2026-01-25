@@ -12,9 +12,6 @@ public class BabyRat {
     public static MapLocation nearbyWantToBeKing = null;
 
     public static void evaluate(int weight) throws GameActionException {
-        if(Globals.RC.getRoundNum()>20){
-            Globals.RC.resign();
-        }
         // If we are being carried, do nothing (maybe squeak)
         if (Globals.RC.isBeingCarried()) {
             // Being carried can result in some bugs in other actions

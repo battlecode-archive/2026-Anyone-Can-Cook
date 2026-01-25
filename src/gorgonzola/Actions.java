@@ -126,7 +126,7 @@ public class Actions {
             case ID.REMOVE_DIRT:
                 break;
             case ID.BUGNAV_MOVE:
-                if(!Actions.canMove())
+                if (!Actions.canMove())
                     return;
                 break;
             default:
@@ -263,6 +263,9 @@ public class Actions {
                 break;
             case ID.BUGNAV_MOVE:
                 Globals.BUG_NAV.moveTo(Decode.loc(maxIndex + 1));
+                if(Globals.RC.isMovementReady()){
+                    Actions.move(Direction.CENTER);
+                }
                 break;
             default:
                 // FIXME: This case should be impossible, for final submission handle gracefully
