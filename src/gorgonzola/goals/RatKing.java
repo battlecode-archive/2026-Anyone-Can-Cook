@@ -66,18 +66,24 @@ public class RatKing {
             Globals.RC.setIndicatorString("Hard coded spawning");
             return true;
         }
+        // We never want to be stuck without rats
+        if(Globals.getCurrentNumRats() < 4)
+            return true;
         // Track our current income rate, rat cost, and rounds remaining
         int incomeRate = getCheeseIncomeRate();
         int currentRatCost = Globals.RC.getCurrentRatCost();
         int numRoundsRemaining = 2000 - Globals.RC.getRoundNum();
 
         // Calculate our sustainable rat spawn rate
-        int sustainableRatSpawnRate = (Globals.RC.getGlobalCheese() / numRoundsRemaining + incomeRate) / currentRatCost;
+        if ((Globals.RC.getGlobalCheese() / numRoundsRemaining + incomeRate) <= 0)
+            return false;
+        int sustainableRatSpawnRate = currentRatCost / (Globals.RC.getGlobalCheese() / numRoundsRemaining + incomeRate);
 
         Globals.RC.setIndicatorString("Income rate: " + incomeRate + ", currentRatCost: " + currentRatCost
-                + ", numRoundsRemaining: " + numRoundsRemaining + ", sustainableRatSpawnRate: "
+                + ", numRoundsRemaining: " + numRoundsRemaining + ", sustainableRatSpawnRate:"
                 + sustainableRatSpawnRate + ", shouldSpawn? "
-                + (sustainableRatSpawnRate > 0 && Globals.RC.getRoundNum() % sustainableRatSpawnRate == 0));
+                + (sustainableRatSpawnRate > 0 && Globals.RC.getRoundNum() %
+                        sustainableRatSpawnRate == 0));
         return sustainableRatSpawnRate > 0 && Globals.RC.getRoundNum() % sustainableRatSpawnRate == 0;
     }
 }
