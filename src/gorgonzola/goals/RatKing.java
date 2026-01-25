@@ -86,6 +86,9 @@ public class RatKing {
         if (initialRatKing && builtRats < 16) {
             Globals.RC.setIndicatorString("Hard coded spawning");
             return true;
+        } else if (builtRats < 4) {
+            Globals.RC.setIndicatorString("Hard coded just became king");
+            return true;
         }
         // We never want to be stuck without rats
         if (Globals.getCurrentNumRats() < 12) {
