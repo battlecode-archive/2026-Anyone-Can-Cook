@@ -56,10 +56,19 @@ public class FightBabyRat {
                     // Nearest enemy is 2 moves away
                     // Maintain 2-move distance
                     if (Actions.canMove() && Actions.canTurn()) {
-                        maintainTwoMoveDistance(weight);
+                        int moveNumAlliesCheby1 = Globals.nearbyAllies.get().getNumInCheby1(Direction.CENTER);
+                        int moveNumAlliesCheby2 = Globals.nearbyAllies.get().getNumInCheby2(Direction.CENTER);
+                        int moveNumAlliesCheby3 = Globals.nearbyEnemies.get().getNumInCheby3(Direction.CENTER);
+                        if (moveNumAlliesCheby3 + 2 > moveNumAlliesCheby1 + moveNumAlliesCheby2) {
+                            maintainTwoMoveDistance(weight);
+                        } else {
+                            standardXSquareMicro(weight);
+                        }
                     } else if (Actions.canTurn()) {
                         // If we can't move, turn to face enemy
                         Actions.pushAction((char) weight, Actions.ID.TURN, getBestTurnDir(Globals.RC.getLocation()));
+                    } else if (Attack.canAttack()) {
+                        Attack.evaluate(weight);
                     } else {
                         Actions.pushAction((char) weight, Actions.ID.END_TURN);
                     }
@@ -256,7 +265,6 @@ public class FightBabyRat {
         }
     }
 
-    // TODO: add behavior to expand a 'wall'
     private static void maintainTwoMoveDistance(int weight) throws GameActionException {
         // To maintain 2 move distance
         // To do this, take into account each enemy and move to favor staying
