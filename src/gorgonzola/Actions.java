@@ -309,6 +309,9 @@ public class Actions {
 
     public static void endTurn() throws GameActionException {
         SqueakComms.sendSqueak();
+        if (Globals.RC.getType().isRatKingType()) {
+            ArrayComms.flushCache();
+        }
         MapLocation lastLoc = Globals.RC.getLocation();
         if (Globals.expectedTurn != Globals.RC.getRoundNum()) {
             System.out.println("BYTECODE OVERFLOW");
