@@ -50,7 +50,8 @@ public class RatKingAttack {
                 int extraDamageNeeded = Math.max(0, bestHp - GameConstants.RAT_BITE_DAMAGE);
                 int cheeseToOneTap = extraDamageNeeded * extraDamageNeeded;
                 Globals.RC.setIndicatorString("Biting (one shot) with cheese " + cheeseToOneTap);
-                Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc1, cheeseToOneTap);
+                if (Globals.RC.canAttack(attackLoc1, cheeseToOneTap))
+                    Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc1, cheeseToOneTap);
                 return;
             }
         }
@@ -60,7 +61,8 @@ public class RatKingAttack {
                 int extraDamageNeeded = Math.max(0, hp - GameConstants.RAT_BITE_DAMAGE);
                 int cheeseToOneTap = extraDamageNeeded * extraDamageNeeded;
                 Globals.RC.setIndicatorString("Biting (one shot) with cheese " + cheeseToOneTap);
-                Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc2, cheeseToOneTap);
+                if (Globals.RC.canAttack(attackLoc2, cheeseToOneTap))
+                    Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc2, cheeseToOneTap);
                 return;
             }
             if (bestHp < 0 || (hp > bestHp
@@ -75,7 +77,8 @@ public class RatKingAttack {
                 int extraDamageNeeded = Math.max(0, hp - GameConstants.RAT_BITE_DAMAGE);
                 int cheeseToOneTap = extraDamageNeeded * extraDamageNeeded;
                 Globals.RC.setIndicatorString("Biting (one shot) with cheese " + cheeseToOneTap);
-                Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc3, cheeseToOneTap);
+                if (Globals.RC.canAttack(attackLoc3, cheeseToOneTap))
+                    Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc3, cheeseToOneTap);
                 return;
             }
             if (bestHp < 0 || (hp > bestHp
@@ -90,7 +93,8 @@ public class RatKingAttack {
                 int extraDamageNeeded = Math.max(0, hp - GameConstants.RAT_BITE_DAMAGE);
                 int cheeseToOneTap = extraDamageNeeded * extraDamageNeeded;
                 Globals.RC.setIndicatorString("Biting (one shot) with cheese " + cheeseToOneTap);
-                Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc4, cheeseToOneTap);
+                if (Globals.RC.canAttack(attackLoc4, cheeseToOneTap))
+                    Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc4, cheeseToOneTap);
                 return;
             }
             if (bestHp < 0 || (hp > bestHp
@@ -105,7 +109,8 @@ public class RatKingAttack {
                 int extraDamageNeeded = Math.max(0, hp - GameConstants.RAT_BITE_DAMAGE);
                 int cheeseToOneTap = extraDamageNeeded * extraDamageNeeded;
                 Globals.RC.setIndicatorString("Biting (one shot) with cheese " + cheeseToOneTap);
-                Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc5, cheeseToOneTap);
+                if (Globals.RC.canAttack(attackLoc5, cheeseToOneTap))
+                    Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc5, cheeseToOneTap);
                 return;
             }
             if (bestHp < 0 || (hp > bestHp
@@ -120,7 +125,8 @@ public class RatKingAttack {
                 int extraDamageNeeded = Math.max(0, hp - GameConstants.RAT_BITE_DAMAGE);
                 int cheeseToOneTap = extraDamageNeeded * extraDamageNeeded;
                 Globals.RC.setIndicatorString("Biting (one shot) with cheese " + cheeseToOneTap);
-                Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc6, cheeseToOneTap);
+                if (Globals.RC.canAttack(attackLoc6, cheeseToOneTap))
+                    Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc6, cheeseToOneTap);
                 return;
             }
             if (bestHp < 0 || (hp > bestHp
@@ -135,7 +141,8 @@ public class RatKingAttack {
                 int extraDamageNeeded = Math.max(0, hp - GameConstants.RAT_BITE_DAMAGE);
                 int cheeseToOneTap = extraDamageNeeded * extraDamageNeeded;
                 Globals.RC.setIndicatorString("Biting (one shot) with cheese " + cheeseToOneTap);
-                Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc7, cheeseToOneTap);
+                if (Globals.RC.canAttack(attackLoc7, cheeseToOneTap))
+                    Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc7, cheeseToOneTap);
                 return;
             }
             if (bestHp < 0 || (hp > bestHp
@@ -150,7 +157,8 @@ public class RatKingAttack {
                 int extraDamageNeeded = Math.max(0, hp - GameConstants.RAT_BITE_DAMAGE);
                 int cheeseToOneTap = extraDamageNeeded * extraDamageNeeded;
                 Globals.RC.setIndicatorString("Biting (one shot) with cheese " + cheeseToOneTap);
-                Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc8, cheeseToOneTap);
+                if (Globals.RC.canAttack(attackLoc8, cheeseToOneTap))
+                    Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc8, cheeseToOneTap);
                 return;
             }
             if (bestHp < 0 || (hp > bestHp
@@ -165,7 +173,8 @@ public class RatKingAttack {
                 int extraDamageNeeded = Math.max(0, hp - GameConstants.RAT_BITE_DAMAGE);
                 int cheeseToOneTap = extraDamageNeeded * extraDamageNeeded;
                 Globals.RC.setIndicatorString("Biting (one shot) with cheese " + cheeseToOneTap);
-                Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc9, cheeseToOneTap);
+                if (Globals.RC.canAttack(attackLoc9, cheeseToOneTap))
+                    Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc9, cheeseToOneTap);
                 return;
             }
             if (bestHp < 0 || (hp > bestHp
@@ -180,7 +189,8 @@ public class RatKingAttack {
                 int extraDamageNeeded = Math.max(0, hp - GameConstants.RAT_BITE_DAMAGE);
                 int cheeseToOneTap = extraDamageNeeded * extraDamageNeeded;
                 Globals.RC.setIndicatorString("Biting (one shot) with cheese " + cheeseToOneTap);
-                Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc10, cheeseToOneTap);
+                if (Globals.RC.canAttack(attackLoc10, cheeseToOneTap))
+                    Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc10, cheeseToOneTap);
                 return;
             }
             if (bestHp < 0 || (hp > bestHp
@@ -195,7 +205,8 @@ public class RatKingAttack {
                 int extraDamageNeeded = Math.max(0, hp - GameConstants.RAT_BITE_DAMAGE);
                 int cheeseToOneTap = extraDamageNeeded * extraDamageNeeded;
                 Globals.RC.setIndicatorString("Biting (one shot) with cheese " + cheeseToOneTap);
-                Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc11, cheeseToOneTap);
+                if (Globals.RC.canAttack(attackLoc11, cheeseToOneTap))
+                    Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc11, cheeseToOneTap);
                 return;
             }
             if (bestHp < 0 || (hp > bestHp
@@ -210,7 +221,8 @@ public class RatKingAttack {
                 int extraDamageNeeded = Math.max(0, hp - GameConstants.RAT_BITE_DAMAGE);
                 int cheeseToOneTap = extraDamageNeeded * extraDamageNeeded;
                 Globals.RC.setIndicatorString("Biting (one shot) with cheese " + cheeseToOneTap);
-                Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc12, cheeseToOneTap);
+                if (Globals.RC.canAttack(attackLoc12, cheeseToOneTap))
+                    Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc12, cheeseToOneTap);
                 return;
             }
             if (bestHp < 0 || (hp > bestHp
@@ -225,7 +237,8 @@ public class RatKingAttack {
                 int extraDamageNeeded = Math.max(0, hp - GameConstants.RAT_BITE_DAMAGE);
                 int cheeseToOneTap = extraDamageNeeded * extraDamageNeeded;
                 Globals.RC.setIndicatorString("Biting (one shot) with cheese " + cheeseToOneTap);
-                Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc13, cheeseToOneTap);
+                if (Globals.RC.canAttack(attackLoc13, cheeseToOneTap))
+                    Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc13, cheeseToOneTap);
                 return;
             }
             if (bestHp < 0 || (hp > bestHp
@@ -240,7 +253,8 @@ public class RatKingAttack {
                 int extraDamageNeeded = Math.max(0, hp - GameConstants.RAT_BITE_DAMAGE);
                 int cheeseToOneTap = extraDamageNeeded * extraDamageNeeded;
                 Globals.RC.setIndicatorString("Biting (one shot) with cheese " + cheeseToOneTap);
-                Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc14, cheeseToOneTap);
+                if (Globals.RC.canAttack(attackLoc14, cheeseToOneTap))
+                    Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc14, cheeseToOneTap);
                 return;
             }
             if (bestHp < 0 || (hp > bestHp
@@ -255,7 +269,8 @@ public class RatKingAttack {
                 int extraDamageNeeded = Math.max(0, hp - GameConstants.RAT_BITE_DAMAGE);
                 int cheeseToOneTap = extraDamageNeeded * extraDamageNeeded;
                 Globals.RC.setIndicatorString("Biting (one shot) with cheese " + cheeseToOneTap);
-                Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc15, cheeseToOneTap);
+                if (Globals.RC.canAttack(attackLoc15, cheeseToOneTap))
+                    Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc15, cheeseToOneTap);
                 return;
             }
             if (bestHp < 0 || (hp > bestHp
@@ -270,7 +285,8 @@ public class RatKingAttack {
                 int extraDamageNeeded = Math.max(0, hp - GameConstants.RAT_BITE_DAMAGE);
                 int cheeseToOneTap = extraDamageNeeded * extraDamageNeeded;
                 Globals.RC.setIndicatorString("Biting (one shot) with cheese " + cheeseToOneTap);
-                Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc16, cheeseToOneTap);
+                if (Globals.RC.canAttack(attackLoc16, cheeseToOneTap))
+                    Actions.pushAction((char) weight, Actions.ID.ATTACK, attackLoc16, cheeseToOneTap);
                 return;
             }
             if (bestHp < 0 || (hp > bestHp
@@ -295,6 +311,8 @@ public class RatKingAttack {
         int cheese = Math.min((damage - GameConstants.RAT_BITE_DAMAGE) * (damage - GameConstants.RAT_BITE_DAMAGE),
                 Globals.RC.getAllCheese());
         // Globals.RC.setIndicatorString("Biting (no one shot) with cheese "+cheese);
-        Actions.pushAction((char) weight, Actions.ID.ATTACK, bestTarget, cheese);
+        if (Globals.RC.canAttack(bestTarget, cheese)) {
+            Actions.pushAction((char) weight, Actions.ID.ATTACK, bestTarget, cheese);
+        }
     }
 }
