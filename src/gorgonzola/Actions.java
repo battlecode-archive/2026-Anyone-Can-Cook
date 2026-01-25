@@ -277,6 +277,9 @@ public class Actions {
         Globals.RC.becomeRatKing();
         Globals.ratKingInit();
         endTurn();
+        actionWeights.setLength(0);
+        actionWeights.append(starterValues);
+        maxWeight = 0;
         Globals.nearbyMapInfos.reset();
         Globals.nearbyRobotInfos.reset();
         Globals.enemyRatKings.reset();
