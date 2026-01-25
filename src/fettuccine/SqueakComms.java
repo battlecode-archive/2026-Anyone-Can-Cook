@@ -148,6 +148,8 @@ public class SqueakComms {
         //
         // No one who runs after us responded with a squeak.
         if (Globals.currentMessage != null) {
+            BabyRat.preMessagePOI = BabyRat.targetPOI;
+            BabyRat.preMessageRole = BabyRat.role;
             BabyRat.role = BabyRat.RatRole.MESSENGER;
             cachedPOI = null;
         }
