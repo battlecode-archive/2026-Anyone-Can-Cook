@@ -17,7 +17,7 @@ public class AvoidCat {
         // If we are within 34 distanceSquared of a cat, we could theoretically move
         // into its vision range next turn
         MapLocation myLoc = Globals.RC.getLocation();
-        if (!Actions.canMove() || Globals.cats.get().isEmpty()) {
+        if (Globals.cats.get().isEmpty()) {
             return;
         }
 
@@ -61,10 +61,14 @@ public class AvoidCat {
 
             // Rat kings always want to run away
             // sneakAwayFromCats should do that
-            sneakAwayFromCats(weight);
+            if (Actions.canMove()) {
+                sneakAwayFromCats(weight);
+                return;
+            }
+        }
+        if (!Actions.canMove()) {
             return;
         }
-
         // Is cat within our vision?
         if (Globals.RC.canSenseRobotAtLocation(catLoc)) {
             // Pretty sure just sensing the cat is more efficient than iterating through the
