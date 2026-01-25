@@ -217,9 +217,6 @@ public class CheeseMineInfo {
     // We may have read a slighly off value from the comms array, so we need to
     // update it
     public void update(MapLocation loc, boolean updateRoundInComms) throws GameActionException {
-        if (Globals.RC.getType().isRatKingType()) {
-            ArrayComms.writeCheeseMine(loc, updateRoundInComms);
-        }
         // Look for an existing entry
         switch (size) {
             case 10:
