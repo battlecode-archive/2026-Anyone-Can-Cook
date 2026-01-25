@@ -45,10 +45,18 @@ public class BabyRat {
         }
 
         // If we hear a squeak from an enemy, move towards it
-        if(Globals.nearbyEnemies.get().heardEnemy!=null){
-            Globals.RC.setIndicatorString("Moving to help heard enemy "+Globals.nearbyEnemies.get().heardEnemy);
+        if (Globals.nearbyEnemies.get().heardEnemy != null) {
+            Globals.RC.setIndicatorString("Moving to help heard enemy " + Globals.nearbyEnemies.get().heardEnemy);
             BugNavGoal.evaluate(weight, Globals.nearbyEnemies.get().heardEnemy);
             return;
+        }
+
+        // Check if we should help our king
+        MapLocation kingInDanger = ArrayComms.getClosestKingInDanger();
+        if (kingInDanger != null) {
+            if (Globals.RC.getID() % 5 == 0) {
+                BugNavGoal.evaluate(weight, kingInDanger);
+            }
         }
 
         CollectCheese.evaluate(weight / 5);

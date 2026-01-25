@@ -390,6 +390,9 @@ public final class Globals {
             MapLocation loc = info.getLocation();
             int id = info.getID();
             boolean ally = Globals.RC.getTeam().equals(info.getTeam());
+            if (!ally && Globals.RC.getType().isRatKingType()) {
+                ArrayComms.setImInDanger();
+            }
             switch (info.getType()) {
                 case CAT:
                     cats.getNoReload().update(id, loc);

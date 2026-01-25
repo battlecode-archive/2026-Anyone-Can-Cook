@@ -16,7 +16,7 @@ public final class ArrayComms {
         return val;
     }
 
-    private static void write(int index, int value) throws GameActionException {
+    private static void write(int index, int value) {
         cache.put(index, value);
     }
 
@@ -27,6 +27,10 @@ public final class ArrayComms {
             }
         }
         cache.reset();
+        if (Globals.RC.getType().isRatKingType()) {
+            // Assume we are safe from danger, this will be overwritten if we see an enemy
+            clearInDanger();
+        }
     }
 
     private static class Encode {
@@ -49,6 +53,8 @@ public final class ArrayComms {
         static final int KING_LOC_RANGE_BEGIN = 0;
         static final int KING_LOC_RANGE_END = KING_LOC_RANGE_BEGIN + GameConstants.MAX_NUMBER_OF_RAT_KINGS;
         static final int RAT_KING_STATES = KING_LOC_RANGE_END;
+        static final int KING_DANGER_BEGIN = RAT_KING_STATES + 1;
+        static final int KING_DANGER_END = KING_LOC_RANGE_BEGIN + GameConstants.MAX_NUMBER_OF_RAT_KINGS;
     }
 
     private static int KING_LOC_INDEX = -1;
@@ -116,4 +122,28 @@ public final class ArrayComms {
         }
     }
 
+    public static void setImInDanger() {
+        write(Indices.KING_DANGER_BEGIN + KING_LOC_INDEX, 1);
+    }
+
+    public static void clearInDanger() {
+        write(Indices.KING_DANGER_BEGIN + KING_LOC_INDEX, 0);
+    }
+
+    public static MapLocation getClosestKingInDanger() throws GameActionException {
+        MapLocation closest = null;
+        int closestDist = Integer.MAX_VALUE;
+        MapLocation myLoc = Globals.RC.getLocation();
+        for (int index = Indices.KING_LOC_RANGE_END; --index >= Indices.KING_LOC_RANGE_BEGIN;) {
+            if (read(Indices.KING_DANGER_BEGIN + index) != 0) {
+                MapLocation loc = Decode.loc(read(Indices.KING_LOC_RANGE_BEGIN + index));
+                int dist = myLoc.distanceSquaredTo(loc);
+                if (dist < closestDist) {
+                    closestDist = dist;
+                    closest = loc;
+                }
+            }
+        }
+        return closest;
+    }
 }
