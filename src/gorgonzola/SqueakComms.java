@@ -2,8 +2,6 @@ package gorgonzola;
 
 import battlecode.common.*;
 import gorgonzola.data.NearbyRobotInfo;
-import gorgonzola.goals.BabyRat;
-import gorgonzola.goals.RatKing;
 
 public class SqueakComms {
 
@@ -47,7 +45,8 @@ public class SqueakComms {
         //
         // 4 bits for Squeak ID
         // 12 bits for absolute location
-        // 16 bits to spare
+        // 1 bit for if they got cheese from the mine
+        // 15 bits to spare
         public static final int MINE_ABSOLUTE = 6;
     }
 
@@ -149,16 +148,16 @@ public class SqueakComms {
             case ID.MINE: {
                 MapLocation loc;
                 if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 4) & 0b1111111))) != null) {
-                    Globals.mines.getNoReload().update(loc);
+                    Globals.mines.getNoReload().update(loc, false);
                 }
                 if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 11) & 0b1111111))) != null) {
-                    Globals.mines.getNoReload().update(loc);
+                    Globals.mines.getNoReload().update(loc, false);
                 }
                 if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 18) & 0b1111111))) != null) {
-                    Globals.mines.getNoReload().update(loc);
+                    Globals.mines.getNoReload().update(loc, false);
                 }
                 if ((loc = Decode.relativeLoc(squeak.getSource(), ((bytes >> 25) & 0b1111111))) != null) {
-                    Globals.mines.getNoReload().update(loc);
+                    Globals.mines.getNoReload().update(loc, false);
                 }
                 break;
             }
@@ -179,7 +178,7 @@ public class SqueakComms {
                 break;
             }
             case ID.MINE_ABSOLUTE: {
-                Globals.mines.getNoReload().update(Decode.absoluteLoc(bytes >> 4));
+                Globals.mines.getNoReload().update(Decode.absoluteLoc((bytes >> 4) & 0xFFF), (bytes >> 16) != 0);
                 break;
             }
             default:
@@ -356,5 +355,14 @@ public class SqueakComms {
         cachedSqueakID = ID.MINE_ABSOLUTE;
         int locBits = Encode.absoluteLoc(loc);
         cachedSqueak = ID.MINE_ABSOLUTE | (locBits << 4);
+    }
+
+    public static void squeakCheeseTransfer(MapLocation loc) {
+        if (cachedSqueakID >= ID.MINE_ABSOLUTE) {
+            return;
+        }
+        cachedSqueakID = ID.MINE_ABSOLUTE;
+        int locBits = Encode.absoluteLoc(loc);
+        cachedSqueak = ID.MINE_ABSOLUTE | (locBits << 4) | (1 << 16);
     }
 }

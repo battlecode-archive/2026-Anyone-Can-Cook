@@ -500,7 +500,9 @@ public class Actions {
 
     public static void transferCheese(MapLocation loc, int amount) throws GameActionException {
         Globals.RC.transferCheese(loc, amount);
-        SqueakComms.squeakMineAbsolute(Globals.mines.get().getClosest(loc));
+        if (BabyRat.cheeseMineAssignment != null) {
+            SqueakComms.squeakCheeseTransfer(BabyRat.cheeseMineAssignment);
+        }
     }
 
     public static void turn(Direction dir) throws GameActionException {

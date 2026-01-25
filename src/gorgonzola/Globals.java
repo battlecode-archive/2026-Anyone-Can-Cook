@@ -202,10 +202,10 @@ public final class Globals {
                 NearbyRobotInfo.addWall(loc);
                 SqueakComms.squeakWall(loc);
             } else if (info.hasCheeseMine()) {
-                mines.getNoReload().update(loc);
+                mines.getNoReload().update(loc, false);
                 SqueakComms.squeakMine(info.getMapLocation());
                 if (Globals.RC.getType().isRatKingType()) {
-                    ArrayComms.writeCheeseMine(info.getMapLocation());
+                    ArrayComms.writeCheeseMine(info.getMapLocation(), false);
                 }
             }
         }
