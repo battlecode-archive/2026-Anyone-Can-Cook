@@ -12,7 +12,7 @@ public class ExploreCheese {
     public static void evaluate(int weight) throws GameActionException {
         // First, determine if we know a location of a cheese mine that isn't in the
         // global array:
-        MapLocation mineNotInComms = getCheeseMineNotInGlobalArray();
+        MapLocation mineNotInComms = getCheeseMineNotSaturated();
         if (mineNotInComms != null) {
             // If we do, move to the nearest king so we can squeak that information
             BabyRat.cheeseMineAssignment = mineNotInComms;
