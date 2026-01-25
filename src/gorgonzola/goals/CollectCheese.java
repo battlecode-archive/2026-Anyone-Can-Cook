@@ -75,6 +75,7 @@ public class CollectCheese {
         if (!cheeseFound) {
             // circle the mine clockwise
             MapLocation mineLoc = Globals.mines.get().getClosest(Globals.RC.getLocation());
+            if(mineLoc==null) return;
             if (Globals.RC.getLocation().distanceSquaredTo(mineLoc) > 2) {
                 // If we are far away from the mine, make our way to it
                 BugNavGoal.evaluate(1, mineLoc);

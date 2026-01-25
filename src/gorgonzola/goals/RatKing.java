@@ -1,12 +1,11 @@
 package gorgonzola.goals;
 
 import battlecode.common.*;
-
+import gorgonzola.util.SymmetryManager;
 import gorgonzola.*;
 import gorgonzola.util.FastMath;
 
 public class RatKing {
-
     public static int[] runningCheeseTotal = { 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500,
             2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500 };
 
@@ -27,7 +26,22 @@ public class RatKing {
         // Attack anyone you can
         RatKingAttack.evaluate(weight / 2);
 
-        // TODO: FILL OUT BEHAVIOR
+        // Spawn rats if we have the income, or we see an enemy
+        if (shouldSpawnNewArmyRat() || amInDanger) {
+            SpawnRat.evaluate(weight);
+        }
+
+        // Try to pathfind towards cheese mines if we have been told about one
+        // This avoids having our king run around, we wait until a baby rat comes
+        // back and reports a cheese mine to us
+        if (!Globals.mines.get().isEmpty() && Globals.nearbyEnemies.get().getNum() == 0) {
+            MapLocation closestMine = Globals.mines.get().getClosest(Globals.RC.getLocation());
+            BugNavGoal.evaluate(weight, closestMine);
+        } else {
+            // If we don't know about a cheese mine, move to follow the rush
+            BugNavGoal.evaluate(weight, SymmetryManager.getBestExpectedTarget());
+
+        }
     }
 
     public static void updateRunningCheeseTotal() {
@@ -65,10 +79,5 @@ public class RatKing {
                 + sustainableRatSpawnRate + ", shouldSpawn? "
                 + (sustainableRatSpawnRate > 0 && Globals.RC.getRoundNum() % sustainableRatSpawnRate == 0));
         return sustainableRatSpawnRate > 0 && Globals.RC.getRoundNum() % sustainableRatSpawnRate == 0;
-    }
-
-    private static MapLocation cheeseMineUnderAttack() {
-        // TODO: implement
-        return null;
     }
 }
