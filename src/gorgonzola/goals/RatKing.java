@@ -85,7 +85,7 @@ public class RatKing {
             return true;
         }
         // We never want to be stuck without rats
-        if (Globals.getCurrentNumRats() < 4)
+        if (Globals.getCurrentNumRats() < 12)
             return true;
         // Track our current income rate, rat cost, and rounds remaining
         int incomeRate = getCheeseIncomeRate();

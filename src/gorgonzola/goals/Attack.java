@@ -1,6 +1,7 @@
 package gorgonzola.goals;
 
 import gorgonzola.Globals;
+import gorgonzola.util.FastMath;
 import gorgonzola.Actions;
 import battlecode.common.*;
 
@@ -39,8 +40,20 @@ public class Attack {
                 }
             }
             // Remember, we can still attack if we are carrying an enemy lol
-            return (Globals.RC.isActionReady() && (Globals.RC.canAttack(attackLoc1) || Globals.RC.canAttack(attackLoc2)
-                    || Globals.RC.canAttack(attackLoc3)));
+            if (Globals.RC.isActionReady() && (Globals.RC.canAttack(attackLoc1) || Globals.RC.canAttack(attackLoc2)
+                    || Globals.RC.canAttack(attackLoc3))) {
+                return true;
+            }
+
+            // Place a trap when we are cheby 2 away from an enemy
+            MapLocation nearestEnemy = Globals.nearbyEnemies.get().getNearest();
+            if(nearestEnemy!=null && FastMath.chebyshevDistance(nearestEnemy, myLoc) <= 3){
+                MapLocation trapLocation = myLoc.add(myLoc.directionTo(nearestEnemy));
+                if(Globals.RC.canPlaceRatTrap(trapLocation)){
+                    Actions.pushAction(Character.MAX_VALUE, Actions.ID.PLACE_RAT_TRAP, trapLocation);
+                }
+            }
+            return false;
         }
     }
 
@@ -84,6 +97,8 @@ public class Attack {
 
             // Otherwise, bite an enemy
             bite(weight);
+
+
         } else {
             // canAttack == true, so just throw if possible lol
             if (Globals.RC.canThrowRat()) {
