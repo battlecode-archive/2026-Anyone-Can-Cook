@@ -1,10 +1,9 @@
 package gorgonzola;
 
 import battlecode.common.*;
-import gorgonzola.data.NearbyRobotInfo;
-import gorgonzola.goals.BabyRat;
-import gorgonzola.goals.RatKing;
-import gorgonzola.goals.SpawnRat;
+import gorgonzola.data.*;
+import gorgonzola.goals.*;
+import gorgonzola.util.FastMath;
 
 public class Actions {
 
@@ -329,6 +328,13 @@ public class Actions {
             System.out.println("BYTECODE OVERFLOW");
         }
         removeDirt();
+        if (canTurn()) {
+            if ((FastMath.rand256() & 1) == 0) {
+                turn(Globals.RC.getDirection().rotateLeft());
+            } else {
+                turn(Globals.RC.getDirection().rotateRight());
+            }
+        }
         Clock.yield();
         SpawnRat.ranThisTurn = false;
         // NOTE: Spawned robots can't hear squeaks on the turn they were spawned, this
