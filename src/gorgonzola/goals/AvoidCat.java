@@ -49,14 +49,16 @@ public class AvoidCat {
             if (Globals.RC.canPlaceCatTrap(buildLoc3)) {
                 Actions.pushAction((char) (weight - 1), Actions.ID.PLACE_CAT_TRAP, buildLoc3);
             }
-            if (Globals.RC.canPlaceDirt(buildLoc1)) {
-                Actions.pushAction((char) (weight - 2), Actions.ID.PLACE_DIRT, buildLoc1);
-            }
-            if (Globals.RC.canPlaceDirt(buildLoc2)) {
-                Actions.pushAction((char) (weight - 3), Actions.ID.PLACE_DIRT, buildLoc2);
-            }
-            if (Globals.RC.canPlaceDirt(buildLoc3)) {
-                Actions.pushAction((char) (weight - 3), Actions.ID.PLACE_DIRT, buildLoc3);
+            if (catLoc.distanceSquaredTo(myLoc) < 5) {
+                if (Globals.RC.canPlaceDirt(buildLoc1)) {
+                    Actions.pushAction((char) (weight - 2), Actions.ID.PLACE_DIRT, buildLoc1);
+                }
+                if (Globals.RC.canPlaceDirt(buildLoc2)) {
+                    Actions.pushAction((char) (weight - 3), Actions.ID.PLACE_DIRT, buildLoc2);
+                }
+                if (Globals.RC.canPlaceDirt(buildLoc3)) {
+                    Actions.pushAction((char) (weight - 3), Actions.ID.PLACE_DIRT, buildLoc3);
+                }
             }
 
             // Rat kings always want to run away
@@ -112,28 +114,28 @@ public class AvoidCat {
             // Cat can't see us
             if (myLoc.distanceSquaredTo(catLoc) > CAT_VISION_RADIUS) {
                 // We are outside the cat's vision radius
-                avoidCats(weight);
+                //avoidCats(weight);
                 return;
             }
 
             // Cat can't see us, but we are within its vision radius
             // This means we are behind it
-            sneakAwayFromCats(weight);
+            //sneakAwayFromCats(weight);
             return;
         }
 
         // Cat isn't within our vision
         if (myLoc.distanceSquaredTo(catLoc) > CAT_VISION_RADIUS) {
-            avoidCats(weight);
+            //avoidCats(weight);
             return;
         } else {
             if (Globals.enemyRatKings.get().isEmpty()) {
                 // Run away from nearest ally king
-                baitCat(weight, Globals.allyRatKings.get().getClosest(myLoc).directionTo(myLoc), catLoc);
+                //baitCat(weight, Globals.allyRatKings.get().getClosest(myLoc).directionTo(myLoc), catLoc);
                 return;
             } else {
                 // Run towards nearest enemy king
-                baitCat(weight, myLoc.directionTo(Globals.enemyRatKings.get().getClosest(myLoc)), catLoc);
+                //baitCat(weight, myLoc.directionTo(Globals.enemyRatKings.get().getClosest(myLoc)), catLoc);
                 return;
             }
         }
