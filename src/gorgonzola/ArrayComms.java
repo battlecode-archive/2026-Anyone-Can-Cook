@@ -100,6 +100,7 @@ public final class ArrayComms {
         for (int index = Indices.KING_LOC_RANGE_END; --index >= Indices.KING_LOC_RANGE_BEGIN; mask >>= 1) {
             if ((mask & differences) == 0 && read(index) != 0) {
                 write(index, 0);
+                write(Indices.KING_DANGER_BEGIN + index, 0);
                 newState &= ~(mask >> 5);
             }
         }
@@ -142,6 +143,12 @@ public final class ArrayComms {
         for (int index = Indices.KING_LOC_RANGE_END; --index >= Indices.KING_LOC_RANGE_BEGIN;) {
             if (read(Indices.KING_DANGER_BEGIN + index) != 0) {
                 MapLocation loc = Decode.loc(read(Indices.KING_LOC_RANGE_BEGIN + index));
+                if (loc == null) {
+                    if (Globals.RC.getType().isRatKingType()) {
+                        write(Indices.KING_DANGER_BEGIN + index, 0);
+                    }
+                    continue;
+                }
                 int dist = myLoc.distanceSquaredTo(loc);
                 if (dist < closestDist) {
                     closestDist = dist;
