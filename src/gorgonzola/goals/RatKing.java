@@ -96,10 +96,24 @@ public class RatKing {
             Globals.RC.setIndicatorString("Hard coded just became king");
             return true;
         }
+
+        int currentRats = Globals.getCurrentNumRats();
+
         // We never want to be stuck without rats
-        if (Globals.getCurrentNumRats() < 12) {
+        if (currentRats < 12) {
             return true;
         }
+
+        // Make sure we have 2 rats for every known mine
+        if (currentRats < 2 * Globals.mines.get().size) {
+            return true;
+        }
+
+        // If we can keep 2k cheese after spawning, do it
+        if (Globals.RC.getAllCheese() - Globals.RC.getCurrentRatCost() > 2000) {
+            return true;
+        }
+
         // Track our current income rate, rat cost, and rounds remaining
         int incomeRate = getCheeseIncomeRate();
         int currentRatCost = Globals.RC.getCurrentRatCost();
