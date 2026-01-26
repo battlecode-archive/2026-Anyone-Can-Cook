@@ -114,12 +114,11 @@ public final class ArrayComms {
     }
 
     public static void readAllyKingLocations(RatKingInfo kingInfo) throws GameActionException {
+        kingInfo.reset();
         for (int index = Indices.KING_LOC_RANGE_END; --index >= Indices.KING_LOC_RANGE_BEGIN;) {
             MapLocation loc = Decode.loc(read(index));
             if (loc != null) {
                 kingInfo.update(index, loc);
-            } else {
-                kingInfo.remove(index);
             }
         }
     }

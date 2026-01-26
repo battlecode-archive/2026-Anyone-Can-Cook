@@ -20,6 +20,10 @@ public class RatKingInfo {
 
     public int size = 0;
 
+    public void reset() {
+        size = 0;
+    }
+
     public int getId(MapLocation loc) {
         switch (size) {
             case 5:
